@@ -8,15 +8,16 @@ import { ingestFile } from "./ingest.js";
 import { seed } from "./seed.js";
 import * as ai from "./ai.js";
 import { renderReport, toCsv } from "./export.js";
+import { TEMPLATES, cellKey, needsFill, rowsFor, slug } from "./tables.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 8787);
 
 store.load();
 if (store.isEmpty() || process.argv.includes("--reseed") || process.argv.includes("--reseed-only")) {
-  const dbFile = path.join(here, "..", "data", "db.json");
+  const dbFile = path.join(store.DATA_DIR, "db.json");
   if (!store.isEmpty() && fs.existsSync(dbFile)) {
-    fs.copyFileSync(dbFile, path.join(here, "..", "data", "db.backup.json"));
+    fs.copyFileSync(dbFile, path.join(store.DATA_DIR, "db.backup.json"));
     console.log("Saved previous data to data/db.backup.json");
   }
   await seed();
@@ -100,6 +101,8 @@ app.get("/api/cases/:id", wrap((req, res) => {
     contradictions: store.all("contradictions", { caseId }),
     disclosures: store.all("disclosures", { caseId }),
     qa: store.all("qa", { caseId }).slice(-30),
+    tables: store.all("tables", { caseId }),
+    templates: Object.entries(TEMPLATES).filter(([, t]) => !t.mode || t.mode === c.mode).map(([id, t]) => ({ id, title: t.title, columns: t.columns })),
   });
 }));
 
@@ -369,6 +372,153 @@ app.patch("/api/disclosures/:id", wrap((req, res) => {
   store.update("disclosures", d.id, { status, rationale, productionId, decidedBy: status === "pending_review" ? null : who.name, decidedAt: status === "pending_review" ? null : new Date().toISOString() });
   store.audit(d.caseId, who, "disclosure.decided", d.id, { before, after: { status, rationale, productionId } });
   res.json(d);
+}));
+
+// Manual contradiction, e.g. flagged from two cells of a review table.
+app.post("/api/cases/:id/contradictions", wrap((req, res) => {
+  const c = need("cases", req.params.id);
+  const { a, b, category = "direct_conflict", description = "" } = req.body;
+  for (const id of [a, b]) if (store.get("passages", id)?.caseId !== c.id) throw bad("Both passages must belong to this case.");
+  if (a === b) throw bad("Pick two different passages.");
+  if (!ai.CX_CATEGORIES.includes(category)) throw bad("invalid category");
+  if (!description.trim()) throw bad("Describe how the two passages differ.");
+  const key = [a, b].sort().join("|");
+  if (store.all("contradictions", { caseId: c.id }).some((x) => [x.a, x.b].sort().join("|") === key)) throw bad("These two passages are already paired in Contradictions.");
+  const x = store.insert("contradictions", { caseId: c.id, a, b, category, description: description.trim(), disposition: "open", rationale: "", reviewer: null, reviewedAt: null, method: "manual", model: null, createdBy: actor(req).name });
+  store.audit(c.id, actor(req), "contradiction.created", x.id, { a, b, category, description: x.description });
+  res.json(x);
+}));
+
+// ---------------------------------------------------------------------------
+// Review tables
+
+function cleanColumns(cols, existing = []) {
+  const taken = new Set(existing.map((c) => c.id));
+  return (cols || []).map((col) => {
+    const lbl = String(col.label ?? "").trim().slice(0, 60);
+    const question = String(col.question ?? "").trim().slice(0, 500);
+    if (!lbl || !question) throw bad("Each column needs a label and a question.");
+    let id = col.id && !taken.has(col.id) ? slug(col.id) : slug(lbl);
+    while (taken.has(id)) id += "_";
+    taken.add(id);
+    return { id, label: lbl, question, kind: col.kind === "time" ? "time" : "text" };
+  });
+}
+
+app.post("/api/cases/:id/tables", wrap((req, res) => {
+  const c = need("cases", req.params.id);
+  const tpl = TEMPLATES[req.body.template] ?? TEMPLATES.blank;
+  const title = String(req.body.title || tpl.title).trim().slice(0, 120);
+  const columns = cleanColumns(req.body.columns ?? tpl.columns);
+  const rows = Array.isArray(req.body.rows) ? req.body.rows.filter((id) => store.get("sources", id)?.caseId === c.id) : "all";
+  const t = store.insert("tables", { caseId: c.id, title, columns, rows, cells: {}, createdBy: actor(req).name, createdAt: new Date().toISOString() });
+  store.audit(c.id, actor(req), "table.created", t.id, { title, columns: columns.map((x) => x.label), rows: rows === "all" ? "all processed sources" : rows.length });
+  res.json(t);
+}));
+
+app.patch("/api/tables/:id", wrap((req, res) => {
+  const t = need("tables", req.params.id);
+  const before = { title: t.title, columns: t.columns.map((x) => x.label), rows: t.rows };
+  const patch = {};
+  if (req.body.title != null) patch.title = String(req.body.title).trim().slice(0, 120) || t.title;
+  if (req.body.addColumn) patch.columns = [...t.columns, ...cleanColumns([req.body.addColumn], t.columns)];
+  if (req.body.updateColumn) {
+    const { id, label: lbl, question } = req.body.updateColumn;
+    patch.columns = t.columns.map((col) => (col.id === id ? { ...col, label: String(lbl ?? col.label).trim() || col.label, question: String(question ?? col.question).trim() || col.question } : col));
+  }
+  if (req.body.removeColumn) patch.columns = t.columns.filter((col) => col.id !== req.body.removeColumn);
+  if (req.body.rows === "all" || Array.isArray(req.body.rows)) patch.rows = req.body.rows === "all" ? "all" : req.body.rows.filter((id) => store.get("sources", id)?.caseId === t.caseId);
+  store.update("tables", t.id, patch);
+  store.audit(t.caseId, actor(req), "table.updated", t.id, { before, after: { title: t.title, columns: t.columns.map((x) => x.label), rows: t.rows } });
+  res.json(t);
+}));
+
+app.delete("/api/tables/:id", wrap((req, res) => {
+  const t = need("tables", req.params.id);
+  store.remove("tables", (x) => x.id === t.id);
+  store.audit(t.caseId, actor(req), "table.deleted", t.id, { title: t.title, cells: Object.keys(t.cells).length });
+  res.json({ ok: true });
+}));
+
+// Fill only cells that are empty or stale. Reviewed cells are never
+// overwritten silently: if their source changed they are marked stale for a
+// human to re-check instead.
+app.post("/api/tables/:id/fill", wrap(async (req, res) => {
+  const t = need("tables", req.params.id);
+  const c = need("cases", t.caseId);
+  const { sources, passages } = caseData(c.id);
+  const todo = [];
+  for (const s of rowsFor(t)) {
+    const cols = t.columns.filter((col) => {
+      const why = needsFill(t, s, col);
+      if (!why) return false;
+      const cell = t.cells[cellKey(s.id, col.id)];
+      if (cell && ["accepted", "edited"].includes(cell.review)) {
+        if (!cell.stale) cell.stale = why;
+        return false;
+      }
+      return true;
+    });
+    if (cols.length) todo.push({ source: s, cols });
+  }
+  const tally = { rows: todo.length, filled: 0, notStated: 0, unsupported: 0, reused: 0 };
+  tally.reused = rowsFor(t).length * t.columns.length - todo.reduce((n, r) => n + r.cols.length, 0);
+  let mode = ai.aiStatus().mode;
+  let model = null;
+  const at = new Date().toISOString();
+  const queue = [...todo];
+  const errors = [];
+  const worker = async () => {
+    for (let job = queue.shift(); job; job = queue.shift()) {
+      try {
+        const r = await ai.fillReviewRow({ caseRec: c, sources, source: job.source, passages, columns: job.cols });
+        mode = r.mode;
+        model = r.model ?? model;
+        for (const cell of r.cells) {
+          const col = job.cols.find((x) => x.id === cell.columnId);
+          t.cells[cellKey(job.source.id, cell.columnId)] = { value: cell.value, passageIds: cell.passageIds, status: cell.status, method: r.mode === "claude" ? "ai" : "heuristic", model: r.model, review: "unreviewed", sourceSha: job.source.sha256, question: col.question, at };
+          tally[cell.status === "filled" ? "filled" : cell.status === "not_stated" ? "notStated" : "unsupported"]++;
+        }
+      } catch (err) {
+        errors.push(`${job.source.name}: ${err.message}`);
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: mode === "claude" ? 4 : 1 }, worker));
+  store.update("tables", t.id, { cells: t.cells });
+  store.audit(c.id, actor(req), "table.filled", t.id, { mode, model, ...tally, errors: errors.length });
+  res.json({ mode, model, ...tally, errors });
+}));
+
+const CELL_ACTIONS = { accept: "accepted", edit: "edited", reject: "rejected", reopen: "unreviewed" };
+
+app.patch("/api/tables/:id/cell", wrap((req, res) => {
+  const t = need("tables", req.params.id);
+  const { row, col, action, value, note = "" } = req.body;
+  const key = cellKey(row, col);
+  const cell = t.cells[key];
+  if (!cell) throw bad("That cell has not been filled yet.");
+  const review = CELL_ACTIONS[action];
+  if (!review) throw bad(`action must be one of ${Object.keys(CELL_ACTIONS).join(", ")}`);
+  if (action === "reject" && !note.trim()) throw bad("A reason is required to reject a cell.");
+  if (action === "edit" && !String(value ?? "").trim()) throw bad("Edited text is required.");
+  const who = actor(req);
+  const before = { value: cell.value, review: cell.review };
+  cell.history = [...(cell.history ?? []), { at: new Date().toISOString(), by: who.name, role: who.role, action: review, note, before: action === "edit" ? cell.value : undefined }];
+  cell.review = review;
+  if (action === "edit") {
+    cell.value = String(value).trim();
+    if (cell.status === "not_stated") cell.status = cell.passageIds.length ? "filled" : "unsupported";
+  }
+  if (action === "accept" || action === "edit") {
+    const s = store.get("sources", row);
+    cell.sourceSha = s?.sha256 ?? cell.sourceSha;
+    cell.question = t.columns.find((x) => x.id === col)?.question ?? cell.question;
+    delete cell.stale;
+  }
+  store.update("tables", t.id, { cells: t.cells });
+  store.audit(t.caseId, who, `table.cell_${review}`, t.id, { row, column: col, before, after: { value: cell.value, review }, note });
+  res.json(cell);
 }));
 
 // ---------------------------------------------------------------------------

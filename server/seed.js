@@ -2,6 +2,7 @@
 // fictional and exists only to exercise the product. Nothing here is real.
 import * as store from "./store.js";
 import { ingestFile } from "./ingest.js";
+import { TEMPLATES, cellKey } from "./tables.js";
 
 const SYS = { name: "Demo seed", role: "system" };
 const T = (s) => s.replace(/^\n/, "").replace(/^ {2}/gm, "");
@@ -395,7 +396,69 @@ async function seedHale() {
   dq(P.alvSecond, "potentially_exculpatory", "Second man in a light-colored hoodie seen running from the area. May bear on identity.");
   dq(P.alvDumpster, "potentially_exculpatory", "Man in dark blue jacket at dumpster with backpack around 9:05 - consistent with Hale's 'found the bag' account.");
   dq(P.bwcFace, "potential_impeachment", "Identifying witness says she did not see the face. Bears on reliability of showup identification.");
-  dq(P.prints, "other_review", "No prints collected at time of report.", "disclose", { decidedBy: "J. Whitfield", decidedAt: "2026-03-21T10:00:00Z", rationale: "Produce with the report; absence of forensic testing is discoverable.", productionId: "PROD-001" });
+  // Review table: one row per account, filled as Claude would, two rows reviewed.
+  const bwcGate = pid("SRC-hale-bwc", "He went out the side gate");
+  const rows = {
+    "SRC-hale-ir": {
+      times: ["Dispatched 2107 hours; arrived 2114 hours; Hale detained approximately 2131 hours; showup 2148 hours; homeowner arrived 2215 hours.", [P.dispatch, P.arrive, P.detain, P.showup, P.homeowner]],
+      description: ["Per Park: man in a grey hooded sweatshirt carrying a black backpack. Hale was detained wearing a dark blue jacket, carrying a black backpack.", [P.parkToOfficer, P.detain]],
+      identification: ["At the 2148 showup Park said, \"That looks like him, I think. The hoodie was grey though.\"", [P.showup]],
+      vantage: null,
+      property: ["Silver Dell laptop and wooden jewelry box found in the backpack; homeowner identified the laptop by a sticker on the lid.", [P.search, P.homeowner]],
+    },
+    "SRC-hale-park": {
+      times: ["Heard a crack \"at about 9:30 p.m.\"; called 911 \"right after he left.\"", [P.parkTime, P.parkCall]],
+      description: ["Man in a grey hoodie with the hood up, carrying a black backpack, walking fast toward Birch Street.", [P.parkSaw]],
+      identification: ["\"I did not see his face clearly.\"", [P.parkDark]],
+      vantage: ["From her kitchen window next door. Dark; the streetlight by the gate \"has been out for weeks.\"", [P.parkTime, P.parkDark]],
+      property: ["Black backpack, carried by the man.", [P.parkSaw]],
+    },
+    "SRC-hale-alv": {
+      times: ["Walking his dog on Birch Street \"at around 9:05 p.m.\"; saw a second man \"a few minutes later.\"", [P.alvTime, P.alvSecond]],
+      description: ["Two men: one in a dark blue jacket holding a black backpack at the laundromat dumpster; a second, taller man in a light-colored hoodie running north.", [P.alvDumpster, P.alvSecond]],
+      identification: null,
+      vantage: ["On Birch Street near the dumpster behind the laundromat, walking his dog.", [P.alvTime, P.alvDumpster]],
+      property: ["Black backpack, held and looked into by the man in the dark blue jacket.", [P.alvDumpster]],
+    },
+    "SRC-hale-bwc": {
+      times: ["Device clock 21:20:41 at recording start; \"I'm on scene\" at 00:00:12 (about 21:20:53 by device clock).", [P.bwcHeader, P.bwcOnScene]],
+      description: ["Park: \"Grey hoodie, hood up.\" At the showup: \"The hoodie was grey though. His jacket is blue.\"", [bwcGate, P.bwcShowup]],
+      identification: ["Asked if she saw his face: \"No, not really.\" At the showup: \"That looks like him, I think.\"", [P.bwcFace, P.bwcShowup]],
+      vantage: ["Park: \"It was too dark back there.\"", [P.bwcFace]],
+      property: null,
+    },
+    "SRC-hale-vic": {
+      times: ["Left home \"at about 7:00 p.m.\"; Park called her \"at 9:12 p.m.\"", [P.vicLeft, P.vicCall]],
+      description: null,
+      identification: ["Identifies the laptop (not a person) by its blue \"Riverbend Runners\" sticker.", [P.vicSticker]],
+      vantage: ["Not present; she was at her sister's.", [P.vicLeft]],
+      property: ["Missing: Dell laptop, jewelry box with two gold rings and a pearl necklace, and $300 cash.", [P.vicMissing, P.vicSticker]],
+    },
+    "SRC-hale-prop": {
+      times: ["Collected 2140 hours; booked 2350 hours; transferred to R. Moss March 15, 2026 at 0810 hours.", [P.prop1, P.custody]],
+      description: null,
+      identification: null,
+      vantage: null,
+      property: ["Laptop, jewelry box containing one gold ring, and black backpack. \"No currency was recovered or booked.\"", [P.prop1, P.prop2, P.nocash]],
+    },
+  };
+  const tpl = TEMPLATES.witness_accounts;
+  const cells = {};
+  for (const [row, cols] of Object.entries(rows)) {
+    const src = store.get("sources", row);
+    const done = row === "SRC-hale-ir" || row === "SRC-hale-park";
+    for (const col of tpl.columns) {
+      const v = cols[col.id];
+      cells[cellKey(row, col.id)] = {
+        value: v ? v[0] : "", passageIds: v ? v[1] : [], status: v ? "filled" : "not_stated", method: "demo", model: null,
+        review: done ? "accepted" : "unreviewed", history: done ? reviewed("S. Liu", "DA Investigator", "2026-03-20T16:00:00Z") : [],
+        sourceSha: src.sha256, question: col.question, at: "2026-03-20T15:30:00Z",
+      };
+    }
+  }
+  store.insert("tables", { caseId: c.id, title: tpl.title, columns: tpl.columns, rows: Object.keys(rows), cells, createdBy: "S. Liu", createdAt: "2026-03-20T15:30:00Z" }, { persist: false });
+
+  dq(P.prints, "other_review", "No prints collected at time of report.", "disclose",{ decidedBy: "J. Whitfield", decidedAt: "2026-03-21T10:00:00Z", rationale: "Produce with the report; absence of forensic testing is discoverable.", productionId: "PROD-001" });
 
   store.audit(c.id, SYS, "case.created", c.id, { title: c.title }, { persist: false });
   store.save();
@@ -482,6 +545,9 @@ async function seedRamirez() {
   cx(P.dwLearn, P.fwd, "direct_conflict", "Whitcomb testified he learned of the complaint in April; HR emailed it to him on March 4.", "material", { rationale: "Key impeachment for causation. Use at summary judgment opposition.", reviewer: "R. Okonkwo", reviewedAt: "2026-10-14T17:00:00Z" });
   cx(P.dwLearn, P.pnSent, "direct_conflict", "Whitcomb's testimony on knowledge conflicts with Natarajan's testimony that she sent him a copy the next morning.");
   cx(P.term, P.reviewCmt, "direct_conflict", "Termination cites repeated failure to meet standards; the review three months earlier states no performance concerns.");
+
+  const rt = TEMPLATES.termination_accounts;
+  store.insert("tables", { caseId: c.id, title: rt.title, columns: rt.columns, rows: "all", cells: {}, createdBy: "R. Okonkwo", createdAt: "2026-10-14T17:30:00Z" }, { persist: false });
 
   store.audit(c.id, SYS, "case.created", c.id, { title: c.title }, { persist: false });
   store.save();

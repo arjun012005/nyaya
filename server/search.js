@@ -6,7 +6,8 @@ const STOP = new Set(
 // Light suffix stripping so "arrive", "arrived" and "arriving" match.
 function stem(t) {
   if (/^\d/.test(t) || t.length <= 3) return t;
-  if (t.endsWith("ing") && t.length > 5) t = t.slice(0, -3);
+  if (t.endsWith("ation") && t.length > 7) t = t.slice(0, -3);
+  else if (t.endsWith("ing") && t.length > 5) t = t.slice(0, -3);
   else if (t.endsWith("ied") && t.length > 4) t = t.slice(0, -3) + "y";
   else if (t.endsWith("ed") && t.length > 4) t = t.slice(0, -2);
   else if (t.endsWith("s") && !t.endsWith("ss") && t.length > 3) t = t.slice(0, -1);

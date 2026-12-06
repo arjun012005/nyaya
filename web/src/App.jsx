@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ChartGantt, ChevronLeft, ChevronRight, Crosshair, Files, GitCompareArrows, Grid3x3, History, House,
-  LayoutDashboard, ListChecks, MessageSquareText, Moon, Plus, ShieldCheck, Sun, Waypoints,
+  LayoutDashboard, ListChecks, MessageSquareText, Moon, Plus, ShieldCheck, Sun, Table2, Waypoints,
 } from "lucide-react";
 import { api, getIdentity, setIdentity } from "./api.js";
 import { AiBadge, Avatar, CaseCtx, ErrorNote, Modal, useAction, useTheme } from "./ui.jsx";
@@ -13,6 +13,7 @@ import Ask from "./views/Ask.jsx";
 import Ledger from "./views/Ledger.jsx";
 import Timeline from "./views/Timeline.jsx";
 import Board from "./views/Board.jsx";
+import Tables from "./views/Tables.jsx";
 import Issues from "./views/Issues.jsx";
 import Contradictions from "./views/Contradictions.jsx";
 import Disclosures from "./views/Disclosures.jsx";
@@ -80,6 +81,7 @@ const NAV = [
   { group: "Analysis", items: [
     { id: "board", label: "Investigation board", icon: Waypoints },
     { id: "timeline", label: "Timeline", icon: ChartGantt },
+    { id: "tables", label: "Review tables", icon: Table2 },
     { id: "assertions", label: "Assertion ledger", icon: ListChecks },
     { id: "issues", label: (m) => (m === "prosecution" ? "Elements matrix" : "Issues matrix"), icon: Grid3x3 },
     { id: "contradictions", label: "Contradictions", icon: GitCompareArrows },
@@ -91,8 +93,8 @@ const NAV = [
   ] },
 ];
 const ALL_TABS = NAV.flatMap((g) => g.items);
-const VIEWS = { overview: Overview, evidence: Evidence, ask: Ask, assertions: Ledger, timeline: Timeline, board: Board, issues: Issues, contradictions: Contradictions, disclosures: Disclosures, challenge: Challenge, audit: Audit };
-const FULL_BLEED = new Set(["board", "timeline"]);
+const VIEWS = { overview: Overview, evidence: Evidence, ask: Ask, assertions: Ledger, timeline: Timeline, board: Board, tables: Tables, issues: Issues, contradictions: Contradictions, disclosures: Disclosures, challenge: Challenge, audit: Audit };
+const FULL_BLEED = new Set(["board", "timeline", "tables"]);
 const tabLabel = (t, mode) => (typeof t.label === "function" ? t.label(mode) : t.label);
 
 function SideFoot({ identity, onIdentity, status, theme, toggleTheme }) {

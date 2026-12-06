@@ -30,6 +30,7 @@ export const api = {
   get: (url) => fetch(url, { headers: headers() }).then(handle),
   post: (url, data = {}) => fetch(url, { method: "POST", headers: headers({ "Content-Type": "application/json" }), body: JSON.stringify(data) }).then(handle),
   patch: (url, data = {}) => fetch(url, { method: "PATCH", headers: headers({ "Content-Type": "application/json" }), body: JSON.stringify(data) }).then(handle),
+  del: (url) => fetch(url, { method: "DELETE", headers: headers() }).then(handle),
   put: (url, data = {}) => fetch(url, { method: "PUT", headers: headers({ "Content-Type": "application/json" }), body: JSON.stringify(data) }).then(handle),
   upload: (url, form) => fetch(url, { method: "POST", headers: headers(), body: form }).then(handle),
   // Downloads go through fetch so the identity headers reach the audit log.

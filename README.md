@@ -16,6 +16,8 @@ npm start
 
 Open http://localhost:8787. On first start the server seeds two **fictional** demo cases (*People v. Hale*, a burglary prosecution, and *Ramirez v. Northfield Logistics*, an employment retaliation matter). Use **Reset demo data** on the home page to restore them.
 
+Set `NYAYA_DATA_DIR` to keep data somewhere other than `data/` (useful for tests).
+
 For development with hot reload: `npm run dev` (UI on http://localhost:5173, API on 8787).
 
 ### Enabling Claude
@@ -36,6 +38,7 @@ Model: `claude-opus-5-5` (override with `NYAYA_MODEL`). Requests use structured 
 | Matter / case workspace | Home, case overview, deadlines, team |
 | Ingestion manifest and source integrity | **Evidence** — SHA-256 per file, duplicates, failed, unsupported and empty files are all listed with the reason. Expected-vs-received reconciliation. Originals preserved by hash. |
 | Source-linked document Q&A | **Ask Nyaya** — each sentence is labelled fact / inference / gap, every cited passage ID is validated against the record, and uncited "facts" are shown as **Unsupported**. Abstains when the record doesn't answer. |
+| Review tables | **Review tables** — one row per source, one question per column (e.g. times stated, suspect description, identification, vantage, property), every answer cited to its passage. Differences between accounts line up in the same column, and any two cells can be sent to Contradictions. Cells are extracted once and cached with the source hash: a new source or a new column fills only its own cells, an edited question re-asks only that column, and reviewed cells are never silently overwritten (they are marked out of date instead). CSV export. |
 | Evidence / issue matrix | **Elements matrix** — supporting, contrary, missing, open questions per element or issue |
 | Chronology with uncertainty | **Timeline** — a canvas view with one lane per source: each source's stated time is plotted against the event, so disagreements show as red threads with the size of the gap (e.g. +7 min, +28d). Approximate or unplaceable statements are drawn hollow. A list view is one click away. |
 | Visual case analysis | **Investigation board** — people, events, sources and conflicts pinned to a board and joined by thread, all derived from the case model. Drag cards, pull the red knob onto another card to tie your own labelled thread, double-click for a sticky note. Selecting a card fades everything not connected to it. Layout, notes and threads are saved with the case; adding or removing notes and threads is audited. |
@@ -72,6 +75,8 @@ web/src/
   App.jsx, SourceDrawer.jsx, ui.jsx, views/*.jsx, styles.css
   views/Board.jsx     investigation board (pan/zoom canvas, threads, notes)
   views/Timeline.jsx  canvas timeline with per-source lanes, and list view
+  views/Tables.jsx    review tables
+server/tables.js      review table templates, row selection and staleness rules
 ```
 
 The UI uses Newsreader (headings), Inter (interface) and JetBrains Mono (IDs), bundled through Fontsource so nothing loads from a CDN, and lucide icons. Light and dark themes are toggled from the sidebar.

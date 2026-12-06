@@ -7,7 +7,7 @@ import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-export const DATA_DIR = path.resolve(here, "..", "data");
+export const DATA_DIR = process.env.NYAYA_DATA_DIR ? path.resolve(process.env.NYAYA_DATA_DIR) : path.resolve(here, "..", "data");
 export const FILES_DIR = path.join(DATA_DIR, "files");
 const DB_PATH = path.join(DATA_DIR, "db.json");
 
@@ -22,6 +22,7 @@ const COLLECTIONS = [
   "disclosures",
   "audit",
   "qa",
+  "tables",
 ];
 
 let db = null;
@@ -69,6 +70,7 @@ const PREFIX = {
   disclosures: "DQ",
   audit: "AU",
   qa: "QA",
+  tables: "RT",
 };
 
 export function newId(collection) {

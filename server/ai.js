@@ -348,7 +348,107 @@ export async function findContradictions({ caseRec, sources, passages, events = 
 }
 
 // ---------------------------------------------------------------------------
-// 4. Adversarial case review (structured challenge, never a verdict)
+// 4. Review tables: answer each column's question for ONE source (one row).
+// A row is processed once; the caller only asks for cells that are empty or
+// stale, so adding a source or a column never re-extracts the rest.
+
+const ROW_SCHEMA = (columnIds) => ({
+  type: "object",
+  additionalProperties: false,
+  required: ["answers"],
+  properties: {
+    answers: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["column_id", "not_stated", "answer", "passage_ids"],
+        properties: {
+          column_id: { type: "string", enum: columnIds },
+          not_stated: { type: "boolean", description: "true if this source does not address the question" },
+          answer: { type: "string", description: "Short answer (under 40 words) drawn only from this source; times and quotes exactly as worded. Empty when not_stated." },
+          passage_ids: { type: "array", items: { type: "string" } },
+        },
+      },
+    },
+  },
+});
+
+// Words that describe the question rather than its subject; they would make
+// keyword retrieval match almost any passage.
+const QUESTION_NOISE = /\b(what|which|when|where|who|how|does|did|this|source|state[sd]?|give|gives|describe[sd]?|mention(?:ed|s)?|any|each|and|for|as|worded|exactly|quote|say|says|said|about|according|person|speaker)\b/gi;
+
+function bestSentence(text, query) {
+  const q = new Set(query.toLowerCase().match(/[a-z0-9]+/g) || []);
+  let best = null;
+  for (const s of sentences(text)) {
+    const words = s.toLowerCase().match(/[a-z0-9]+/g) || [];
+    const score = words.filter((w) => q.has(w)).length;
+    if (!best || score > best.score) best = { s, score };
+  }
+  return best?.s ?? text;
+}
+
+export async function fillReviewRow({ caseRec, sources, source, passages, columns }) {
+  const own = passages.filter((p) => p.sourceId === source.id);
+  const status = aiStatus();
+  if (status.mode === "claude") {
+    const ctx = selectContext(own, columns.map((c) => `${c.label} ${c.question}`).join(" "), 300);
+    const allowed = new Set(ctx.map((p) => p.id));
+    const list = columns.map((c) => `- column_id "${c.id}" (${c.label}): ${c.question}`).join("\n");
+    const { data, model } = await callClaude({
+      system: GUARDRAILS,
+      record: renderRecord(caseRec, sources, ctx),
+      task: `You are filling one row of a review table. The row is the source "${source.name}". Answer each column's question using ONLY this source:\n${list}\n\nReturn exactly one answer per column_id. Keep each answer short and specific, keep times, dates and quotations exactly as the source words them, and cite the passage IDs that state it. If the source does not address a question, set not_stated to true and leave the answer empty. Do not reconcile this source with any other account.`,
+      schema: ROW_SCHEMA(columns.map((c) => c.id)),
+      effort: "medium",
+    });
+    return {
+      mode: "claude",
+      model,
+      cells: columns.map((col) => {
+        const a = data.answers.find((x) => x.column_id === col.id);
+        if (!a || a.not_stated || !a.answer.trim()) return { columnId: col.id, status: "not_stated", value: "", passageIds: [] };
+        const ids = validIds(a.passage_ids, allowed);
+        return { columnId: col.id, status: ids.length ? "filled" : "unsupported", value: a.answer.trim(), passageIds: ids };
+      }),
+    };
+  }
+
+  // Offline: the best-matching sentence from this source, quoted verbatim.
+  // "time" columns collect the sentences that carry a time or date instead.
+  return {
+    mode: "offline",
+    model: null,
+    cells: columns.map((col) => {
+      if (col.kind === "time") {
+        const hits = [];
+        for (const p of own) {
+          for (const s of sentences(p.text)) {
+            if ((s.match(TIME_RE) || s.match(DATE_RE)) && hits.length < 4) hits.push({ s, p: p.id });
+          }
+        }
+        if (!hits.length) return { columnId: col.id, status: "not_stated", value: "", passageIds: [] };
+        const tidy = (s) => s.split(/\s+/).filter((w) => !/[<>@]/.test(w)).join(" ");
+        return { columnId: col.id, status: "filled", value: hits.map((h) => tidy(h.s)).join(" … "), passageIds: [...new Set(hits.map((h) => h.p))] };
+      }
+      const query = `${col.label} ${col.question}`.replace(QUESTION_NOISE, " ");
+      const [hit] = search(own, query, 1);
+      if (!hit || hit.score < 1) return { columnId: col.id, status: "not_stated", value: "", passageIds: [] };
+      // Transcripts and depositions: a question and its answer are separate
+      // passages, so return the pair rather than half of it.
+      const i = own.indexOf(hit.passage);
+      const isQ = (p) => /^Q[.:]/.test(p?.text ?? "");
+      const isA = (p) => /^A[.:]/.test(p?.text ?? "");
+      if (isQ(hit.passage) && isA(own[i + 1])) return { columnId: col.id, status: "filled", value: `${hit.passage.text} ${own[i + 1].text}`, passageIds: [hit.passage.id, own[i + 1].id] };
+      if (isA(hit.passage) && isQ(own[i - 1])) return { columnId: col.id, status: "filled", value: `${own[i - 1].text} ${hit.passage.text}`, passageIds: [own[i - 1].id, hit.passage.id] };
+      return { columnId: col.id, status: "filled", value: bestSentence(hit.passage.text, query), passageIds: [hit.passage.id] };
+    }),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// 5. Adversarial case review (structured challenge, never a verdict)
 
 const REVIEW_SCHEMA = {
   type: "object",
