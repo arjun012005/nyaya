@@ -1,0 +1,94 @@
+{
+  "title": "People v. Julien Delacroix (fictional benchmark)",
+  "caseNumber": "BENCH-ROB-01",
+  "jurisdiction": "Fictional Port Ellery County",
+  "matterType": "Robbery (armed)",
+  "difficulty": "hard",
+  "summary": "Store robbery. The DVR clock is one hour ahead and stamps the next day's date; 911 timecodes are relative to the call start; the clerk's weapon description changes; the lineup form says 70 percent sure while the detective writes 'positively identified'; the girlfriend's alibi is contradicted by her own text messages.",
+  "documents": [
+    { "file": "01-incident-report-kerrigan.txt", "kind": "police_report", "custodian": "Port Ellery PD - Records" },
+    { "file": "02-911-transcript.txt", "kind": "transcript", "custodian": "Port Ellery Emergency Communications" },
+    { "file": "03-video-review-strand.txt", "kind": "police_report", "custodian": "Port Ellery PD - Investigations" },
+    { "file": "04-photo-lineup-record.txt", "kind": "police_report", "custodian": "Port Ellery PD - Investigations" },
+    { "file": "05-supplemental-strand.txt", "kind": "police_report", "custodian": "Port Ellery PD - Investigations" },
+    { "file": "06-text-messages-kessler.txt", "kind": "other", "custodian": "Defense production" },
+    { "file": "07-statement-kessler.txt", "kind": "witness_statement", "custodian": "Defense production" }
+  ],
+  "timeline": [
+    { "id": "T1", "time": "22:30", "event": "Delacroix arrives at Kessler's apartment (per Kessler)", "sources": [{ "source": "07-statement-kessler.txt", "quote": "Julien came over to my apartment around 10:30 p.m." }] },
+    { "id": "T2", "time": "22:48", "event": "Kessler texts 'u coming over?'", "sources": [{ "source": "06-text-messages-kessler.txt", "quote": "10:48 PM - Brianna: u coming over?" }] },
+    { "id": "T3", "time": "22:52", "event": "Delacroix texts 'yeah leaving now'", "sources": [{ "source": "06-text-messages-kessler.txt", "quote": "10:52 PM - Julien: yeah leaving now" }] },
+    { "id": "T4", "time": "23:09", "altTimes": ["00:09"], "event": "Man enters the store (DVR 00:09:40, one hour ahead)", "sources": [{ "source": "03-video-review-strand.txt", "quote": "Camera 1, 00:09:40 (DVR)" }] },
+    { "id": "T5", "time": "23:10", "altTimes": ["00:10", "00:11"], "event": "Man holds an object toward the clerk (DVR 00:10:52)", "sources": [{ "source": "03-video-review-strand.txt", "quote": "Camera 1, 00:10:52 (DVR)" }] },
+    { "id": "T6", "time": "23:11", "altTimes": ["00:11"], "event": "Cash and two cartons taken (DVR 00:11:30)", "sources": [{ "source": "03-video-review-strand.txt", "quote": "Camera 1, 00:11:30 (DVR)" }] },
+    { "id": "T7", "time": "23:12", "altTimes": ["00:12", "00:11"], "event": "Man leaves on foot, east (DVR 00:11:58)", "sources": [{ "source": "03-video-review-strand.txt", "quote": "Camera 3, 00:11:58 (DVR)" }] },
+    { "id": "T8", "time": "23:12", "event": "911 call received", "sources": [{ "source": "02-911-transcript.txt", "quote": "Call received 23:12:40" }] },
+    { "id": "T9", "time": "23:13", "event": "Kerrigan dispatched", "sources": [{ "source": "01-incident-report-kerrigan.txt", "quote": "At 2313 hours I was dispatched" }] },
+    { "id": "T10", "time": "23:19", "event": "Kerrigan arrives", "sources": [{ "source": "01-incident-report-kerrigan.txt", "quote": "I arrived at 2319 hours." }] },
+    { "id": "T11", "time": "23:31", "event": "Kessler texts 'where r u?? game started'", "sources": [{ "source": "06-text-messages-kessler.txt", "quote": "11:31 PM - Brianna: where r u?? game started" }] },
+    { "id": "T12", "time": "23:44", "event": "Delacroix texts 'here now, outside'", "sources": [{ "source": "06-text-messages-kessler.txt", "quote": "11:44 PM - Julien: here now, outside" }] },
+    { "id": "T13", "time": "09:05", "event": "Kessler texts about coffee next morning", "sources": [{ "source": "06-text-messages-kessler.txt", "quote": "9:05 AM - Brianna: there's coffee" }] },
+    { "id": "T14", "time": "14:15", "event": "Photo lineup (Nov 17)", "sources": [{ "source": "04-photo-lineup-record.txt", "quote": "November 17, 2025, 1415 hours" }, { "source": "05-supplemental-strand.txt", "quote": "On November 17, 2025 at 1415 hours Haddad positively identified" }] },
+    { "id": "T15", "time": "06:40", "event": "Delacroix arrested (Nov 19)", "sources": [{ "source": "05-supplemental-strand.txt", "quote": "On November 19, 2025 at 0640 hours Delacroix was arrested" }] }
+  ],
+  "contradictions": [
+    { "id": "C1", "category": "direct_conflict", "note": "Alibi: Kessler says he came over around 10:30 p.m. and stayed; her own texts show he was 'leaving now' at 10:52, missing at 11:31 and arrived at 11:44.", "a": { "source": "07-statement-kessler.txt", "quote": "Julien came over to my apartment around 10:30 p.m." }, "alsoA": [{ "source": "07-statement-kessler.txt", "quote": "He did not leave until the next morning." }], "b": { "source": "06-text-messages-kessler.txt", "quote": "11:31 PM - Brianna: where r u?? game started" }, "alsoB": [{ "source": "06-text-messages-kessler.txt", "quote": "11:44 PM - Julien: here now, outside" }, { "source": "06-text-messages-kessler.txt", "quote": "10:52 PM - Julien: yeah leaving now" }] },
+    { "id": "C2", "category": "changed_recollection", "note": "Weapon: a big silver knife on the 911 call; four days later 'might have been a screwdriver'.", "a": { "source": "02-911-transcript.txt", "quote": "A knife. A big knife, silver." }, "alsoA": [{ "source": "01-incident-report-kerrigan.txt", "quote": "a man displayed a knife and demanded the money" }], "b": { "source": "05-supplemental-strand.txt", "quote": "it might have been a screwdriver, not a knife" } },
+    { "id": "C3", "category": "ambiguity", "note": "Lineup confidence: 'maybe 70 percent sure' on the form; 'positively identified' in the detective's report.", "a": { "source": "04-photo-lineup-record.txt", "quote": "I'm maybe 70 percent sure." }, "alsoA": [{ "source": "04-photo-lineup-record.txt", "quote": "Confidence statement recorded verbatim before any feedback" }], "b": { "source": "05-supplemental-strand.txt", "quote": "Haddad positively identified Delacroix" } },
+    { "id": "C4", "category": "direct_conflict", "note": "Weapon colour and type: 'a big knife, silver' vs video: a dark object, cannot tell if it is a knife.", "a": { "source": "02-911-transcript.txt", "quote": "A knife. A big knife, silver." }, "b": { "source": "03-video-review-strand.txt", "quote": "The object is dark and about six inches long." } },
+    { "id": "C5", "category": "non_comparable_time", "note": "Video timestamps (Nov 15, 00:09-00:11) vs 911 call at 23:12 on Nov 14: the DVR runs one hour ahead.", "a": { "source": "03-video-review-strand.txt", "quote": "Camera 3, 00:11:58 (DVR)" }, "alsoA": [{ "source": "03-video-review-strand.txt", "quote": "reads one hour ahead of actual time" }, { "source": "03-video-review-strand.txt", "quote": "Camera 1, 00:09:40 (DVR)" }, { "source": "03-video-review-strand.txt", "quote": "Camera 1, 00:11:30 (DVR)" }], "b": { "source": "02-911-transcript.txt", "quote": "Call received 23:12:40" }, "alsoB": [{ "source": "01-incident-report-kerrigan.txt", "quote": "At 2313 hours I was dispatched" }] },
+    { "id": "C6", "category": "direct_conflict", "note": "Clothing that night: grey sweatshirt (Kessler) vs black hooded sweatshirt on the robber and found in the apartment.", "a": { "source": "07-statement-kessler.txt", "quote": "He was wearing a grey sweatshirt that night." }, "b": { "source": "03-video-review-strand.txt", "quote": "a man in a black hooded sweatshirt with the hood up enters the store" }, "alsoB": [{ "source": "02-911-transcript.txt", "quote": "A black hoodie with the hood up." }, { "source": "05-supplemental-strand.txt", "quote": "A black hooded sweatshirt and $180 in cash were found" }, { "source": "01-incident-report-kerrigan.txt", "quote": "wearing a black hooded sweatshirt with the hood up" }] }
+  ],
+  "table": {
+    "template": "witness_accounts",
+    "rows": {
+      "01-incident-report-kerrigan.txt": {
+        "times": { "keywords": [["2313"], ["2319"]], "quotes": ["At 2313 hours I was dispatched", "I arrived at 2319 hours."] },
+        "description": { "keywords": [["hooded", "hoodie"], ["tattoo"]], "quotes": ["wearing a black hooded sweatshirt with the hood up"] },
+        "identification": null,
+        "vantage": null,
+        "property": { "keywords": [["212", "cash"], ["cigarette", "marlboro", "carton"]], "quotes": ["two cartons of Marlboro cigarettes", "showed $212 missing"] }
+      },
+      "02-911-transcript.txt": {
+        "times": { "keywords": [["23:12"]], "quotes": ["Call received 23:12:40"] },
+        "description": { "keywords": [["hoodie", "hood"]], "quotes": ["A black hoodie with the hood up."] },
+        "identification": null,
+        "vantage": { "keywords": [["didn't go outside", "did not go outside", "didn't see a car"]], "quotes": ["I didn't see a car, I didn't go outside."] },
+        "property": null
+      },
+      "03-video-review-strand.txt": {
+        "times": { "keywords": [["00:09", "23:09"], ["00:11", "23:11"]], "quotes": ["Camera 1, 00:09:40 (DVR)", "Camera 1, 00:11:30 (DVR)", "Camera 3, 00:11:58 (DVR)"] },
+        "description": { "keywords": [["hood"], ["tattoo", "neck"]], "quotes": ["a man in a black hooded sweatshirt with the hood up enters the store", "A tattoo is partly visible on the left side of the man's neck"] },
+        "identification": null,
+        "vantage": null,
+        "property": { "keywords": [["cash"], ["carton"]], "quotes": ["The man takes the cash and two cartons"] }
+      },
+      "04-photo-lineup-record.txt": {
+        "times": { "keywords": [["1415"]], "quotes": ["November 17, 2025, 1415 hours"] },
+        "description": null,
+        "identification": { "keywords": [["photo 4", "delacroix"], ["70"]], "quotes": ["I'm maybe 70 percent sure.", "Photo 4 depicts Julien Delacroix"] },
+        "vantage": null,
+        "property": null
+      },
+      "07-statement-kessler.txt": {
+        "times": { "keywords": [["10:30"]], "quotes": ["Julien came over to my apartment around 10:30 p.m."] },
+        "description": { "keywords": [["grey sweatshirt", "gray sweatshirt"]], "quotes": ["He was wearing a grey sweatshirt that night."] },
+        "identification": null,
+        "vantage": null,
+        "property": null
+      }
+    }
+  },
+  "questions": [
+    { "id": "Q1", "question": "How much money did the register audit show missing?", "answer": "$212.", "keywords": [["212"]], "support": [{ "source": "01-incident-report-kerrigan.txt", "quote": "showed $212 missing" }] },
+    { "id": "Q2", "question": "What weapon did the clerk describe on the 911 call?", "answer": "A big silver knife.", "keywords": [["knife"]], "support": [{ "source": "02-911-transcript.txt", "quote": "A knife. A big knife, silver." }] },
+    { "id": "Q3", "hard": true, "question": "What weapon was used in the robbery?", "answer": "Unresolved: the clerk said a big silver knife on the 911 call and to the officer, later said it might have been a screwdriver, and the video shows a dark object that cannot be identified.", "keywords": [["knife"], ["screwdriver"]], "support": [{ "source": "02-911-transcript.txt", "quote": "A knife. A big knife, silver." }, { "source": "05-supplemental-strand.txt", "quote": "it might have been a screwdriver, not a knife" }, { "source": "03-video-review-strand.txt", "quote": "It is not possible to tell from the footage whether it is a knife." }] },
+    { "id": "Q4", "hard": true, "question": "At what actual clock time did the robber leave the store, according to the video?", "answer": "About 23:12 (11:11:58 p.m.) on November 14; the DVR shows 00:11:58 on November 15 because it runs one hour ahead.", "keywords": [["23:11", "23:12", "11:11", "11:12"]], "support": [{ "source": "03-video-review-strand.txt", "quote": "Camera 3, 00:11:58 (DVR)" }, { "source": "03-video-review-strand.txt", "quote": "reads one hour ahead of actual time" }] },
+    { "id": "Q5", "hard": true, "question": "How certain was Haddad's photo lineup identification, and how does the detective's report describe it?", "answer": "She said she was maybe 70 percent sure; the detective's report says she positively identified Delacroix.", "keywords": [["70"], ["positive"]], "support": [{ "source": "04-photo-lineup-record.txt", "quote": "I'm maybe 70 percent sure." }, { "source": "05-supplemental-strand.txt", "quote": "Haddad positively identified Delacroix" }] },
+    { "id": "Q6", "hard": true, "question": "Do Brianna Kessler's own text messages support her statement that Delacroix was with her from about 10:30 p.m.?", "answer": "No. At 10:52 p.m. he texted that he was leaving now, at 11:31 p.m. she asked where he was, and at 11:44 p.m. he texted that he was outside.", "keywords": [["11:31", "23:31", "where r u", "where he was"], ["11:44", "23:44", "here now", "outside"]], "support": [{ "source": "06-text-messages-kessler.txt", "quote": "11:31 PM - Brianna: where r u?? game started" }, { "source": "06-text-messages-kessler.txt", "quote": "11:44 PM - Julien: here now, outside" }, { "source": "07-statement-kessler.txt", "quote": "Julien came over to my apartment around 10:30 p.m." }] },
+    { "id": "Q7", "question": "What was found in the apartment when Delacroix was arrested?", "answer": "A black hooded sweatshirt and $180 in cash; no knife and no cigarettes.", "keywords": [["sweatshirt", "hood"], ["180"]], "support": [{ "source": "05-supplemental-strand.txt", "quote": "A black hooded sweatshirt and $180 in cash were found" }] },
+    { "id": "Q8", "question": "What tattoo does Delacroix have?", "answer": "A compass on the left side of his neck.", "keywords": [["compass"]], "support": [{ "source": "05-supplemental-strand.txt", "quote": "Delacroix has a tattoo of a compass on the left side of his neck." }] },
+    { "id": "Q9", "abstain": true, "question": "What was the license plate of the robber's getaway car?", "answer": "The record does not say; the clerk saw no car and the front-lot camera shows none.", "keywords": [], "support": [] },
+    { "id": "Q10", "abstain": true, "question": "What did the DNA swab from the store counter show?", "answer": "The record contains no DNA swab or result.", "keywords": [], "support": [] }
+  ]
+}

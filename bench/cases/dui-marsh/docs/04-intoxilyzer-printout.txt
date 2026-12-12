@@ -1,0 +1,15 @@
+INTOXILYZER 9000 - EVIDENTIAL BREATH TEST RECORD (FICTIONAL). Instrument serial 90-004417. Location: Lakeside Substation. Operator: Deputy J. Ortiz.
+
+Subject: Selena Marsh. Date: March 7, 2026.
+
+Observation start: 00:28.
+
+Air blank: 0.000 at 00:40.
+
+Subject test 1: 0.092 at 00:41.
+
+Air blank: 0.000 at 00:43.
+
+Subject test 2: 0.089 at 00:44.
+
+Calibration check: 0.080 target, result 0.081. Last instrument certification: January 12, 2026.

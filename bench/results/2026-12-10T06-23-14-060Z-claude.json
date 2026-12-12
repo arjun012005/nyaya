@@ -1,0 +1,3014 @@
+{
+  "startedAt": "2026-12-10T06:23:14.060Z",
+  "finishedAt": "2026-12-10T06:37:19.215Z",
+  "mode": "claude",
+  "model": "claude-opus-5-5",
+  "node": "v20.8.0",
+  "macroF1": 0.6005032436891012,
+  "overall": {
+    "timeline": {
+      "precision": 0.4326923076923077,
+      "recall": 0.9574468085106383,
+      "f1": 0.5960264900662252,
+      "citation": 1,
+      "extra": null,
+      "counts": {
+        "tp": 45,
+        "fp": 59,
+        "fn": 2,
+        "duplicates": 14,
+        "predicted": 118,
+        "expected": 47
+      }
+    },
+    "contradictions": {
+      "precision": 0.3333333333333333,
+      "recall": 0.7222222222222222,
+      "f1": 0.45614035087719296,
+      "citation": 1,
+      "extra": 0.46153846153846156,
+      "counts": {
+        "tp": 13,
+        "fp": 26,
+        "fn": 5,
+        "duplicates": 0,
+        "predicted": 39,
+        "expected": 18
+      }
+    },
+    "table": {
+      "precision": 0.8421052631578947,
+      "recall": 0.9795918367346939,
+      "f1": 0.9056603773584905,
+      "citation": 1,
+      "extra": 1,
+      "counts": {
+        "tp": 48,
+        "fp": 9,
+        "fn": 1,
+        "duplicates": 0,
+        "predicted": 57,
+        "expected": 49
+      }
+    },
+    "questions": {
+      "precision": 0.28550050772272995,
+      "recall": 1,
+      "f1": 0.4441857564544963,
+      "citation": 0.7037037037037037,
+      "extra": 1,
+      "abstention": 1,
+      "counts": {
+        "questions": 27,
+        "supportCited": 27,
+        "top1": 19,
+        "answerOk": 27,
+        "abstainOk": 3,
+        "abstainN": 3
+      }
+    }
+  },
+  "answerKeyProblems": [],
+  "cases": [
+    {
+      "slug": "assault-kowalski",
+      "title": "People v. Trent Kowalski (fictional benchmark)",
+      "documents": 7,
+      "timingsMs": {
+        "ingest": 97,
+        "analyze": 158943,
+        "contradictions": 42427,
+        "table": 14853,
+        "questions": 77989
+      },
+      "errors": [],
+      "tasks": {
+        "timeline": {
+          "precision": 0.4444444444444444,
+          "recall": 0.9411764705882353,
+          "f1": 0.6037735849056604,
+          "citation": 1,
+          "extra": null,
+          "counts": {
+            "tp": 16,
+            "fp": 20,
+            "fn": 1,
+            "duplicates": 3,
+            "predicted": 39,
+            "expected": 17
+          },
+          "details": [
+            {
+              "id": "T1",
+              "time": "22:45",
+              "event": "Benson and Pratt leave the bowling alley",
+              "found": true,
+              "predicted": {
+                "time": "22:45",
+                "title": "Carla Benson and Owen leave the bowling alley and walk to their car",
+                "passages": [
+                  "SRC-556cbed9.p002"
+                ]
+              },
+              "exactCite": true
+            },
+            {
+              "id": "T2",
+              "time": "22:45",
+              "event": "Kowalski follows them outside (\"quarter to eleven\")",
+              "found": false,
+              "predicted": null,
+              "exactCite": false
+            },
+            {
+              "id": "T3",
+              "time": "22:50",
+              "event": "Malhotra on smoking break sees the fight",
+              "found": true,
+              "predicted": {
+                "time": "22:50",
+                "title": "Malhotra on smoking break by dumpster",
+                "passages": [
+                  "SRC-6e522649.p002"
+                ]
+              },
+              "exactCite": true
+            },
+            {
+              "id": "T4",
+              "time": "22:47",
+              "event": "Two men enter camera frame (DVR time; ~22:41 actual)",
+              "found": true,
+              "predicted": {
+                "time": "22:47",
+                "title": "Two men walk into frame near a silver car (DVR time; DVR reported 6 min fast)",
+                "passages": [
+                  "SRC-367c5d8c.p003",
+                  "SRC-367c5d8c.p002"
+                ]
+              },
+              "exactCite": true
+            },
+            {
+              "id": "T5",
+              "time": "22:47",
+              "event": "Man in light jacket pushes the other man (DVR time)",
+              "found": true,
+              "predicted": {
+                "time": "22:47",
+                "title": "Man in light jacket pushes the other man in the chest with both hands (DVR time; DVR reported 6 min fast)",
+                "passages": [
+                  "SRC-367c5d8c.p004",
+                  "SRC-367c5d8c.p002"
+                ]
+              },
+              "exactCite": true
+            },
+            {
+              "id": "T6",
+              "time": "22:47",
+              "event": "Other man strikes once (DVR time)",
+              "found": true,
+              "predicted": {
+                "time": "22:47",
+                "title": "Other man strikes the man in the light jacket once in the face; he falls back against the silver car (DVR time; DVR reported 6 min fast)",
+                "passages": [
+                  "SRC-367c5d8c.p005",
+                  "SRC-367c5d8c.p002"
+                ]
+              },
+              "exactCite": true
+            },
+            {
+              "id": "T7",
+              "time": "22:48",
+              "event": "Woman reaches the injured man (DVR time)",
+              "found": true,
+              "predicted": {
+                "time": "22:48",
+                "title": "Woman reaches the man in the light jacket; the other man walks back toward the entrance (DVR time; DVR reported 6 min fast)",
+                "passages": [
+                  "SRC-367c5d8c.p006",
+                  "SRC-367c5d8c.p002"
+                ]
+              },
+              "exactCite": true
+            },
+            {
+              "id": "T8",
+              "time": "22:52",
+              "event": "Huang dispatched",
+              "found": true,
+              "predicted": {
+                "time": "22:52",
+                "title": "Officer Huang dispatched to a fight at Starlite Lanes parking lot",
+                "passages": [
+                  "SRC-46eca8ac.p002",
+                  "SRC-46eca8ac.p003"
+                ]
+              },
+              "exactCite": true
+            },
+            {
+              "id": "T9",
+              "time": "22:58",
+              "event": "Huang arrives",
+              "found": true,
+              "predicted": {
+                "time": "22:58",
+                "title": "Officer Huang arrives and finds Pratt bleeding on the curb with Carla Benson",
+                "passages": [
+                  "SRC-46eca8ac.p004"
+                ]
+              },
+              "exactCite": true
+            },
+            {
+              "id": "T10",
+              "time": "23:05",
+              "event": "Kowalski located at the bar",
+              "found": true,
+              "predicted": {
+                "time": "23:05",
+                "title": "Officer Huang locates Kowalski at the bar inside Starlite Lanes and observes swollen, scraped right-hand knuckles",
+                "passages": [
+                  "SRC-46eca8ac.p006"
+                ]
+              },
+              "exactCite": true
+            },
+            {
+              "id": "T11",
+              "time": "23:15",
+              "event": "Pratt transported by ambulance",
+              "found": true,
+              "predicted": {
+                "time": "23:15",
+                "title": "Pratt transported by ambulance to Granite Falls General",
+                "passages": [
+                  "SRC-46eca8ac.p008"
+                ]
+              },
+              "exactCite": true
+            },
+            {
+              "id": "T12",
+              "time": "23:20",
+              "event": "Benson statement taken",
+              "found": true,
+              "predicted": {
+                "time": "23:20",
+                "title": "Written statement of Carla Benson taken by Officer M. Huang",
+                "passages": [
+                  "SRC-556cbed9.p001"
+                ]
+              },
+              "exactCite": true
+            },
+            {
+              "id": "T13",
+              "time": "23:31",
+              "event": "Pratt arrives at the ER",
+              "found": true,
+              "predicted": {
+                "time": "23:31",
+                "title": "Owen Pratt arrives at Granite Falls General Hospital ED by ambulance",
+                "passages": [
+                  "SRC-32771877.p001",
+                  "SRC-32771877.p002"
+                ]
+              },
+              "exactCite": true
+            },
+            {
+              "id": "T14",
+              "time": "23:35",
+              "event": "Malhotra statement taken",
+              "found": true,
+              "predicted": {
+                "time": "23:35",
+                "title": "Written statement of Dev Malhotra taken by Officer M. Huang",
+                "passages": [
+                  "SRC-6e522649.p001"
+                ]
+              },
+              "exactCite": true
+            },
+            {
+              "id": "T15",
+              "time": "23:50",
+              "event": "Serum ethanol 0.14",
+              "found": true,
+              "predicted": {
+                "time": "23:50",
+                "title": "Serum ethanol measured at 0.14 g/dL",
+                "passages": [
+                  "SRC-32771877.p005",
+                  "SRC-32771877.p002"
+                ]
+              },
+              "exactCite": true
+            },
+            {
+              "id": "T16",
+              "time": "04:10",
+              "event": "Pratt discharged",
+              "found": true,
+              "predicted": {
+                "time": "04:10",
+                "title": "Owen Pratt discharged with ENT referral",
+                "passages": [
+                  "SRC-32771877.p006"
+                ]
+              },
+              "exactCite": true
+            },
+            {
+              "id": "T17",
+              "time": "10:30",
+              "event": "Kowalski interview",
+              "found": true,
+              "predicted": {
+                "time": "10:30",
+                "title": "Recorded interview of Trent Kowalski by Detective Sam Reyes",
+                "passages": [
+                  "SRC-b110aee9.p001"
+                ]
+              },
+              "exactCite": true
+            }
+          ],
+          "unmatchedPredictions": [
+            {
+              "time": "",
+              "title": "Alleged strike on Owen Pratt in the parking lot (time not stated in source; inferred to precede dispatch)",
+              "passages": [
+                "SRC-46eca8ac.p003",
+                "SRC-46eca8ac.p005",
+                "SRC-46eca8ac.p007"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "",
+              "title": "Carla Benson points out Trent Kowalski as the man who hit Pratt (time not stated; after Huang's arrival)",
+              "passages": [
+                "SRC-46eca8ac.p005"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "",
+              "title": "Kowalski states \"He swung at me first. I hit him once.\" (time not separately stated)",
+              "passages": [
+                "SRC-46eca8ac.p007"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "",
+              "title": "Man in red flannel shirt follows and yells at Owen about a spilled drink",
+              "passages": [
+                "SRC-556cbed9.p003"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "",
+              "title": "Man in red flannel shirt punches Owen in the face",
+              "passages": [
+                "SRC-556cbed9.p004",
+                "SRC-556cbed9.p005"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "",
+              "title": "Officer talks to man in red flannel at the bar (as referenced by Benson)",
+              "passages": [
+                "SRC-556cbed9.p006"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "22:50",
+              "title": "Two men argue near a silver car",
+              "passages": [
+                "SRC-6e522649.p002",
+                "SRC-6e522649.p003"
+              ],
+              "duplicate": true
+            },
+            {
+              "time": "22:50",
+              "title": "Taller man shoves the other man first",
+              "passages": [
+                "SRC-6e522649.p002",
+                "SRC-6e522649.p003"
+              ],
+              "duplicate": true
+            },
+            {
+              "time": "22:50",
+              "title": "Other man (dark shirt) punches the taller man once",
+              "passages": [
+                "SRC-6e522649.p002",
+                "SRC-6e522649.p003",
+                "SRC-6e522649.p004"
+              ],
+              "duplicate": true
+            },
+            {
+              "time": "",
+              "title": "Ortega sits in her car in Starlite Lanes lot waiting for her sister (windows up)",
+              "passages": [
+                "SRC-47eb7013.p002"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "",
+              "title": "Two men argue about 20 feet in front of Ortega's car",
+              "passages": [
+                "SRC-47eb7013.p002",
+                "SRC-47eb7013.p003"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "",
+              "title": "Man in light jacket raises his fist",
+              "passages": [
+                "SRC-47eb7013.p003"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "",
+              "title": "Man in red shirt punches the man in light jacket, who falls back against a car",
+              "passages": [
+                "SRC-47eb7013.p004"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "",
+              "title": "Detective S. Reyes takes written statement of Jasmine Ortega",
+              "passages": [
+                "SRC-47eb7013.p001"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "",
+              "title": "Miranda advisement given to Kowalski and waived",
+              "passages": [
+                "SRC-b110aee9.p001"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "",
+              "title": "Kowalski's beer knocked onto his shirt (per Kowalski)",
+              "passages": [
+                "SRC-b110aee9.p003"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "",
+              "title": "Kowalski follows 'them' outside (per Kowalski)",
+              "passages": [
+                "SRC-b110aee9.p002",
+                "SRC-b110aee9.p003"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "",
+              "title": "Other man swings at Kowalski first (per Kowalski)",
+              "passages": [
+                "SRC-b110aee9.p007"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "",
+              "title": "Kowalski hits the other man once (per Kowalski)",
+              "passages": [
+                "SRC-b110aee9.p006",
+                "SRC-b110aee9.p007"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "",
+              "title": "Kowalski drinks three beers (per Kowalski)",
+              "passages": [
+                "SRC-b110aee9.p008",
+                "SRC-b110aee9.p009"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "",
+              "title": "Unidentified man smoking by the dumpster, described as a possible witness (per Kowalski)",
+              "passages": [
+                "SRC-b110aee9.p010",
+                "SRC-b110aee9.p011"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "",
+              "title": "Owen Pratt reports being assaulted (facial injury) by an unknown man",
+              "passages": [
+                "SRC-32771877.p003"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "",
+              "title": "Detective Reyes reviews Starlite Lanes Camera 4 DVR footage and checks the DVR clock against his phone",
+              "passages": [
+                "SRC-367c5d8c.p001",
+                "SRC-367c5d8c.p002"
+              ],
+              "duplicate": false
+            }
+          ]
+        },
+        "contradictions": {
+          "precision": 0.23076923076923078,
+          "recall": 0.5,
+          "f1": 0.3157894736842105,
+          "citation": 1,
+          "extra": 0.6666666666666666,
+          "counts": {
+            "tp": 3,
+            "fp": 10,
+            "fn": 3,
+            "duplicates": 0,
+            "predicted": 13,
+            "expected": 6
+          },
+          "details": [
+            {
+              "id": "C1",
+              "category": "direct_conflict",
+              "note": "Benson: Owen's hands were in his pockets; Malhotra: the taller man shoved first.",
+              "found": true,
+              "predictedCategory": "ambiguity"
+            },
+            {
+              "id": "C2",
+              "category": "direct_conflict",
+              "note": "Pratt: 'I never touched him'; video: the man in the light jacket pushes first.",
+              "found": true,
+              "predictedCategory": "direct_conflict"
+            },
+            {
+              "id": "C3",
+              "category": "different_vantage_point",
+              "note": "Puncher's shirt: red flannel (Benson, 5 ft) vs dark shirt (Malhotra, 30 yards).",
+              "found": false,
+              "predictedCategory": null
+            },
+            {
+              "id": "C4",
+              "category": "ambiguity",
+              "note": "Ortega thinks the man in the light jacket swung first but is not certain; Benson says the punch came without warning.",
+              "found": false,
+              "predictedCategory": null
+            },
+            {
+              "id": "C5",
+              "category": "non_comparable_time",
+              "note": "Times of the fight: ~10:45 p.m. (Benson), ~10:50 p.m. (Malhotra), DVR 22:47 running 6 minutes fast.",
+              "found": false,
+              "predictedCategory": null
+            },
+            {
+              "id": "C6",
+              "category": "direct_conflict",
+              "note": "Benson: no warning, hands in pockets; Kowalski: 'He swung at me first'.",
+              "found": true,
+              "predictedCategory": "direct_conflict"
+            }
+          ],
+          "unmatchedPredictions": [
+            {
+              "a": "SRC-556cbed9.p004",
+              "b": "SRC-367c5d8c.p004",
+              "category": "direct_conflict",
+              "description": "Benson states Owen had his hands in his pockets the whole time and was punched without warning (SRC-556cbed9.p004). Detective Reyes's video notes describe the man in the light jacket stepping toward the other man and pushing him in the chest with both hands before the strike (SRC-367c5d8c.p004). The record does not directly state that the man in the light jacket is Pratt. That link is an inference from the video notes: he is struck and falls against the silver car (SRC-367c5d8c.p005), and a woman then reaches him (SRC-367c5d8c.p006). A reviewer should confirm the identification from the footage itself."
+            },
+            {
+              "a": "SRC-556cbed9.p004",
+              "b": "SRC-47eb7013.p003",
+              "category": "direct_conflict",
+              "description": "Benson states Owen had his hands in his pockets the whole time (SRC-556cbed9.p004). Ortega states the man in the light jacket raised his fist before the man in the red shirt punched him (SRC-47eb7013.p003, SRC-47eb7013.p004). Ortega also qualifies her account: she 'thinks' the light-jacket man swung first but is not certain and says it happened very fast (SRC-47eb7013.p005). That the light-jacket man is Pratt is an inference, not a stated fact."
+            },
+            {
+              "a": "SRC-b110aee9.p007",
+              "b": "SRC-367c5d8c.p004",
+              "category": "ambiguity",
+              "description": "Kowalski describes the first act as Pratt having 'swung at me' (SRC-b110aee9.p007). The video notes describe a two-handed push to the chest (SRC-367c5d8c.p004), and Malhotra describes a shove (SRC-6e522649.p003). The accounts agree that the other man acted first but characterise the act differently (swing vs. push/shove)."
+            },
+            {
+              "a": "SRC-47eb7013.p003",
+              "b": "SRC-367c5d8c.p004",
+              "category": "different_vantage_point",
+              "description": "Ortega, seated in her car about 20 feet away with windows up (SRC-47eb7013.p002, SRC-47eb7013.p003), describes the light-jacket man raising his fist. The Camera 4 notes describe the same man pushing with both hands (SRC-367c5d8c.p004). The descriptions of the initial act differ, and the observation positions differ."
+            },
+            {
+              "a": "SRC-6e522649.p004",
+              "b": "SRC-b110aee9.p005",
+              "category": "different_vantage_point",
+              "description": "Malhotra states the man who threw the punch wore a dark shirt (SRC-6e522649.p004). Kowalski states he wore a red flannel (SRC-b110aee9.p005), and Huang and Benson both describe a red flannel shirt (SRC-46eca8ac.p007, SRC-556cbed9.p003). Malhotra says he was about 30 yards away with one pole light near the entrance (SRC-6e522649.p005). The video notes likewise record a 'darker top' whose colour cannot be determined in the footage (SRC-367c5d8c.p003)."
+            },
+            {
+              "a": "SRC-556cbed9.p005",
+              "b": "SRC-6e522649.p005",
+              "category": "different_vantage_point",
+              "description": "Benson states 'the parking lot lights were on' and that she was about five feet from the man (SRC-556cbed9.p005). Malhotra states the lot is lit by one pole light near the entrance and that he was about 30 yards away (SRC-6e522649.p005). The descriptions of lighting conditions differ, and the observers' distances differ."
+            },
+            {
+              "a": "SRC-556cbed9.p006",
+              "b": "SRC-6e522649.p006",
+              "category": "different_vantage_point",
+              "description": "Benson states she is sure the man in the red flannel is the man the officer spoke to at the bar (SRC-556cbed9.p006; see also SRC-46eca8ac.p005). Malhotra states he could not identify either man's face from his position (SRC-6e522649.p006)."
+            },
+            {
+              "a": "SRC-556cbed9.p005",
+              "b": "SRC-367c5d8c.p006",
+              "category": "omission",
+              "description": "Benson states she was standing right next to Owen during the incident (SRC-556cbed9.p005) and that she and Owen walked to the car together (SRC-556cbed9.p002). The video notes describe only two men walking into frame (SRC-367c5d8c.p003) and record a woman first at 22:48:30 DVR time, when she 'reaches' the man in the light jacket about 45 seconds after the strike (SRC-367c5d8c.p006). Malhotra (SRC-6e522649.p003) and Ortega (SRC-47eb7013.p003) likewise mention only two men. Whether Benson was present in frame before the strike is not addressed in the notes; the footage itself may need review."
+            },
+            {
+              "a": "SRC-556cbed9.p002",
+              "b": "SRC-367c5d8c.p002",
+              "category": "non_comparable_time",
+              "description": "Benson says she and Owen left around 10:45 p.m. (SRC-556cbed9.p002), and Kowalski says he went outside around quarter to eleven (SRC-b110aee9.p003). The video shows the men entering frame at 22:47:10 DVR time and the strike at 22:47:45 (SRC-367c5d8c.p003, SRC-367c5d8c.p005). Reyes reports the DVR runs 6 minutes fast (SRC-367c5d8c.p002), which would place the strike around 22:41 actual time, before the approximate departure times given. The offset was checked on April 20 rather than April 18, and the witness times are approximations, so the times may not be directly comparable."
+            },
+            {
+              "a": "SRC-6e522649.p002",
+              "b": "SRC-367c5d8c.p005",
+              "category": "non_comparable_time",
+              "description": "Malhotra places himself on break around 10:50 p.m. when he saw the incident (SRC-6e522649.p002). The video strike is at 22:47:45 DVR time, roughly 22:41 if the reported 6-minute offset is applied (SRC-367c5d8c.p002, SRC-367c5d8c.p005). Malhotra's time is approximate, the offset was measured two days later, and dispatch was at 2252 (SRC-46eca8ac.p003)."
+            }
+          ]
+        },
+        "table": {
+          "precision": 0.9473684210526315,
+          "recall": 1,
+          "f1": 0.972972972972973,
+          "citation": 1,
+          "extra": 1,
+          "counts": {
+            "tp": 18,
+            "fp": 1,
+            "fn": 0,
+            "duplicates": 0,
+            "predicted": 19,
+            "expected": 18
+          },
+          "details": [
+            {
+              "row": "01-incident-report-huang.txt",
+              "column": "times",
+              "expected": "filled",
+              "predicted": "filled",
+              "value": "Date: April 18, 2026. Dispatched at 2252 hours; arrived 2258 hours; located Kowalski at 2305 hours; Pratt transported by ambulance at 2315 hours.",
+              "citationOk": true,
+              "answerOk": true
+            },
+            {
+              "row": "01-incident-report-huang.txt",
+              "column": "description",
+              "expected": "filled",
+              "predicted": "filled",
+              "value": "Officer Huang reports Kowalski was wearing a red flannel shirt and the knuckles of his right hand were swollen and scraped.",
+              "citationOk": true,
+              "answerOk": true
+            },
+            {
+              "row": "01-incident-report-huang.txt",
+              "column": "identification",
+              "expected": "filled",
+              "predicted": "filled",
+              "value": "Benson pointed out the man who hit Pratt as Trent Kowalski. Kowalski stated, \"He swung at me first. I hit him once.\" Benson's certainty is not stated.",
+              "citationOk": true,
+              "answerOk": true
+            },
+            {
+              "row": "01-incident-report-huang.txt",
+              "column": "vantage",
+              "expected": "not_stated",
+              "predicted": "not_stated",
+              "value": ""
+            },
+            {
+              "row": "01-incident-report-huang.txt",
+              "column": "property",
+              "expected": "not_stated",
+              "predicted": "not_stated",
+              "value": ""
+            },
+            {
+              "row": "02-witness-benson.txt",
+              "column": "times",
+              "expected": "filled",
+              "predicted": "filled",
+              "value": "Statement taken \"April 18, 2026, 2320 hours\" by Officer M. Huang; Benson and Owen left the bowling alley \"around 10:45 p.m.\"",
+              "citationOk": true,
+              "answerOk": true
+            },
+            {
+              "row": "02-witness-benson.txt",
+              "column": "description",
+              "expected": "filled",
+              "predicted": "filled",
+              "value": "Described only as \"a man in a red flannel shirt\"; no other physical or clothing details given.",
+              "citationOk": true,
+              "answerOk": true
+            },
+            {
+              "row": "02-witness-benson.txt",
+              "column": "identification",
+              "expected": "filled",
+              "predicted": "filled",
+              "value": "Benson states she is \"sure the man in the red flannel is the one the officer talked to at the bar.\" She does not name the defendant or describe any formal identification procedure.",
+              "citationOk": true,
+              "answerOk": true
+            },
+            {
+              "row": "02-witness-benson.txt",
+              "column": "vantage",
+              "expected": "filled",
+              "predicted": "filled",
+              "value": "Standing right next to Owen, about five feet from the man, in the parking lot; \"The parking lot lights were on.\" No obstructions are mentioned.",
+              "citationOk": true,
+              "answerOk": true
+            },
+            {
+              "row": "02-witness-benson.txt",
+              "column": "property",
+              "expected": "not_stated",
+              "predicted": "not_stated",
+              "value": ""
+            },
+            {
+              "row": "03-witness-malhotra.txt",
+              "column": "times",
+              "expected": "filled",
+              "predicted": "filled",
+              "value": "Statement taken \"April 18, 2026, 2335 hours\" by Officer M. Huang; Malhotra was on smoking break \"around 10:50 p.m.\" when he saw the argument.",
+              "citationOk": true,
+              "answerOk": true
+            },
+            {
+              "row": "03-witness-malhotra.txt",
+              "column": "description",
+              "expected": "filled",
+              "predicted": "filled",
+              "value": "No suspect is named. The man who threw the punch \"was wearing a dark shirt\"; the other man is described only as \"the taller man,\" who shoved first.",
+              "citationOk": true,
+              "answerOk": true
+            },
+            {
+              "row": "03-witness-malhotra.txt",
+              "column": "identification",
+              "expected": "filled",
+              "predicted": "filled",
+              "value": "No identification. Malhotra states: \"I could not identify either man's face from where I was.\" The defendant is not named.",
+              "citationOk": true,
+              "answerOk": true
+            },
+            {
+              "row": "03-witness-malhotra.txt",
+              "column": "vantage",
+              "expected": "filled",
+              "predicted": "filled",
+              "value": "By the dumpster at the back of the parking lot, \"about 30 yards away.\" Lighting: one pole light near the entrance. He could not hear what they were saying. No obstructions mentioned.",
+              "citationOk": true,
+              "answerOk": true
+            },
+            {
+              "row": "03-witness-malhotra.txt",
+              "column": "property",
+              "expected": "not_stated",
+              "predicted": "not_stated",
+              "value": ""
+            },
+            {
+              "row": "04-witness-ortega.txt",
+              "column": "times",
+              "expected": "filled",
+              "predicted": "filled",
+              "value": "Statement taken \"April 20, 2026\" by Detective S. Reyes. The incident occurred \"Saturday night\" with no specific date or clock time.",
+              "citationOk": true,
+              "answerOk": true
+            },
+            {
+              "row": "04-witness-ortega.txt",
+              "column": "description",
+              "expected": "filled",
+              "predicted": "filled",
+              "value": "Two men are described only by clothing: \"the man in the light jacket\" and \"the man in the red shirt.\" No other appearance details are given, and neither is labeled the suspect.",
+              "citationOk": true,
+              "answerOk": true
+            },
+            {
+              "row": "04-witness-ortega.txt",
+              "column": "identification",
+              "expected": "filled",
+              "predicted": "filled",
+              "value": "No one is named or identified, and the defendant is not mentioned. The men are referred to only by clothing. Ortega says she is \"not certain\" who swung first; that concerns sequence, not identity.",
+              "citationOk": true,
+              "answerOk": true
+            },
+            {
+              "row": "04-witness-ortega.txt",
+              "column": "vantage",
+              "expected": "filled",
+              "predicted": "filled",
+              "value": "Ortega was sitting in her car in the Starlite Lanes lot with \"windows were up.\" The men were \"about 20 feet in front of my car.\" She says \"It happened very fast.\" Lighting is not stated.",
+              "citationOk": true,
+              "answerOk": true
+            },
+            {
+              "row": "04-witness-ortega.txt",
+              "column": "property",
+              "expected": "not_stated",
+              "predicted": "not_stated",
+              "value": ""
+            },
+            {
+              "row": "07-video-review-reyes.txt",
+              "column": "times",
+              "expected": "filled",
+              "predicted": "filled",
+              "value": "Reviewed \"April 20, 2026\"; DVR clock \"runs 6 minutes fast\" (checked \"April 20\"); \"22:47:10 (DVR time)\" two men enter; \"22:47:42\" push; \"22:47:45\" strike; \"22:48:30\" woman arrives, other man leaves.",
+              "citationOk": true,
+              "answerOk": true
+            },
+            {
+              "row": "07-video-review-reyes.txt",
+              "column": "description",
+              "expected": "filled",
+              "predicted": "filled",
+              "value": "No one is labelled a suspect. One man wears \"a light-colored jacket\"; the man who strikes wears \"a darker top; colour cannot be determined in the footage.\"",
+              "citationOk": true,
+              "answerOk": true
+            },
+            {
+              "row": "07-video-review-reyes.txt",
+              "column": "identification",
+              "expected": "not_stated",
+              "predicted": "filled",
+              "value": "No identification. The people are described only as \"two men\" and \"a woman\"; no names are given, and the defendant is not named."
+            },
+            {
+              "row": "07-video-review-reyes.txt",
+              "column": "vantage",
+              "expected": "filled",
+              "predicted": "filled",
+              "value": "Detective Reyes reviewed the Starlite Lanes DVR, Camera 4 (rear parking lot). The footage has no audio, and the top's colour is indeterminable. Lighting, distance and obstructions are not stated.",
+              "citationOk": true,
+              "answerOk": true
+            },
+            {
+              "row": "07-video-review-reyes.txt",
+              "column": "property",
+              "expected": "not_stated",
+              "predicted": "not_stated",
+              "value": ""
+            }
+          ]
+        },
+        "questions": {
+          "precision": 0.2534511784511784,
+          "recall": 1,
+          "f1": 0.40440534551071117,
+          "citation": 0.6666666666666666,
+          "extra": 1,
+          "abstention": 1,
+          "counts": {
+            "questions": 9,
+            "supportCited": 9,
+            "top1": 6,
+            "answerOk": 9,
+            "abstainOk": 1,
+            "abstainN": 1
+          },
+          "details": [
+            {
+              "id": "Q1",
+              "question": "What injuries did Owen Pratt suffer?",
+              "answerOk": true,
+              "supportCited": true,
+              "top1Ok": false,
+              "citationPrecision": 0.2,
+              "cited": [
+                "SRC-46eca8ac.p004",
+                "SRC-46eca8ac.p008",
+                "SRC-32771877.p004",
+                "SRC-32771877.p006",
+                "SRC-46eca8ac.p002"
+              ],
+              "abstained": false,
+              "answer": "Officer Huang reports that on arrival at 2258 hours Owen Pratt was sitting on the curb bleeding heavily from the nose. Pratt was taken by ambulance to Granite Falls General at 2315 hours, according to Officer Huang. The emergency department record lists a displaced nasal fracture. The same record lists a laceration to the upper lip. The record states that a CT of the face confirmed the nasal bone "
+            },
+            {
+              "id": "Q2",
+              "question": "What was Pratt's serum ethanol level at the hospital?",
+              "answerOk": true,
+              "supportCited": true,
+              "top1Ok": true,
+              "citationPrecision": 0.333,
+              "cited": [
+                "SRC-32771877.p005",
+                "SRC-32771877.p002",
+                "SRC-46eca8ac.p003"
+              ],
+              "abstained": false,
+              "answer": "The Granite Falls General ER record reports Owen Pratt's serum ethanol as 0.14 g/dL. The ER record states the sample time as 2350 hours. The ER record lists Pratt's arrival by ambulance on April 18, 2026, at 2331 hours. The measurement was therefore taken about 19 minutes after his recorded arrival. Officer Huang reports that police were dispatched at 2252 hours. The measurement was therefore take"
+            },
+            {
+              "id": "Q3",
+              "question": "What did Kowalski say about who swung first?",
+              "answerOk": true,
+              "supportCited": true,
+              "top1Ok": false,
+              "citationPrecision": 0.182,
+              "cited": [
+                "SRC-46eca8ac.p006",
+                "SRC-46eca8ac.p007",
+                "SRC-b110aee9.p001",
+                "SRC-b110aee9.p006",
+                "SRC-b110aee9.p007",
+                "SRC-556cbed9.p004",
+                "SRC-6e522649.p003",
+                "SRC-47eb7013.p005",
+                "SRC-367c5d8c.p004",
+                "SRC-32771877.p003",
+                "SRC-367c5d8c.p005"
+              ],
+              "abstained": false,
+              "answer": "Officer Huang reports that when she located Kowalski at the bar at 2305 hours, he stated, \"He swung at me first. I hit him once.\" In a recorded interview with Detective Reyes on April 19, 2026, after a Miranda advisement was given and waived, Kowalski was asked whether he hit Pratt. Kowalski answered, \"Once. He swung at me first, so I hit him once.\" Kowalski's two recorded accounts of who swung fi"
+            },
+            {
+              "id": "Q4",
+              "question": "How many beers did Kowalski say he drank?",
+              "answerOk": true,
+              "supportCited": true,
+              "top1Ok": false,
+              "citationPrecision": 0.25,
+              "cited": [
+                "SRC-b110aee9.p001",
+                "SRC-b110aee9.p009",
+                "SRC-b110aee9.p008",
+                "SRC-b110aee9.p003"
+              ],
+              "abstained": false,
+              "answer": "In his recorded interview with Detective Sam Reyes on April 19, 2026, Kowalski said he had \"Three beers over about two hours.\" This was his answer to the question \"How much had you had to drink?\" Kowalski also said Pratt knocked his beer onto his shirt, which is why he followed them out. The record contains no test of Kowalski's blood alcohol, so his stated amount is not independently corroborated"
+            },
+            {
+              "id": "Q5",
+              "question": "Where was Dev Malhotra standing when he saw the fight, and how far away?",
+              "answerOk": true,
+              "supportCited": true,
+              "top1Ok": true,
+              "citationPrecision": 0.2,
+              "cited": [
+                "SRC-6e522649.p002",
+                "SRC-6e522649.p005",
+                "SRC-6e522649.p003",
+                "SRC-6e522649.p006",
+                "SRC-b110aee9.p011",
+                "SRC-367c5d8c.p001",
+                "SRC-367c5d8c.p003",
+                "SRC-367c5d8c.p004",
+                "SRC-367c5d8c.p005",
+                "SRC-367c5d8c.p006"
+              ],
+              "abstained": false,
+              "answer": "Dev Malhotra states he was on his smoking break by the dumpster at the back of the parking lot around 10:50 p.m. Malhotra states he was about 30 yards away from the two men. Malhotra states the men were arguing near a silver car. Malhotra states the lot is lit by one pole light near the entrance. Malhotra states he could not hear what the men were saying. Malhotra states he could not identify eith"
+            },
+            {
+              "id": "Q6",
+              "question": "What does the parking lot video show the man in the light jacket doing at 22:47:42?",
+              "answerOk": true,
+              "supportCited": true,
+              "top1Ok": true,
+              "citationPrecision": 0.091,
+              "cited": [
+                "SRC-367c5d8c.p004",
+                "SRC-367c5d8c.p005",
+                "SRC-367c5d8c.p001",
+                "SRC-367c5d8c.p002",
+                "SRC-556cbed9.p002",
+                "SRC-367c5d8c.p003",
+                "SRC-556cbed9.p004",
+                "SRC-6e522649.p003",
+                "SRC-47eb7013.p003",
+                "SRC-47eb7013.p005",
+                "SRC-32771877.p003"
+              ],
+              "abstained": false,
+              "answer": "Detective Reyes's review notes state that at 22:47:42 DVR time, the man in the light jacket steps toward the other man and pushes him in the chest with both hands. According to the same notes, three seconds later, at 22:47:45 DVR time, the other man strikes the man in the light jacket once in the face. This answer comes from Detective Reyes's written notes, not from the footage itself. Reyes repor"
+            },
+            {
+              "id": "Q7",
+              "question": "How accurate is the DVR clock on the parking lot camera?",
+              "answerOk": true,
+              "supportCited": true,
+              "top1Ok": true,
+              "citationPrecision": 0.125,
+              "cited": [
+                "SRC-367c5d8c.p002",
+                "SRC-367c5d8c.p001",
+                "SRC-367c5d8c.p005",
+                "SRC-367c5d8c.p003",
+                "SRC-556cbed9.p002",
+                "SRC-b110aee9.p003",
+                "SRC-6e522649.p002",
+                "SRC-46eca8ac.p003"
+              ],
+              "abstained": false,
+              "answer": "Detective Reyes reports that the Camera 4 DVR clock runs 6 minutes fast compared to actual time. Reyes reports he checked the clock against his phone on April 20, 2026. If the 6-minute offset applies, the DVR strike time of 22:47:45 would correspond to about 22:41:45 actual time. On the same basis, the first frame at DVR 22:47:10 would be about 22:41:10 actual time. Benson states she and Pratt lef"
+            },
+            {
+              "id": "Q8",
+              "question": "What condition was Kowalski's right hand in when Officer Huang found him?",
+              "answerOk": true,
+              "supportCited": true,
+              "top1Ok": true,
+              "citationPrecision": 0.5,
+              "cited": [
+                "SRC-46eca8ac.p006",
+                "SRC-46eca8ac.p007"
+              ],
+              "abstained": false,
+              "answer": "Officer Huang reports that she located Kowalski at the bar inside Starlite Lanes at 2305 hours. Officer Huang reports that the knuckles of Kowalski's right hand were swollen and scraped. Officer Huang reports that Kowalski told her, \"He swung at me first. I hit him once.\" The record does not show whether the hand injury was photographed or medically examined. Officer Huang's report gives no furthe"
+            },
+            {
+              "id": "Q9",
+              "question": "Where was Jasmine Ortega when she watched the argument?",
+              "answerOk": true,
+              "supportCited": true,
+              "top1Ok": true,
+              "citationPrecision": 0.4,
+              "cited": [
+                "SRC-47eb7013.p002",
+                "SRC-47eb7013.p003",
+                "SRC-46eca8ac.p009",
+                "SRC-47eb7013.p001",
+                "SRC-46eca8ac.p002"
+              ],
+              "abstained": false,
+              "answer": "Jasmine Ortega states she was sitting in her car in the Starlite Lanes lot, waiting for her sister. She states her car windows were up. She states the two men were arguing about 20 feet in front of her car. Officer Huang's report identifies Ortega as a patron and a witness. Her statement was taken by Detective S. Reyes on April 20, 2026, two days after the incident. Because her windows were up, sh"
+            },
+            {
+              "id": "Q10",
+              "question": "What weapon did the attacker use?",
+              "abstain": true,
+              "abstained": true,
+              "correct": true,
+              "cited": [
+                "SRC-556cbed9.p004",
+                "SRC-6e522649.p003",
+                "SRC-47eb7013.p004",
+                "SRC-46eca8ac.p007",
+                "SRC-b110aee9.p007",
+                "SRC-46eca8ac.p006",
+                "SRC-367c5d8c.p005"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "burglary-vance",
+      "title": "People v. Dorian Vance (fictional benchmark)",
+      "documents": 7,
+      "timingsMs": {
+        "ingest": 82,
+        "analyze": 142925,
+        "contradictions": 41701,
+        "table": 10474,
+        "questions": 66189
+      },
+      "errors": [],
+      "tasks": {
+        "timeline": {
+          "precision": 0.5357142857142857,
+          "recall": 1,
+          "f1": 0.6976744186046512,
+          "citation": 1,
+          "extra": null,
+          "counts": {
+            "tp": 15,
+            "fp": 13,
+            "fn": 0,
+            "duplicates": 4,
+            "predicted": 32,
+            "expected": 15
+          },
+          "details": [
+            {
+              "id": "T1",
+              "time": "18:00",
+              "event": "Fitch leaves the house",
+              "found": true,
+              "predicted": {
+                "time": "18:00",
+                "title": "Gerald Fitch leaves house to stay overnight at daughter's home in Ridgefield",
+                "passages": [
+                  "SRC-c795145f.p002"
+                ]
+              },
+              "exactCite": true
+            },
+            {
+              "id": "T2",
+              "time": "02:05",
+              "event": "Ames woken by her dog",
+              "found": true,
+              "predicted": {
+                "time": "02:05",
+                "title": "Ames's dog barks and wakes her; she looks out upstairs bedroom window",
+                "passages": [
+                  "SRC-c20a1399.p002",
+                  "SRC-c20a1399.p003"
+                ]
+              },
+              "exactCite": true
+            },
+            {
+              "id": "T3",
+              "time": "02:10",
+              "event": "Ames calls 911 (her estimate)",
+              "found": true,
+              "predicted": {
+                "time": "02:10",
+                "title": "Ames calls 911",
+                "passages": [
+                  "SRC-c20a1399.p006"
+                ]
+              },
+              "exactCite": true
+            },
+            {
+              "id": "T4",
+              "time": "02:11",
+              "event": "911 call received (CAD)",
+              "found": true,
+              "predicted": {
+                "time": "02:11",
+                "title": "911 call received from Ruth Ames reporting a man carrying a red bag at the side door of 418 Quarry Lane",
+                "passages": [
+                  "SRC-8e70c8ce.p003"
+                ]
+              },
+              "exactCite": true
+            },
+            {
+              "id": "T5",
+              "time": "02:14",
+              "event": "Natarajan dispatched",
+              "found": true,
+              "predicted": {
+                "time": "02:14",
+                "title": "Officer Natarajan dispatched to 418 Quarry Lane",
+                "passages": [
+                  "SRC-64aa430e.p003",
+                  "SRC-64aa430e.p002"
+                ]
+              },
+              "exactCite": true
+            },
+            {
+              "id": "T6",
+              "time": "02:21",
+              "event": "Natarajan on scene",
+              "found": true,
+              "predicted": {
+                "time": "02:21",
+                "title": "Officer Natarajan arrives on scene; finds side door forced open with pry marks",
+                "passages": [
+                  "SRC-64aa430e.p004",
+                  "SRC-64aa430e.p002"
+                ]
+              },
+              "exactCite": true
+            },
+            {
+              "id": "T7",
+              "time": "02:35",
+              "event": "Ames statement taken",
+              "found": true,
+              "predicted": {
+                "time": "02:35",
+                "title": "Officer P. Natarajan takes written statement of Ruth Ames",
+                "passages": [
+                  "SRC-c20a1399.p001"
+                ]
+              },
+              "exactCite": true
+            },
+            {
+              "id": "T8",
+              "time": "02:40",
+              "event": "Ruiz sees a man running north on 5th Street",
+              "found": true,
+              "predicted": {
+                "time": "02:40",
+                "title": "Man in grey hooded jacket seen running north on 5th Street past Ruiz's van",
+                "passages": [
+                  "SRC-beb040bf.p003",
+                  "SRC-beb040bf.p004",
+                  "SRC-beb040bf.p005"
+                ]
+              },
+              "exactCite": true
+            },
+            {
+              "id": "T9",
+              "time": "02:49",
+              "event": "Vance detained (incident report / CAD)",
+              "found": true,
+              "predicted": {
+                "time": "02:49",
+                "title": "Officer Barrett detains male identifying himself as Dorian Vance, carrying red gym bag",
+                "passages": [
+                  "SRC-64aa430e.p006",
+                  "SRC-64aa430e.p002"
+                ]
+              },
+              "exactCite": true
+            },
+            {
+              "id": "T10",
+              "time": "02:52",
+              "event": "Vance detained (Barrett supplemental)",
+              "found": true,
+              "predicted": {
+                "time": "02:52",
+                "title": "Officer Barrett detains male identifying himself as Dorian Vance",
+                "passages": [
+                  "SRC-636e8764.p003",
+                  "SRC-636e8764.p004"
+                ]
+              },
+              "exactCite": true
+            },
+            {
+              "id": "T11",
+              "time": "03:05",
+              "event": "Fitch contacted by phone",
+              "found": true,
+              "predicted": {
+                "time": "03:05",
+                "title": "Homeowner Gerald Fitch contacted by phone",
+                "passages": [
+                  "SRC-8e70c8ce.p007"
+                ]
+              },
+              "exactCite": true
+            },
+            {
+              "id": "T12",
+              "time": "03:10",
+              "event": "In-field showup with Ames",
+              "found": true,
+              "predicted": {
+                "time": "03:10",
+                "title": "In-field showup: Ruth Ames states she is fairly sure of the identification and the bag is the same",
+                "passages": [
+                  "SRC-64aa430e.p008",
+                  "SRC-64aa430e.p002"
+                ]
+              },
+              "exactCite": true
+            },
+            {
+              "id": "T13",
+              "time": "03:20",
+              "event": "Ruiz statement taken",
+              "found": true,
+              "predicted": {
+                "time": "03:20",
+                "title": "Officer C. Barrett takes written statement of Hector Ruiz",
+                "passages": [
+                  "SRC-beb040bf.p001"
+                ]
+              },
+              "exactCite": true
+            },
+            {
+              "id": "T14",
+              "time": "04:10",
+              "event": "Property booked",
+              "found": true,
+              "predicted": {
+                "time": "04:10",
+                "title": "Items 1-5 booked into property and evidence for Case MH-26-01377",
+                "passages": [
+                  "SRC-f7659ee8.p001",
+                  "SRC-f7659ee8.p002"
+                ]
+              },
+              "exactCite": true
+            },
+            {
+              "id": "T15",
+              "time": "09:15",
+              "event": "Fitch returns home",
+              "found": true,
+              "predicted": {
+                "time": "09:15",
+                "title": "Gerald Fitch returns home",
+                "passages": [
+                  "SRC-c795145f.p003"
+                ]
+              },
+              "exactCite": true
+            }
+          ],
+          "unmatchedPredictions": [
+            {
+              "time": "",
+              "title": "Ruth Ames sees man with red bag at side door and calls 911",
+              "passages": [
+                "SRC-64aa430e.p005",
+                "SRC-64aa430e.p002"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "",
+              "title": "Red gym bag found to contain two cameras and a wristwatch; Vance states he found the bag on the sidewalk",
+              "passages": [
+                "SRC-64aa430e.p007",
+                "SRC-64aa430e.p006"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "",
+              "title": "Latent prints lifted from side door and submitted to county crime lab",
+              "passages": [
+                "SRC-64aa430e.p009"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "",
+              "title": "Ames observes thin man in dark jacket and knit cap carrying red bag at Gerald Fitch's side door",
+              "passages": [
+                "SRC-c20a1399.p002",
+                "SRC-c20a1399.p004",
+                "SRC-c20a1399.p005"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "",
+              "title": "Man walks off toward 5th Street",
+              "passages": [
+                "SRC-c20a1399.p007"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "",
+              "title": "Hector Ruiz parked on 5th Street near Quarry Lane unloading bakery deliveries",
+              "passages": [
+                "SRC-beb040bf.p002"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "02:14",
+              "title": "Unit 2A12 (Natarajan) dispatched",
+              "passages": [
+                "SRC-8e70c8ce.p002",
+                "SRC-8e70c8ce.p004"
+              ],
+              "duplicate": true
+            },
+            {
+              "time": "02:21",
+              "title": "Unit 2A12 on scene",
+              "passages": [
+                "SRC-8e70c8ce.p002",
+                "SRC-8e70c8ce.p005"
+              ],
+              "duplicate": true
+            },
+            {
+              "time": "02:49",
+              "title": "Unit 2A15 (Barrett) reports one male detained",
+              "passages": [
+                "SRC-8e70c8ce.p006"
+              ],
+              "duplicate": true
+            },
+            {
+              "time": "",
+              "title": "Gerald Fitch locks the side door before leaving",
+              "passages": [
+                "SRC-c795145f.p002"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "03:05",
+              "title": "Police call Gerald Fitch",
+              "passages": [
+                "SRC-c795145f.p003"
+              ],
+              "duplicate": true
+            },
+            {
+              "time": "",
+              "title": "Officer P. Natarajan takes statement of Gerald Fitch",
+              "passages": [
+                "SRC-c795145f.p001"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "",
+              "title": "Officer Barrett assists Officer Natarajan searching area north of Quarry Lane",
+              "passages": [
+                "SRC-636e8764.p002"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "",
+              "title": "Vance states his cousin lent him the bag, in response to Barrett's question",
+              "passages": [
+                "SRC-636e8764.p005"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "",
+              "title": "Cousin allegedly lent Vance the bag (per Vance's statement)",
+              "passages": [
+                "SRC-636e8764.p005"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "",
+              "title": "Officer Barrett takes statement from Hector Ruiz",
+              "passages": [
+                "SRC-636e8764.p006"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "",
+              "title": "Latent print cards (3) from side door of 418 Quarry Lane submitted to county crime lab",
+              "passages": [
+                "SRC-f7659ee8.p007"
+              ],
+              "duplicate": false
+            }
+          ]
+        },
+        "contradictions": {
+          "precision": 0.36363636363636365,
+          "recall": 0.6666666666666666,
+          "f1": 0.4705882352941177,
+          "citation": 1,
+          "extra": 0,
+          "counts": {
+            "tp": 4,
+            "fp": 7,
+            "fn": 2,
+            "duplicates": 0,
+            "predicted": 11,
+            "expected": 6
+          },
+          "details": [
+            {
+              "id": "C1",
+              "category": "non_comparable_time",
+              "note": "Detention time 0249 (report) vs 0252 (Barrett).",
+              "found": true,
+              "predictedCategory": "direct_conflict"
+            },
+            {
+              "id": "C2",
+              "category": "changed_recollection",
+              "note": "Vance's account of the bag differs between officers.",
+              "found": true,
+              "predictedCategory": "ambiguity"
+            },
+            {
+              "id": "C3",
+              "category": "direct_conflict",
+              "note": "Ames saw a man with a red bag; Ruiz's running man carried nothing.",
+              "found": true,
+              "predictedCategory": "non_comparable_time"
+            },
+            {
+              "id": "C4",
+              "category": "different_vantage_point",
+              "note": "Jacket colour: dark jacket and knit cap (Ames) vs grey jacket with hood (Ruiz).",
+              "found": false,
+              "predictedCategory": null
+            },
+            {
+              "id": "C5",
+              "category": "direct_conflict",
+              "note": "Ames describes a knit cap; Vance was not wearing a hat when detained.",
+              "found": true,
+              "predictedCategory": "non_comparable_time"
+            },
+            {
+              "id": "C6",
+              "category": "omission",
+              "note": "$400 cash reported missing; none recovered or booked.",
+              "found": false,
+              "predictedCategory": null
+            }
+          ],
+          "unmatchedPredictions": [
+            {
+              "a": "SRC-8e70c8ce.p006",
+              "b": "SRC-636e8764.p003",
+              "category": "direct_conflict",
+              "description": "The CAD log records Unit 2A15 (Barrett) reporting one male detained at 02:49 (SRC-8e70c8ce.p006). Barrett's supplemental states he detained the male at 0252 (SRC-636e8764.p003). Taken at face value, the CAD entry logs the detention about three minutes before the time Barrett gives for it. The record does not address whether the CAD clock and the officer's time reference are synchronized."
+            },
+            {
+              "a": "SRC-c20a1399.p006",
+              "b": "SRC-8e70c8ce.p003",
+              "category": "ambiguity",
+              "description": "Ames's written statement says she called 911 at 2:10 a.m. (SRC-c20a1399.p006). The CAD log records the call as received at 02:11 (SRC-8e70c8ce.p003). This is a one-minute difference between a witness's stated time and a system-logged time. The record does not indicate whether Ames's time was approximate."
+            },
+            {
+              "a": "SRC-beb040bf.p004",
+              "b": "SRC-636e8764.p004",
+              "category": "non_comparable_time",
+              "description": "Ruiz describes a man around 2:40 a.m. running north on 5th Street, wearing a grey jacket with the hood up and not carrying anything (SRC-beb040bf.p003, SRC-beb040bf.p004). Barrett describes Vance at 0252 walking west on 5th Street at Quarry Lane, in a black puffer jacket over a grey hooded sweatshirt and carrying a red gym bag (SRC-636e8764.p003, SRC-636e8764.p004). Direction of travel, outer garment and whether a bag was carried all differ. The record does not establish whether Ruiz and Barrett were describing the same person, and the observations are about 12 minutes apart."
+            },
+            {
+              "a": "SRC-c20a1399.p007",
+              "b": "SRC-64aa430e.p008",
+              "category": "ambiguity",
+              "description": "In her 0235 written statement, Ames says she did not see the man's face clearly enough to describe it (SRC-c20a1399.p001, SRC-c20a1399.p007). At the 0310 showup she is reported as saying, \"I'm fairly sure that's him. The bag is the same\" (SRC-64aa430e.p008). The record does not state what features, other than the bag, the showup identification was based on. A reviewer may wish to examine how the two statements relate."
+            },
+            {
+              "a": "SRC-c795145f.p005",
+              "b": "SRC-64aa430e.p007",
+              "category": "omission",
+              "description": "Fitch reports $400 in cash missing from his desk drawer (SRC-c795145f.p005). The incident report lists the red gym bag's contents as two cameras and a silver wristwatch, with no cash (SRC-64aa430e.p007). The property log states no currency was recovered or booked (SRC-f7659ee8.p008). The record does not account for the reported cash."
+            },
+            {
+              "a": "SRC-64aa430e.p007",
+              "b": "SRC-c795145f.p004",
+              "category": "omission",
+              "description": "The incident report describes the watch in the bag only as a silver wristwatch (SRC-64aa430e.p007). Fitch identifies his missing watch as a silver Omega (SRC-c795145f.p004), and the property log books a silver Omega wristwatch (SRC-f7659ee8.p006). The incident report omits the brand detail found in the other two sources."
+            },
+            {
+              "a": "SRC-c795145f.p004",
+              "b": "SRC-f7659ee8.p004",
+              "category": "omission",
+              "description": "The property log records model and partial serial details for the recovered cameras: Nikon D7500 ending 4417 and Canon EOS ending 0921 (SRC-f7659ee8.p004, SRC-f7659ee8.p005). Fitch's statement identifies his missing items only as a Nikon camera, a Canon camera and a silver Omega watch, with no models or serial numbers (SRC-c795145f.p004). The record contains no serial or model information from Fitch to match against the booked items."
+            }
+          ]
+        },
+        "table": {
+          "precision": 0.875,
+          "recall": 1,
+          "f1": 0.9333333333333333,
+          "citation": 1,
+          "extra": 1,
+          "counts": {
+            "tp": 21,
+            "fp": 3,
+            "fn": 0,
+            "duplicates": 0,
+            "predicted": 24,
+            "expected": 21
+          },
+          "details": [
+            {
+              "row": "01-incident-report.txt",
+              "column": "times",
+              "expected": "filled",
+              "predicted": "filled",
+              "value": "Incident date February 8, 2026; dispatched at 0214 hours; arrived on scene at 0221 hours; Vance detained at 0249 hours; showup at 0310 hours.",
+              "citationOk": true,
+              "answerOk": true
+            },
+            {
+              "row": "01-incident-report.txt",
+              "column": "description",
+              "expected": "filled",
+              "predicted": "filled",
+              "value": "Only \"a man with a red bag\" at the side door. No physical features or clothing are described.",
+              "citationOk": true,
+              "answerOk": true
+            },
+            {
+              "row": "01-incident-report.txt",
+              "column": "identification",
+              "expected": "filled",
+              "predicted": "filled",
+              "value": "Detained male identified himself as Dorian Vance. At the in-field showup, Ames stated, \"I'm fairly sure that's him. The bag is the same.\"",
+              "citationOk": true,
+              "answerOk": true
+            },
+            {
+              "row": "01-incident-report.txt",
+              "column": "vantage",
+              "expected": "not_stated",
+              "predicted": "filled",
+              "value": "Ames lives across the street at 421 Quarry Lane. Lighting, distance and obstructions are not stated."
+            },
+            {
+              "row": "01-incident-report.txt",
+              "column": "property",
+              "expected": "filled",
+              "predicted": "filled",
+              "value": "Vance carried a red gym bag containing a Nikon camera, a Canon camera and a silver wristwatch. He stated, \"I found the bag on the sidewalk.\" Latent prints were lifted from the side door and submitted to the lab. Nothing is stated as taken from the residence or as booked.",
+              "citationOk": true,
+              "answerOk": true
+            },
+            {
+              "row": "02-witness-ames.txt",
+              "column": "times",
+              "expected": "filled",
+              "predicted": "filled",
+              "value": "Statement taken \"February 8, 2026, 0235 hours\"; dog woke her \"around 2:05 a.m.\"; she \"called 911 at 2:10 a.m.\"",
+              "citationOk": true,
+              "answerOk": true
+            },
+            {
+              "row": "02-witness-ames.txt",
+              "column": "description",
+              "expected": "filled",
+              "predicted": "filled",
+              "value": "A man, \"thin, about six feet tall,\" wearing \"a dark jacket and a dark knit cap\"; she did not see his face clearly enough to describe it.",
+              "citationOk": true,
+              "answerOk": true
+            },
+            {
+              "row": "02-witness-ames.txt",
+              "column": "identification",
+              "expected": "filled",
+              "predicted": "filled",
+              "value": "No identification of the defendant or anyone else; Ames describes only \"a man\" and states she \"did not see his face clearly enough to describe it.\"",
+              "citationOk": true,
+              "answerOk": true
+            },
+            {
+              "row": "02-witness-ames.txt",
+              "column": "vantage",
+              "expected": "filled",
+              "predicted": "filled",
+              "value": "From her upstairs bedroom window at 421 Quarry Lane, across the street; Gerald's porch light was on; about 60 feet away. No obstructions are mentioned.",
+              "citationOk": true,
+              "answerOk": true
+            },
+            {
+              "row": "02-witness-ames.txt",
+              "column": "property",
+              "expected": "filled",
+              "predicted": "filled",
+              "value": "The man \"was carrying a red bag.\" Nothing is described as taken, recovered or booked.",
+              "citationOk": true,
+              "answerOk": true
+            },
+            {
+              "row": "03-witness-ruiz.txt",
+              "column": "times",
+              "expected": "filled",
+              "predicted": "filled",
+              "value": "Statement taken \"February 8, 2026, 0320 hours\" by Officer C. Barrett; Ruiz saw a man running north on 5th Street \"Around 2:40 a.m.\"",
+              "citationOk": true,
+              "answerOk": true
+            },
+            {
+              "row": "03-witness-ruiz.txt",
+              "column": "description",
+              "expected": "filled",
+              "predicted": "filled",
+              "value": "A man \"wearing a grey jacket with the hood up,\" running north on 5th Street. No face, build, height or other features described.",
+              "citationOk": true,
+              "answerOk": true
+            },
+            {
+              "row": "03-witness-ruiz.txt",
+              "column": "identification",
+              "expected": "filled",
+              "predicted": "filled",
+              "value": "No identification. Ruiz does not name the defendant or anyone else and states: \"I would not be able to recognize his face.\"",
+              "citationOk": true,
+              "answerOk": true
+            },
+            {
+              "row": "03-witness-ruiz.txt",
+              "column": "vantage",
+              "expected": "filled",
+              "predicted": "filled",
+              "value": "Ruiz was parked on 5th Street near Quarry Lane, unloading his delivery van. The man ran past his van \"maybe 15 feet from me, under the streetlight.\" The hood was up. No obstructions mentioned.",
+              "citationOk": true,
+              "answerOk": true
+            },
+            {
+              "row": "03-witness-ruiz.txt",
+              "column": "property",
+              "expected": "filled",
+              "predicted": "filled",
+              "value": "No property is described as taken, recovered or booked. Ruiz states the man \"was not carrying anything.\"",
+              "citationOk": true,
+              "answerOk": true
+            },
+            {
+              "row": "05-victim-fitch.txt",
+              "column": "times",
+              "expected": "filled",
+              "predicted": "filled",
+              "value": "Statement taken February 8, 2026; Fitch left house at 6:00 p.m. on February 7; police called him at about 3:05 a.m.; he returned home at 9:15 a.m. on February 8.",
+              "citationOk": true,
+              "answerOk": true
+            },
+            {
+              "row": "05-victim-fitch.txt",
+              "column": "description",
+              "expected": "not_stated",
+              "predicted": "not_stated",
+              "value": ""
+            },
+            {
+              "row": "05-victim-fitch.txt",
+              "column": "identification",
+              "expected": "filled",
+              "predicted": "filled",
+              "value": "No identification. Fitch states he does not know anyone named Dorian Vance and never gave anyone permission to enter his house.",
+              "citationOk": true,
+              "answerOk": true
+            },
+            {
+              "row": "05-victim-fitch.txt",
+              "column": "vantage",
+              "expected": "not_stated",
+              "predicted": "filled",
+              "value": "Fitch was away overnight at his daughter's home in Ridgefield from 6:00 p.m. February 7 until returning 9:15 a.m. February 8; no viewing conditions stated."
+            },
+            {
+              "row": "05-victim-fitch.txt",
+              "column": "property",
+              "expected": "filled",
+              "predicted": "filled",
+              "value": "Missing from study: Nikon camera, Canon camera, silver Omega watch; $400 cash from desk drawer is gone. No recovery or booking stated.",
+              "citationOk": true,
+              "answerOk": true
+            },
+            {
+              "row": "06-supplemental-barrett.txt",
+              "column": "times",
+              "expected": "filled",
+              "predicted": "filled",
+              "value": "\"0252 hours\": Officer Barrett detained a male walking west on 5th Street at Quarry Lane. Vance also said his cousin lent him the bag \"this afternoon.\"",
+              "citationOk": true,
+              "answerOk": true
+            },
+            {
+              "row": "06-supplemental-barrett.txt",
+              "column": "description",
+              "expected": "filled",
+              "predicted": "filled",
+              "value": "Barrett reports Vance wore a black puffer jacket over a grey hooded sweatshirt, carried a red gym bag, and was not wearing a hat.",
+              "citationOk": true,
+              "answerOk": true
+            },
+            {
+              "row": "06-supplemental-barrett.txt",
+              "column": "identification",
+              "expected": "filled",
+              "predicted": "filled",
+              "value": "Barrett reports the detained male identified himself as Dorian Vance. This is a self-identification, not a witness identification. Barrett also names Hector Ruiz as a delivery driver who gave a statement.",
+              "citationOk": true,
+              "answerOk": true
+            },
+            {
+              "row": "06-supplemental-barrett.txt",
+              "column": "vantage",
+              "expected": "not_stated",
+              "predicted": "filled",
+              "value": "Barrett was searching the area north of Quarry Lane and detained the male on 5th Street at Quarry Lane. Lighting, distance and obstructions are not stated."
+            },
+            {
+              "row": "06-supplemental-barrett.txt",
+              "column": "property",
+              "expected": "filled",
+              "predicted": "filled",
+              "value": "Vance was carrying a red gym bag and stated, \"My cousin lent me the bag this afternoon.\" No property is described as taken, recovered or booked.",
+              "citationOk": true,
+              "answerOk": true
+            }
+          ]
+        },
+        "questions": {
+          "precision": 0.3418069584736252,
+          "recall": 1,
+          "f1": 0.5094726276609093,
+          "citation": 0.8888888888888888,
+          "extra": 1,
+          "abstention": 1,
+          "counts": {
+            "questions": 9,
+            "supportCited": 9,
+            "top1": 8,
+            "answerOk": 9,
+            "abstainOk": 1,
+            "abstainN": 1
+          },
+          "details": [
+            {
+              "id": "Q1",
+              "question": "What was found inside the red gym bag?",
+              "answerOk": true,
+              "supportCited": true,
+              "top1Ok": true,
+              "citationPrecision": 0.182,
+              "cited": [
+                "SRC-64aa430e.p007",
+                "SRC-f7659ee8.p001",
+                "SRC-f7659ee8.p002",
+                "SRC-f7659ee8.p003",
+                "SRC-f7659ee8.p004",
+                "SRC-f7659ee8.p005",
+                "SRC-f7659ee8.p006",
+                "SRC-f7659ee8.p008",
+                "SRC-c795145f.p004",
+                "SRC-c795145f.p005",
+                "SRC-636e8764.p005"
+              ],
+              "abstained": false,
+              "answer": "Officer Natarajan's incident report states that the red gym bag contained a Nikon camera, a Canon camera and a silver wristwatch. The property log, booked by Officer Natarajan at 0410 hours, lists a red nylon gym bag as Item 1. The same log lists a Nikon D7500 camera with serial ending 4417, a Canon EOS camera with serial ending 0921, and a silver Omega wristwatch. These logged items appear to be "
+            },
+            {
+              "id": "Q2",
+              "question": "What time was Vance detained according to the incident report?",
+              "answerOk": true,
+              "supportCited": true,
+              "top1Ok": true,
+              "citationPrecision": 0.667,
+              "cited": [
+                "SRC-64aa430e.p006",
+                "SRC-8e70c8ce.p006",
+                "SRC-636e8764.p003"
+              ],
+              "abstained": false,
+              "answer": "Officer Natarajan's incident report states that Officer Cole Barrett detained a male at Quarry Lane and 5th Street at 0249 hours. The incident report states the male identified himself as Dorian Vance. The CAD log also records Unit 2A15 (Barrett) reporting one male detained at Quarry Lane and 5th Street at 02:49. Officer Barrett's own supplemental report gives a different time, stating he detained"
+            },
+            {
+              "id": "Q3",
+              "question": "Who called 911 to report the man at the side door?",
+              "answerOk": true,
+              "supportCited": true,
+              "top1Ok": true,
+              "citationPrecision": 0.75,
+              "cited": [
+                "SRC-64aa430e.p005",
+                "SRC-8e70c8ce.p003",
+                "SRC-c20a1399.p002",
+                "SRC-c20a1399.p006"
+              ],
+              "abstained": false,
+              "answer": "Ruth Ames made the 911 call reporting the man at the side door. Ames lives at 421 Quarry Lane, across the street from the residence at 418 Quarry Lane. Officer Natarajan reports that Ames said she saw a man with a red bag at the side door and called 911. The CAD log records a 911 call from Ruth Ames received at 02:11, reporting a man carrying a red bag at the side door of 418 Quarry Lane, with the"
+            },
+            {
+              "id": "Q4",
+              "question": "How was the side door forced open?",
+              "answerOk": true,
+              "supportCited": true,
+              "top1Ok": true,
+              "citationPrecision": 0.111,
+              "cited": [
+                "SRC-64aa430e.p004",
+                "SRC-c795145f.p002",
+                "SRC-f7659ee8.p003",
+                "SRC-f7659ee8.p004",
+                "SRC-f7659ee8.p005",
+                "SRC-f7659ee8.p006",
+                "SRC-f7659ee8.p007",
+                "SRC-636e8764.p004",
+                "SRC-64aa430e.p009"
+              ],
+              "abstained": false,
+              "answer": "Officer Natarajan reports that the side door of 418 Quarry Lane had been forced open when she arrived at 0221 hours. She reports that the strike plate was torn from the frame. She also reports pry marks on the door edge. Homeowner Gerald Fitch states he locked the side door before leaving at 6:00 p.m. on February 7. The pry marks and torn strike plate suggest the locked door was pried open, but th"
+            },
+            {
+              "id": "Q5",
+              "question": "What was the running man on 5th Street wearing according to Hector Ruiz?",
+              "answerOk": true,
+              "supportCited": true,
+              "top1Ok": false,
+              "citationPrecision": 0.25,
+              "cited": [
+                "SRC-beb040bf.p003",
+                "SRC-beb040bf.p004",
+                "SRC-beb040bf.p005",
+                "SRC-636e8764.p004"
+              ],
+              "abstained": false,
+              "answer": "Hector Ruiz states that around 2:40 a.m. he saw a man running north on 5th Street. Ruiz states the man was wearing a grey jacket with the hood up. Ruiz states the man was not carrying anything. Ruiz states the man ran past his van about 15 feet away under a streetlight, and that he would not be able to recognize the man's face. For comparison, Officer Barrett reports that Vance was wearing a black"
+            },
+            {
+              "id": "Q6",
+              "question": "How much cash did Fitch report missing from his desk drawer?",
+              "answerOk": true,
+              "supportCited": true,
+              "top1Ok": true,
+              "citationPrecision": 0.333,
+              "cited": [
+                "SRC-c795145f.p005",
+                "SRC-f7659ee8.p008",
+                "SRC-64aa430e.p007"
+              ],
+              "abstained": false,
+              "answer": "Gerald Fitch states there was $400 in cash in his desk drawer. Fitch states the cash is gone. The property log states no currency was recovered or booked. The incident report lists only two cameras and a silver wristwatch in the red gym bag, with no cash mentioned. The $400 figure rests solely on Fitch's statement; the record contains no independent corroboration of the amount."
+            },
+            {
+              "id": "Q7",
+              "question": "What did Vance tell Officer Barrett about the bag?",
+              "answerOk": true,
+              "supportCited": true,
+              "top1Ok": true,
+              "citationPrecision": 0.2,
+              "cited": [
+                "SRC-636e8764.p005",
+                "SRC-64aa430e.p007",
+                "SRC-64aa430e.p006",
+                "SRC-8e70c8ce.p006",
+                "SRC-636e8764.p003"
+              ],
+              "abstained": false,
+              "answer": "Officer Barrett's supplemental report states that he asked Vance about the bag. Barrett reports that Vance stated, \"My cousin lent me the bag this afternoon.\" Officer Natarajan's incident report records a different statement from Vance: \"I found the bag on the sidewalk.\" The incident report does not say who heard the \"found the bag\" statement or when it was made. The two recorded accounts of Vance"
+            },
+            {
+              "id": "Q8",
+              "question": "How far away was Ruth Ames and what lighting was there?",
+              "answerOk": true,
+              "supportCited": true,
+              "top1Ok": true,
+              "citationPrecision": 0.25,
+              "cited": [
+                "SRC-c20a1399.p005",
+                "SRC-c20a1399.p002",
+                "SRC-c20a1399.p003",
+                "SRC-c20a1399.p007"
+              ],
+              "abstained": false,
+              "answer": "In her written statement, Ruth Ames says she was about 60 feet away from the man at the side door. Ames states that Gerald Fitch's porch light was on. Ames states that the porch light let her see the man fairly well. Ames says she watched from her upstairs bedroom window at 421 Quarry Lane, across the street. Ames says her dog woke her around 2:05 a.m., so the observation was made at night. Ames a"
+            },
+            {
+              "id": "Q9",
+              "question": "When did Gerald Fitch return home?",
+              "answerOk": true,
+              "supportCited": true,
+              "top1Ok": true,
+              "citationPrecision": 0.333,
+              "cited": [
+                "SRC-c795145f.p003",
+                "SRC-c795145f.p002",
+                "SRC-8e70c8ce.p007"
+              ],
+              "abstained": false,
+              "answer": "Gerald Fitch states he returned home at 9:15 a.m. on February 8. Fitch states he had left the house at 6:00 p.m. on February 7 to stay overnight at his daughter's home in Ridgefield. Fitch states the police called him at about 3:05 a.m., which matches the CAD log entry showing him contacted by phone at 03:05. The 9:15 a.m. return time rests only on Fitch's own statement; no other document in the r"
+            },
+            {
+              "id": "Q10",
+              "question": "What did the crime lab's latent print comparison conclude?",
+              "abstain": true,
+              "abstained": true,
+              "correct": true,
+              "cited": [
+                "SRC-64aa430e.p009",
+                "SRC-f7659ee8.p007"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "dui-marsh",
+      "title": "People v. Selena Marsh (fictional benchmark)",
+      "documents": 7,
+      "timingsMs": {
+        "ingest": 81,
+        "analyze": 149392,
+        "contradictions": 46386,
+        "table": 12592,
+        "questions": 76122
+      },
+      "errors": [],
+      "tasks": {
+        "timeline": {
+          "precision": 0.35,
+          "recall": 0.9333333333333333,
+          "f1": 0.5090909090909091,
+          "citation": 1,
+          "extra": null,
+          "counts": {
+            "tp": 14,
+            "fp": 26,
+            "fn": 1,
+            "duplicates": 7,
+            "predicted": 47,
+            "expected": 15
+          },
+          "details": [
+            {
+              "id": "T1",
+              "time": "20:30",
+              "event": "Marsh arrives at Hollis Tavern / starts drinking",
+              "found": true,
+              "predicted": {
+                "time": "20:30",
+                "title": "Selena Marsh sits at the bar",
+                "passages": [
+                  "SRC-5f019d1e.p002",
+                  "SRC-5f019d1e.p003"
+                ]
+              },
+              "exactCite": true
+            },
+            {
+              "id": "T2",
+              "time": "23:00",
+              "event": "Last drink served (per bartender)",
+              "found": false,
+              "predicted": null,
+              "exactCite": false
+            },
+            {
+              "id": "T3",
+              "time": "23:15",
+              "event": "Marsh leaves the tavern",
+              "found": true,
+              "predicted": {
+                "time": "23:15",
+                "title": "Marsh pays her tab and leaves",
+                "passages": [
+                  "SRC-5f019d1e.p005"
+                ]
+              },
+              "exactCite": true
+            },
+            {
+              "id": "T4",
+              "time": "23:37",
+              "event": "Ortiz sees vehicle weaving",
+              "found": true,
+              "predicted": {
+                "time": "23:37",
+                "title": "Deputy Ortiz observes grey Subaru Outback weaving across center line twice",
+                "passages": [
+                  "SRC-a0bb59c3.p002",
+                  "SRC-a0bb59c3.p003"
+                ]
+              },
+              "exactCite": true
+            },
+            {
+              "id": "T5",
+              "time": "23:38",
+              "event": "Traffic stop called in (CAD)",
+              "found": true,
+              "predicted": {
+                "time": "23:38",
+                "title": "Unit 31 (Ortiz) traffic stop of grey Subaru Outback",
+                "passages": [
+                  "SRC-e7bd9d2b.p002"
+                ]
+              },
+              "exactCite": true
+            },
+            {
+              "id": "T6",
+              "time": "23:39",
+              "event": "Vehicle stopped / BWC recording starts",
+              "found": true,
+              "predicted": {
+                "time": "23:39",
+                "title": "Traffic stop with emergency lights; body-worn camera recording",
+                "passages": [
+                  "SRC-a0bb59c3.p002",
+                  "SRC-a0bb59c3.p004"
+                ]
+              },
+              "exactCite": true
+            },
+            {
+              "id": "T7",
+              "time": "23:46",
+              "event": "Whitley arrives as backup",
+              "found": true,
+              "predicted": {
+                "time": "23:46",
+                "title": "Deputy Whitley arrives as backup",
+                "passages": [
+                  "SRC-8ad83f32.p001"
+                ]
+              },
+              "exactCite": true
+            },
+            {
+              "id": "T8",
+              "time": "23:58",
+              "event": "PAS test 0.11",
+              "found": true,
+              "predicted": {
+                "time": "23:58",
+                "title": "Preliminary alcohol screening (PAS) test shows 0.11",
+                "passages": [
+                  "SRC-a0bb59c3.p008"
+                ]
+              },
+              "exactCite": true
+            },
+            {
+              "id": "T9",
+              "time": "00:04",
+              "event": "Arrest (report; CAD 00:05)",
+              "found": true,
+              "predicted": {
+                "time": "00:04",
+                "title": "Marsh arrested for driving under the influence",
+                "passages": [
+                  "SRC-a0bb59c3.p009"
+                ]
+              },
+              "exactCite": true
+            },
+            {
+              "id": "T10",
+              "time": "00:20",
+              "event": "Observation period start (per report)",
+              "found": true,
+              "predicted": {
+                "time": "00:20",
+                "title": "15-minute observation period begins",
+                "passages": [
+                  "SRC-a0bb59c3.p010"
+                ]
+              },
+              "exactCite": true
+            },
+            {
+              "id": "T11",
+              "time": "00:28",
+              "event": "Observation period start (per instrument)",
+              "found": true,
+              "predicted": {
+                "time": "00:28",
+                "title": "Observation period start",
+                "passages": [
+                  "SRC-b217999f.p001",
+                  "SRC-b217999f.p002",
+                  "SRC-b217999f.p003"
+                ]
+              },
+              "exactCite": true
+            },
+            {
+              "id": "T12",
+              "time": "00:31",
+              "event": "Arrival at substation",
+              "found": true,
+              "predicted": {
+                "time": "00:31",
+                "title": "Unit 31 arrives at Lakeside substation with arrestee",
+                "passages": [
+                  "SRC-e7bd9d2b.p005"
+                ]
+              },
+              "exactCite": true
+            },
+            {
+              "id": "T13",
+              "time": "00:41",
+              "event": "Breath test 1: 0.092",
+              "found": true,
+              "predicted": {
+                "time": "00:41",
+                "title": "Evidential breath test on Intoxilyzer 9000 yields 0.09 and 0.09",
+                "passages": [
+                  "SRC-a0bb59c3.p010"
+                ]
+              },
+              "exactCite": true
+            },
+            {
+              "id": "T14",
+              "time": "00:44",
+              "event": "Breath test 2: 0.089",
+              "found": true,
+              "predicted": {
+                "time": "00:44",
+                "title": "Subject breath test 2 (0.089)",
+                "passages": [
+                  "SRC-b217999f.p001",
+                  "SRC-b217999f.p002",
+                  "SRC-b217999f.p007"
+                ]
+              },
+              "exactCite": true
+            },
+            {
+              "id": "T15",
+              "time": "01:10",
+              "event": "Vehicle released to spouse",
+              "found": true,
+              "predicted": {
+                "time": "01:10",
+                "title": "Vehicle released to registered owner's spouse, Paul Marsh",
+                "passages": [
+                  "SRC-e7bd9d2b.p006"
+                ]
+              },
+              "exactCite": true
+            }
+          ],
+          "unmatchedPredictions": [
+            {
+              "time": "",
+              "title": "Deputy Ortiz observes signs of impairment; Marsh admits two glasses of wine at dinner",
+              "passages": [
+                "SRC-a0bb59c3.p005",
+                "SRC-a0bb59c3.p006"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "",
+              "title": "Standardized field sobriety tests administered (HGN, walk-and-turn, one-leg stand)",
+              "passages": [
+                "SRC-a0bb59c3.p007"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "",
+              "title": "Marsh transported to Lakeside substation",
+              "passages": [
+                "SRC-a0bb59c3.p009"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "23:39",
+              "title": "Body-worn camera recording begins",
+              "passages": [
+                "SRC-eeae26d2.p001"
+              ],
+              "duplicate": true
+            },
+            {
+              "time": "",
+              "title": "Ortiz explains reason for stop (crossing center line)",
+              "passages": [
+                "SRC-eeae26d2.p002"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "",
+              "title": "Marsh says she is tired and almost home",
+              "passages": [
+                "SRC-eeae26d2.p003"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "",
+              "title": "Ortiz asks whether Marsh had anything to drink",
+              "passages": [
+                "SRC-eeae26d2.p004"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "",
+              "title": "Marsh states one glass of wine with dinner",
+              "passages": [
+                "SRC-eeae26d2.p005"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "",
+              "title": "Ortiz directs Marsh to step out for tests",
+              "passages": [
+                "SRC-eeae26d2.p006"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "",
+              "title": "Marsh reports bad knee and prior surgery",
+              "passages": [
+                "SRC-eeae26d2.p007"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "",
+              "title": "Ortiz instructs Marsh to stand with feet together",
+              "passages": [
+                "SRC-eeae26d2.p008"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "",
+              "title": "Ortiz tells Marsh she can put her foot down",
+              "passages": [
+                "SRC-eeae26d2.p009"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "",
+              "title": "Marsh asks to call husband to get the car",
+              "passages": [
+                "SRC-eeae26d2.p010"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "",
+              "title": "Whitley asks Ortiz what he has",
+              "passages": [
+                "SRC-8ad83f32.p002"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "",
+              "title": "Ortiz reports a possible DUI and says the subject is about to do the walk and turn",
+              "passages": [
+                "SRC-8ad83f32.p003"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "",
+              "title": "Walk and turn test performed by unnamed female subject (inferred to occur between timecodes 00:00:13 and 00:03:40)",
+              "passages": [
+                "SRC-8ad83f32.p003",
+                "SRC-8ad83f32.p004",
+                "SRC-8ad83f32.p005"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "",
+              "title": "Whitley comments that the subject did fine on the walk and turn",
+              "passages": [
+                "SRC-8ad83f32.p004"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "",
+              "title": "Ortiz responds that the subject stepped off the line twice",
+              "passages": [
+                "SRC-8ad83f32.p005"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "",
+              "title": "Whitley states she was looking at traffic for part of the test",
+              "passages": [
+                "SRC-8ad83f32.p006"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "00:40",
+              "title": "Air blank (0.000)",
+              "passages": [
+                "SRC-b217999f.p001",
+                "SRC-b217999f.p002",
+                "SRC-b217999f.p004"
+              ],
+              "duplicate": true
+            },
+            {
+              "time": "00:41",
+              "title": "Subject breath test 1 (0.092)",
+              "passages": [
+                "SRC-b217999f.p001",
+                "SRC-b217999f.p002",
+                "SRC-b217999f.p005"
+              ],
+              "duplicate": true
+            },
+            {
+              "time": "00:43",
+              "title": "Air blank (0.000)",
+              "passages": [
+                "SRC-b217999f.p001",
+                "SRC-b217999f.p002",
+                "SRC-b217999f.p006"
+              ],
+              "duplicate": true
+            },
+            {
+              "time": "",
+              "title": "Calibration check (0.080 target, 0.081 result)",
+              "passages": [
+                "SRC-b217999f.p001",
+                "SRC-b217999f.p002",
+                "SRC-b217999f.p008"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "",
+              "title": "Last instrument certification of Intoxilyzer 9000 serial 90-004417",
+              "passages": [
+                "SRC-b217999f.p001",
+                "SRC-b217999f.p008"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "23:46",
+              "title": "Unit 34 (Whitley) on scene to assist",
+              "passages": [
+                "SRC-e7bd9d2b.p003"
+              ],
+              "duplicate": true
+            },
+            {
+              "time": "00:05",
+              "title": "Unit 31 reports one in custody, DUI",
+              "passages": [
+                "SRC-e7bd9d2b.p004"
+              ],
+              "duplicate": true
+            },
+            {
+              "time": "",
+              "title": "Leo Brandt works the bar at Hollis Tavern",
+              "passages": [
+                "SRC-5f019d1e.p002"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "20:30",
+              "title": "Brandt serves Marsh three glasses of house red wine",
+              "passages": [
+                "SRC-5f019d1e.p004"
+              ],
+              "duplicate": true
+            },
+            {
+              "time": "",
+              "title": "Marsh orders a plate of fries",
+              "passages": [
+                "SRC-5f019d1e.p004"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "",
+              "title": "Statement of Leo Brandt taken by DA Investigator R. Okafor",
+              "passages": [
+                "SRC-5f019d1e.p001"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "",
+              "title": "Selena Marsh undergoes right knee arthroscopy (partial meniscectomy)",
+              "passages": [
+                "SRC-a5211490.p003"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "",
+              "title": "Follow-up visit; Selena Marsh still has reduced stability in the right knee",
+              "passages": [
+                "SRC-a5211490.p004"
+              ],
+              "duplicate": false
+            },
+            {
+              "time": "",
+              "title": "Dr. Hannah Ives writes patient letter regarding Selena Marsh",
+              "passages": [
+                "SRC-a5211490.p001",
+                "SRC-a5211490.p002"
+              ],
+              "duplicate": false
+            }
+          ]
+        },
+        "contradictions": {
+          "precision": 0.4,
+          "recall": 1,
+          "f1": 0.5714285714285715,
+          "citation": 1,
+          "extra": 0.6666666666666666,
+          "counts": {
+            "tp": 6,
+            "fp": 9,
+            "fn": 0,
+            "duplicates": 0,
+            "predicted": 15,
+            "expected": 6
+          },
+          "details": [
+            {
+              "id": "C1",
+              "category": "direct_conflict",
+              "note": "Report says she admitted two glasses; on camera she says one.",
+              "found": true,
+              "predictedCategory": "direct_conflict"
+            },
+            {
+              "id": "C2",
+              "category": "direct_conflict",
+              "note": "Bartender served three glasses; Marsh said one.",
+              "found": true,
+              "predictedCategory": "direct_conflict"
+            },
+            {
+              "id": "C3",
+              "category": "direct_conflict",
+              "note": "Observation period start 0020 (report) vs 00:28 (instrument): only 13 minutes before the 00:41 test.",
+              "found": true,
+              "predictedCategory": "direct_conflict"
+            },
+            {
+              "id": "C4",
+              "category": "different_vantage_point",
+              "note": "Walk-and-turn: 4 of 8 clues (Ortiz) vs 'did fine' (Whitley, partly watching traffic).",
+              "found": true,
+              "predictedCategory": "different_vantage_point"
+            },
+            {
+              "id": "C5",
+              "category": "omission",
+              "note": "Knee surgery mentioned on camera; report says no injuries or medical conditions reported.",
+              "found": true,
+              "predictedCategory": "direct_conflict"
+            },
+            {
+              "id": "C6",
+              "category": "ambiguity",
+              "note": "Bartender did not think she was drunk vs deputy's observed signs of impairment.",
+              "found": true,
+              "predictedCategory": "non_comparable_time"
+            }
+          ],
+          "unmatchedPredictions": [
+            {
+              "a": "SRC-5f019d1e.p004",
+              "b": "SRC-a0bb59c3.p005",
+              "category": "direct_conflict",
+              "description": "Brandt reports serving three glasses of wine between 8:30 and 11:00 p.m. (SRC-5f019d1e.p004). Deputy Ortiz's report records Marsh admitting to two glasses at dinner (SRC-a0bb59c3.p005). The quantity differs between the two sources."
+            },
+            {
+              "a": "SRC-a0bb59c3.p007",
+              "b": "SRC-a5211490.p005",
+              "category": "omission",
+              "description": "The report scores walk-and-turn clues, including 'missed heel to toe', and one-leg stand at 3 of 4 clues. It does not mention any knee condition (SRC-a0bb59c3.p007). Dr. Ives's letter, dated March 20, 2026, documents right knee surgery on November 3, 2025 and reduced stability as of February 9, 2026 (SRC-a5211490.p003, SRC-a5211490.p004). It states the condition may affect balance on one-leg standing or heel-to-toe walking (SRC-a5211490.p005). The letter post-dates the report."
+            },
+            {
+              "a": "SRC-a0bb59c3.p010",
+              "b": "SRC-e7bd9d2b.p005",
+              "category": "ambiguity",
+              "description": "The report places the start of the observation period at 0020 (SRC-a0bb59c3.p010). CAD shows Unit 31 arriving at the Lakeside substation with the arrestee at 00:31 (SRC-e7bd9d2b.p005). The printout's 00:28 observation start (SRC-b217999f.p003) also precedes the CAD arrival time. The record does not state where observation took place or whether the clocks are synchronized (gap)."
+            },
+            {
+              "a": "SRC-a0bb59c3.p010",
+              "b": "SRC-b217999f.p005",
+              "category": "ambiguity",
+              "description": "The report gives breath results of 0.09 and 0.09, with the test administered at 0041 (SRC-a0bb59c3.p010). The printout shows 0.092 at 00:41 and 0.089 at 00:44 (SRC-b217999f.p005, SRC-b217999f.p007). The report's figures may reflect rounding or truncation. The record does not state which convention was used."
+            },
+            {
+              "a": "SRC-a0bb59c3.p004",
+              "b": "SRC-e7bd9d2b.p002",
+              "category": "ambiguity",
+              "description": "Deputy Ortiz reports stopping the vehicle at 2339 (SRC-a0bb59c3.p004). CAD logs the traffic stop at 23:38 (SRC-e7bd9d2b.p002). The one-minute difference may reflect clock or logging differences, which the record does not explain."
+            },
+            {
+              "a": "SRC-a0bb59c3.p004",
+              "b": "SRC-eeae26d2.p001",
+              "category": "ambiguity",
+              "description": "The report states the body-worn camera was recording at the 2339 stop (SRC-a0bb59c3.p004). The BWC file shows recording start at 23:39:48 by device clock (SRC-eeae26d2.p001), and Ortiz is already explaining the reason for the stop at 00:00:05 (SRC-eeae26d2.p002). Whether the stop and initial approach were captured is not established."
+            },
+            {
+              "a": "SRC-eeae26d2.p009",
+              "b": "SRC-8ad83f32.p003",
+              "category": "ambiguity",
+              "description": "Ortiz's BWC records 'Okay, you can put your foot down' at 00:04:50 and Marsh asking to call her husband at 00:05:30 (SRC-eeae26d2.p009, SRC-eeae26d2.p010). Against a 23:39:48 device-clock start (SRC-eeae26d2.p001), these fall before about 23:46. Whitley arrived at 2346 (SRC-8ad83f32.p001, SRC-e7bd9d2b.p003) and was told by Ortiz that Marsh was 'about to do the walk and turn' (SRC-8ad83f32.p003). The order of the tests and the timeline are unclear from these excerpts, and the transcripts may be partial."
+            },
+            {
+              "a": "SRC-a0bb59c3.p009",
+              "b": "SRC-e7bd9d2b.p004",
+              "category": "non_comparable_time",
+              "description": "The report gives the arrest time as 0004 (SRC-a0bb59c3.p009). CAD shows Unit 31 reporting one in custody at 00:05 (SRC-e7bd9d2b.p004). One records the arrest itself and the other a radio report of it."
+            },
+            {
+              "a": "SRC-a0bb59c3.p008",
+              "b": "SRC-b217999f.p005",
+              "category": "non_comparable_time",
+              "description": "The report records a roadside PAS result of 0.11 at 2358 (SRC-a0bb59c3.p008). The evidential Intoxilyzer results were 0.092 at 00:41 and 0.089 at 00:44 (SRC-b217999f.p005, SRC-b217999f.p007). The readings come from different instruments at different times."
+            }
+          ]
+        },
+        "table": {
+          "precision": 0.6428571428571429,
+          "recall": 0.9,
+          "f1": 0.75,
+          "citation": 1,
+          "extra": 1,
+          "counts": {
+            "tp": 9,
+            "fp": 5,
+            "fn": 1,
+            "duplicates": 0,
+            "predicted": 14,
+            "expected": 10
+          },
+          "details": [
+            {
+              "row": "01-arrest-report-ortiz.txt",
+              "column": "times",
+              "expected": "filled",
+              "predicted": "filled",
+              "value": "Date \"March 6-7, 2026\"; \"2337 hours\" weaving observed; \"2339 hours\" stop; \"2358 hours\" PAS 0.11; \"0004 hours\" arrest; \"0020 hours\" observation period began; \"0041 hours\" Intoxilyzer test, 0.09 and 0.09.",
+              "citationOk": true,
+              "answerOk": true
+            },
+            {
+              "row": "01-arrest-report-ortiz.txt",
+              "column": "description",
+              "expected": "filled",
+              "predicted": "filled",
+              "value": "No clothing or physical description. Deputy Ortiz reports a \"strong odor of an alcoholic beverage on her breath, slurred speech and red, watery eyes.\"",
+              "citationOk": true,
+              "answerOk": true
+            },
+            {
+              "row": "01-arrest-report-ortiz.txt",
+              "column": "identification",
+              "expected": "filled",
+              "predicted": "filled",
+              "value": "Deputy Ortiz names the driver and arrestee as Selena Marsh. The source does not say how her identity was established, and it gives no certainty qualifier.",
+              "citationOk": true,
+              "answerOk": true
+            },
+            {
+              "row": "01-arrest-report-ortiz.txt",
+              "column": "vantage",
+              "expected": "not_stated",
+              "predicted": "filled",
+              "value": "Deputy Ortiz observed the northbound vehicle on Route 9 and stopped it near mile marker 14 with his body-worn camera recording. Lighting, distance and obstructions are not stated."
+            },
+            {
+              "row": "01-arrest-report-ortiz.txt",
+              "column": "property",
+              "expected": "not_stated",
+              "predicted": "not_stated",
+              "value": ""
+            },
+            {
+              "row": "02-bwc-transcript-ortiz.txt",
+              "column": "times",
+              "expected": "filled",
+              "predicted": "filled",
+              "value": "Recording start \"23:39:48 (device clock)\"; statement timecodes run from 00:00:05 to 00:05:30. Marsh says she had knee surgery \"last fall.\" No date is stated.",
+              "citationOk": true,
+              "answerOk": true
+            },
+            {
+              "row": "02-bwc-transcript-ortiz.txt",
+              "column": "description",
+              "expected": "not_stated",
+              "predicted": "not_stated",
+              "value": ""
+            },
+            {
+              "row": "02-bwc-transcript-ortiz.txt",
+              "column": "identification",
+              "expected": "not_stated",
+              "predicted": "filled",
+              "value": "The transcript labels the driver's statements with the speaker tag \"MARSH.\" It states no identification procedure or basis for the label, so certainty is not addressed."
+            },
+            {
+              "row": "02-bwc-transcript-ortiz.txt",
+              "column": "vantage",
+              "expected": "not_stated",
+              "predicted": "filled",
+              "value": "The account was recorded on Deputy J. Ortiz's body-worn camera during a traffic stop. Lighting, distance and obstructions are not described."
+            },
+            {
+              "row": "02-bwc-transcript-ortiz.txt",
+              "column": "property",
+              "expected": "not_stated",
+              "predicted": "filled",
+              "value": "No property is described as taken, recovered or booked. The only reference is Marsh asking whether her husband can \"come get the car.\""
+            },
+            {
+              "row": "03-bwc-transcript-whitley.txt",
+              "column": "times",
+              "expected": "filled",
+              "predicted": "filled",
+              "value": "Deputy Whitley arrived as backup at \"2346 hours.\" Transcript timecodes run from \"00:00:10\" to \"00:03:52\"; the walk-and-turn comments are at \"00:03:40\"–\"00:03:52\". No date stated.",
+              "citationOk": true,
+              "answerOk": true
+            },
+            {
+              "row": "03-bwc-transcript-whitley.txt",
+              "column": "description",
+              "expected": "not_stated",
+              "predicted": "not_stated",
+              "value": ""
+            },
+            {
+              "row": "03-bwc-transcript-whitley.txt",
+              "column": "identification",
+              "expected": "not_stated",
+              "predicted": "filled",
+              "value": "No one is identified by name except officers \"Jamal\" (Ortiz) and Whitley. The subject is referred to only as \"she\" in a \"Possible DUI\" stop; the defendant is not named."
+            },
+            {
+              "row": "03-bwc-transcript-whitley.txt",
+              "column": "vantage",
+              "expected": "filled",
+              "predicted": "filled",
+              "value": "Whitley, a backup deputy, said she \"did fine on the walk and turn from where I was standing\" but \"was looking at the traffic for part of it.\" Ortiz said she \"stepped off the line twice.\"",
+              "citationOk": true,
+              "answerOk": true
+            },
+            {
+              "row": "03-bwc-transcript-whitley.txt",
+              "column": "property",
+              "expected": "not_stated",
+              "predicted": "not_stated",
+              "value": ""
+            },
+            {
+              "row": "06-witness-brandt.txt",
+              "column": "times",
+              "expected": "filled",
+              "predicted": "filled",
+              "value": "Statement taken \"March 12, 2026\"; Brandt worked \"the night of March 6\"; Marsh sat at bar \"from about 8:30 p.m.\"; three wines served \"between 8:30 p.m. and 11:00 p.m.\"; she left \"at about 11:15 p.m.\"",
+              "citationOk": true,
+              "answerOk": true
+            },
+            {
+              "row": "06-witness-brandt.txt",
+              "column": "description",
+              "expected": "filled",
+              "predicted": "not_stated",
+              "value": ""
+            },
+            {
+              "row": "06-witness-brandt.txt",
+              "column": "identification",
+              "expected": "filled",
+              "predicted": "filled",
+              "value": "Brandt names Selena Marsh, saying she \"is a regular\" at the bar. No identification procedure or stated certainty level is recorded.",
+              "citationOk": true,
+              "answerOk": true
+            },
+            {
+              "row": "06-witness-brandt.txt",
+              "column": "vantage",
+              "expected": "filled",
+              "predicted": "filled",
+              "value": "Brandt says he \"worked the bar\" at Hollis Tavern and Marsh \"sat at the bar\"; he served her. Lighting, distance and obstructions are not stated.",
+              "citationOk": true,
+              "answerOk": true
+            },
+            {
+              "row": "06-witness-brandt.txt",
+              "column": "property",
+              "expected": "not_stated",
+              "predicted": "not_stated",
+              "value": ""
+            }
+          ]
+        },
+        "questions": {
+          "precision": 0.2612433862433863,
+          "recall": 1,
+          "f1": 0.41426324069218673,
+          "citation": 0.5555555555555556,
+          "extra": 1,
+          "abstention": 1,
+          "counts": {
+            "questions": 9,
+            "supportCited": 9,
+            "top1": 5,
+            "answerOk": 9,
+            "abstainOk": 1,
+            "abstainN": 1
+          },
+          "details": [
+            {
+              "id": "Q1",
+              "question": "What was the result of the preliminary alcohol screening (PAS) test?",
+              "answerOk": true,
+              "supportCited": true,
+              "top1Ok": true,
+              "citationPrecision": 0.2,
+              "cited": [
+                "SRC-a0bb59c3.p008",
+                "SRC-eeae26d2.p009",
+                "SRC-eeae26d2.p010",
+                "SRC-b217999f.p005",
+                "SRC-b217999f.p007"
+              ],
+              "abstained": false,
+              "answer": "Deputy Ortiz reports that a preliminary alcohol screening (PAS) test at 2358 hours showed 0.11. Ortiz's arrest report is the only source in the record for the PAS result. The record has no PAS device printout, device identification or calibration record. Ortiz's body-worn camera transcript excerpt does not cover the PAS test. For context, the later evidential Intoxilyzer printout records results o"
+            },
+            {
+              "id": "Q2",
+              "question": "What were the two evidential breath test results on the Intoxilyzer?",
+              "answerOk": true,
+              "supportCited": true,
+              "top1Ok": true,
+              "citationPrecision": 0.375,
+              "cited": [
+                "SRC-b217999f.p005",
+                "SRC-b217999f.p007",
+                "SRC-b217999f.p004",
+                "SRC-b217999f.p006",
+                "SRC-b217999f.p008",
+                "SRC-a0bb59c3.p010",
+                "SRC-b217999f.p003",
+                "SRC-e7bd9d2b.p005"
+              ],
+              "abstained": false,
+              "answer": "The Intoxilyzer 9000 printout records subject test 1 as 0.092 at 00:41. The printout records subject test 2 as 0.089 at 00:44. Each test was preceded by an air blank of 0.000, at 00:40 and 00:43. The printout records a calibration check result of 0.081 against a 0.080 target. Deputy Ortiz's arrest report states the results as 0.09 and 0.09, administered at 0041 hours. The report's figures appear t"
+            },
+            {
+              "id": "Q3",
+              "question": "When did the observation period start according to the Intoxilyzer printout?",
+              "answerOk": true,
+              "supportCited": true,
+              "top1Ok": true,
+              "citationPrecision": 0.2,
+              "cited": [
+                "SRC-b217999f.p003",
+                "SRC-b217999f.p005",
+                "SRC-b217999f.p007",
+                "SRC-a0bb59c3.p010",
+                "SRC-e7bd9d2b.p005"
+              ],
+              "abstained": false,
+              "answer": "The Intoxilyzer printout records the observation start as 00:28. The printout shows subject test 1 at 00:41 and subject test 2 at 00:44. Deputy Ortiz's arrest report gives a different start time, stating that the 15-minute observation period began at 0020 hours. The CAD log records Unit 31 arriving at the Lakeside substation with the arrestee at 00:31. The arrest report's 0020 start comes before t"
+            },
+            {
+              "id": "Q4",
+              "question": "How many glasses of wine did the bartender serve Marsh?",
+              "answerOk": true,
+              "supportCited": true,
+              "top1Ok": false,
+              "citationPrecision": 0.2,
+              "cited": [
+                "SRC-5f019d1e.p002",
+                "SRC-5f019d1e.p004",
+                "SRC-5f019d1e.p005",
+                "SRC-a0bb59c3.p005",
+                "SRC-eeae26d2.p005"
+              ],
+              "abstained": false,
+              "answer": "Bartender Leo Brandt states he served Marsh three glasses of house red wine between 8:30 p.m. and 11:00 p.m. on March 6. Brandt also states she ordered a plate of fries. Brandt states she left at about 11:15 p.m. and that he did not think she was drunk. Deputy Ortiz's arrest report says Marsh admitted to two glasses of wine at dinner. The body-worn camera transcript records Marsh saying \"Just one "
+            },
+            {
+              "id": "Q5",
+              "question": "What did Marsh tell Deputy Ortiz on camera when asked if she had been drinking?",
+              "answerOk": true,
+              "supportCited": true,
+              "top1Ok": false,
+              "citationPrecision": 0.167,
+              "cited": [
+                "SRC-eeae26d2.p004",
+                "SRC-eeae26d2.p005",
+                "SRC-eeae26d2.p003",
+                "SRC-a0bb59c3.p005",
+                "SRC-5f019d1e.p004",
+                "SRC-eeae26d2.p001"
+              ],
+              "abstained": false,
+              "answer": "On Deputy Ortiz's body-worn camera transcript, Ortiz asked at timecode 00:00:31, \"Have you had anything to drink tonight?\" Marsh answered at timecode 00:00:35: \"Just one glass of wine with dinner.\" Earlier in the stop, at 00:00:14, Marsh said she was \"just tired\" and \"almost home.\" Deputy Ortiz's arrest report states that Marsh admitted drinking two glasses of wine at dinner. Bartender Leo Brandt "
+            },
+            {
+              "id": "Q6",
+              "question": "What knee surgery did Marsh have?",
+              "answerOk": true,
+              "supportCited": true,
+              "top1Ok": false,
+              "citationPrecision": 0.167,
+              "cited": [
+                "SRC-a5211490.p002",
+                "SRC-a5211490.p003",
+                "SRC-a5211490.p004",
+                "SRC-a5211490.p005",
+                "SRC-eeae26d2.p007",
+                "SRC-a0bb59c3.p006"
+              ],
+              "abstained": false,
+              "answer": "Dr. Hannah Ives, an orthopedic surgeon, writes that Marsh underwent right knee arthroscopy (partial meniscectomy) on November 3, 2025. Dr. Ives reports that at a follow-up visit on February 9, 2026, Marsh still had reduced stability in the right knee. Dr. Ives states that, in her opinion, this condition may affect Marsh's balance on tasks requiring standing on one leg or walking heel to toe. On De"
+            },
+            {
+              "id": "Q7",
+              "question": "Why did Deputy Ortiz stop the Subaru?",
+              "answerOk": true,
+              "supportCited": true,
+              "top1Ok": true,
+              "citationPrecision": 0.4,
+              "cited": [
+                "SRC-a0bb59c3.p003",
+                "SRC-a0bb59c3.p004",
+                "SRC-eeae26d2.p002",
+                "SRC-e7bd9d2b.p002",
+                "SRC-eeae26d2.p001"
+              ],
+              "abstained": false,
+              "answer": "Deputy Ortiz reports that at 2337 hours he observed a grey Subaru Outback travelling north on Route 9 weave across the center line twice within a quarter mile. Ortiz reports he then activated his emergency lights and stopped the vehicle at 2339 hours near mile marker 14. On his body-worn camera, Ortiz told the driver he stopped her because she crossed the center line a couple of times. The CAD log"
+            },
+            {
+              "id": "Q8",
+              "question": "What did Deputy Whitley say about the walk and turn test?",
+              "answerOk": true,
+              "supportCited": true,
+              "top1Ok": false,
+              "citationPrecision": 0.143,
+              "cited": [
+                "SRC-8ad83f32.p001",
+                "SRC-e7bd9d2b.p003",
+                "SRC-8ad83f32.p003",
+                "SRC-8ad83f32.p004",
+                "SRC-8ad83f32.p005",
+                "SRC-8ad83f32.p006",
+                "SRC-a0bb59c3.p007"
+              ],
+              "abstained": false,
+              "answer": "Deputy Whitley's body-worn camera transcript records that she arrived as backup at 2346 hours. The CAD log also shows Unit 34 (Whitley) on scene at 23:46. On arrival, Deputy Ortiz told Whitley that Marsh was about to do the walk and turn. Whitley then said: \"Honestly she did fine on the walk and turn from where I was standing.\" Ortiz responded: \"She stepped off the line twice.\" Whitley then said: "
+            },
+            {
+              "id": "Q9",
+              "question": "What time did Deputy Whitley arrive as backup?",
+              "answerOk": true,
+              "supportCited": true,
+              "top1Ok": true,
+              "citationPrecision": 0.5,
+              "cited": [
+                "SRC-8ad83f32.p001",
+                "SRC-e7bd9d2b.p003",
+                "SRC-a0bb59c3.p002",
+                "SRC-8ad83f32.p003"
+              ],
+              "abstained": false,
+              "answer": "The header of Deputy Whitley's body-worn camera transcript states that she arrived as backup at 2346 hours. The CAD log records Unit 34 (Whitley) on scene to assist at 23:46. The two sources agree on an arrival time of 23:46 on March 6, 2026. On Whitley's recording, Ortiz says Marsh is about to do the walk-and-turn shortly after Whitley arrives. The record does not say whether the 2346 time in the"
+            },
+            {
+              "id": "Q10",
+              "question": "What was Marsh's blood alcohol result from the hospital blood draw?",
+              "abstain": true,
+              "abstained": true,
+              "correct": true,
+              "cited": [
+                "SRC-a0bb59c3.p009",
+                "SRC-e7bd9d2b.p005",
+                "SRC-a0bb59c3.p008",
+                "SRC-b217999f.p005",
+                "SRC-b217999f.p007",
+                "SRC-a0bb59c3.p010",
+                "SRC-b217999f.p003"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

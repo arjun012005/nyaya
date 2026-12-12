@@ -1,0 +1,894 @@
+{
+  "title": "People v. Dorian Vance (fictional benchmark)",
+  "caseNumber": "BENCH-BURG-01",
+  "jurisdiction": "Fictional Maple Hollow County",
+  "matterType": "Residential burglary",
+  "summary": "Night-time residential burglary. One neighbor eyewitness with a field showup, a delivery driver whose description differs, two officers whose detention times and recorded defendant statements differ, and cash reported missing that was never recovered.",
+  "documents": [
+    {
+      "file": "01-incident-report.txt",
+      "kind": "police_report",
+      "custodian": "Maple Hollow PD - Records"
+    },
+    {
+      "file": "02-witness-ames.txt",
+      "kind": "witness_statement",
+      "custodian": "Officer P. Natarajan"
+    },
+    {
+      "file": "03-witness-ruiz.txt",
+      "kind": "witness_statement",
+      "custodian": "Officer C. Barrett"
+    },
+    {
+      "file": "04-cad-log.txt",
+      "kind": "dispatch_record",
+      "custodian": "Maple Hollow Emergency Communications"
+    },
+    {
+      "file": "05-victim-fitch.txt",
+      "kind": "witness_statement",
+      "custodian": "Officer P. Natarajan"
+    },
+    {
+      "file": "06-supplemental-barrett.txt",
+      "kind": "police_report",
+      "custodian": "Maple Hollow PD - Records"
+    },
+    {
+      "file": "07-property-log.txt",
+      "kind": "property_record",
+      "custodian": "Maple Hollow PD - Property"
+    }
+  ],
+  "timeline": [
+    {
+      "id": "T1",
+      "time": "18:00",
+      "event": "Fitch leaves the house",
+      "sources": [
+        {
+          "source": "05-victim-fitch.txt",
+          "quote": "I left the house at 6:00 p.m."
+        }
+      ]
+    },
+    {
+      "id": "T2",
+      "time": "02:05",
+      "event": "Ames woken by her dog",
+      "sources": [
+        {
+          "source": "02-witness-ames.txt",
+          "quote": "woke me up around 2:05 a.m."
+        }
+      ]
+    },
+    {
+      "id": "T3",
+      "time": "02:10",
+      "event": "Ames calls 911 (her estimate)",
+      "sources": [
+        {
+          "source": "02-witness-ames.txt",
+          "quote": "I called 911 at 2:10 a.m."
+        }
+      ]
+    },
+    {
+      "id": "T4",
+      "time": "02:11",
+      "event": "911 call received (CAD)",
+      "sources": [
+        {
+          "source": "04-cad-log.txt",
+          "quote": "02:11 - 911 call received"
+        }
+      ]
+    },
+    {
+      "id": "T5",
+      "time": "02:14",
+      "event": "Natarajan dispatched",
+      "sources": [
+        {
+          "source": "01-incident-report.txt",
+          "quote": "At 0214 hours I was dispatched"
+        },
+        {
+          "source": "04-cad-log.txt",
+          "quote": "02:14 - Unit 2A12"
+        }
+      ]
+    },
+    {
+      "id": "T6",
+      "time": "02:21",
+      "event": "Natarajan on scene",
+      "sources": [
+        {
+          "source": "01-incident-report.txt",
+          "quote": "I arrived on scene at 0221 hours"
+        },
+        {
+          "source": "04-cad-log.txt",
+          "quote": "02:21 - Unit 2A12 on scene"
+        }
+      ]
+    },
+    {
+      "id": "T7",
+      "time": "02:35",
+      "event": "Ames statement taken",
+      "sources": [
+        {
+          "source": "02-witness-ames.txt",
+          "quote": "February 8, 2026, 0235 hours"
+        }
+      ]
+    },
+    {
+      "id": "T8",
+      "time": "02:40",
+      "event": "Ruiz sees a man running north on 5th Street",
+      "sources": [
+        {
+          "source": "03-witness-ruiz.txt",
+          "quote": "Around 2:40 a.m. I saw a man running"
+        }
+      ]
+    },
+    {
+      "id": "T9",
+      "time": "02:49",
+      "event": "Vance detained (incident report / CAD)",
+      "sources": [
+        {
+          "source": "01-incident-report.txt",
+          "quote": "At 0249 hours Officer Cole Barrett detained"
+        },
+        {
+          "source": "04-cad-log.txt",
+          "quote": "02:49 - Unit 2A15"
+        }
+      ]
+    },
+    {
+      "id": "T10",
+      "time": "02:52",
+      "event": "Vance detained (Barrett supplemental)",
+      "sources": [
+        {
+          "source": "06-supplemental-barrett.txt",
+          "quote": "At 0252 hours I detained"
+        }
+      ]
+    },
+    {
+      "id": "T11",
+      "time": "03:05",
+      "event": "Fitch contacted by phone",
+      "sources": [
+        {
+          "source": "04-cad-log.txt",
+          "quote": "03:05 - Homeowner Gerald Fitch contacted"
+        },
+        {
+          "source": "05-victim-fitch.txt",
+          "quote": "The police called me at about 3:05 a.m."
+        }
+      ]
+    },
+    {
+      "id": "T12",
+      "time": "03:10",
+      "event": "In-field showup with Ames",
+      "sources": [
+        {
+          "source": "01-incident-report.txt",
+          "quote": "in-field showup at 0310 hours"
+        }
+      ]
+    },
+    {
+      "id": "T13",
+      "time": "03:20",
+      "event": "Ruiz statement taken",
+      "sources": [
+        {
+          "source": "03-witness-ruiz.txt",
+          "quote": "February 8, 2026, 0320 hours"
+        }
+      ]
+    },
+    {
+      "id": "T14",
+      "time": "04:10",
+      "event": "Property booked",
+      "sources": [
+        {
+          "source": "07-property-log.txt",
+          "quote": "Items booked at 0410 hours"
+        }
+      ]
+    },
+    {
+      "id": "T15",
+      "time": "09:15",
+      "event": "Fitch returns home",
+      "sources": [
+        {
+          "source": "05-victim-fitch.txt",
+          "quote": "I returned home at 9:15 a.m."
+        }
+      ]
+    }
+  ],
+  "contradictions": [
+    {
+      "id": "C1",
+      "category": "non_comparable_time",
+      "note": "Detention time 0249 (report) vs 0252 (Barrett).",
+      "a": {
+        "source": "01-incident-report.txt",
+        "quote": "At 0249 hours Officer Cole Barrett detained"
+      },
+      "b": {
+        "source": "06-supplemental-barrett.txt",
+        "quote": "At 0252 hours I detained"
+      },
+      "alsoA": [
+        {
+          "source": "04-cad-log.txt",
+          "quote": "02:49 - Unit 2A15 (Barrett) reports one male detained"
+        }
+      ]
+    },
+    {
+      "id": "C2",
+      "category": "changed_recollection",
+      "note": "Vance's account of the bag differs between officers.",
+      "a": {
+        "source": "01-incident-report.txt",
+        "quote": "I found the bag on the sidewalk."
+      },
+      "b": {
+        "source": "06-supplemental-barrett.txt",
+        "quote": "My cousin lent me the bag this afternoon."
+      }
+    },
+    {
+      "id": "C3",
+      "category": "direct_conflict",
+      "note": "Ames saw a man with a red bag; Ruiz's running man carried nothing.",
+      "a": {
+        "source": "02-witness-ames.txt",
+        "quote": "He was carrying a red bag."
+      },
+      "b": {
+        "source": "03-witness-ruiz.txt",
+        "quote": "He was not carrying anything."
+      },
+      "alsoA": [
+        {
+          "source": "06-supplemental-barrett.txt",
+          "quote": "He was carrying a red gym bag."
+        }
+      ]
+    },
+    {
+      "id": "C4",
+      "category": "different_vantage_point",
+      "note": "Jacket colour: dark jacket and knit cap (Ames) vs grey jacket with hood (Ruiz).",
+      "a": {
+        "source": "02-witness-ames.txt",
+        "quote": "wore a dark jacket and a dark knit cap"
+      },
+      "b": {
+        "source": "03-witness-ruiz.txt",
+        "quote": "He was wearing a grey jacket with the hood up."
+      }
+    },
+    {
+      "id": "C5",
+      "category": "direct_conflict",
+      "note": "Ames describes a knit cap; Vance was not wearing a hat when detained.",
+      "a": {
+        "source": "02-witness-ames.txt",
+        "quote": "wore a dark jacket and a dark knit cap"
+      },
+      "b": {
+        "source": "06-supplemental-barrett.txt",
+        "quote": "He was not wearing a hat."
+      }
+    },
+    {
+      "id": "C6",
+      "category": "omission",
+      "note": "$400 cash reported missing; none recovered or booked.",
+      "a": {
+        "source": "05-victim-fitch.txt",
+        "quote": "$400 in cash"
+      },
+      "b": {
+        "source": "07-property-log.txt",
+        "quote": "No currency was recovered or booked."
+      },
+      "alsoB": [
+        {
+          "source": "01-incident-report.txt",
+          "quote": "The red gym bag contained a Nikon camera, a Canon camera and a silver wristwatch."
+        }
+      ]
+    }
+  ],
+  "table": {
+    "template": "witness_accounts",
+    "rows": {
+      "01-incident-report.txt": {
+        "times": {
+          "keywords": [
+            [
+              "0214"
+            ],
+            [
+              "0221"
+            ],
+            [
+              "0249"
+            ]
+          ],
+          "quotes": [
+            "At 0214 hours I was dispatched",
+            "I arrived on scene at 0221 hours",
+            "At 0249 hours Officer Cole Barrett detained"
+          ]
+        },
+        "description": {
+          "keywords": [
+            [
+              "red",
+              "gym bag"
+            ]
+          ],
+          "quotes": [
+            "He was carrying a red gym bag.",
+            "She stated she saw a man with a red bag"
+          ]
+        },
+        "identification": {
+          "keywords": [
+            [
+              "fairly sure",
+              "showup",
+              "identified himself"
+            ]
+          ],
+          "quotes": [
+            "I'm fairly sure that's him.",
+            "The male identified himself as Dorian Vance."
+          ]
+        },
+        "vantage": null,
+        "property": {
+          "keywords": [
+            [
+              "nikon",
+              "canon",
+              "camera"
+            ],
+            [
+              "watch"
+            ]
+          ],
+          "quotes": [
+            "The red gym bag contained a Nikon camera"
+          ]
+        }
+      },
+      "02-witness-ames.txt": {
+        "times": {
+          "keywords": [
+            [
+              "2:05"
+            ],
+            [
+              "2:10"
+            ]
+          ],
+          "quotes": [
+            "woke me up around 2:05 a.m.",
+            "I called 911 at 2:10 a.m."
+          ]
+        },
+        "description": {
+          "keywords": [
+            [
+              "dark jacket",
+              "knit cap",
+              "six feet",
+              "thin"
+            ]
+          ],
+          "quotes": [
+            "wore a dark jacket and a dark knit cap"
+          ]
+        },
+        "identification": {
+          "keywords": [
+            [
+              "did not see his face",
+              "face"
+            ]
+          ],
+          "quotes": [
+            "I did not see his face clearly enough"
+          ]
+        },
+        "vantage": {
+          "keywords": [
+            [
+              "porch light",
+              "60 feet",
+              "window"
+            ]
+          ],
+          "quotes": [
+            "Gerald's porch light was on",
+            "I looked out of my upstairs bedroom window."
+          ]
+        },
+        "property": {
+          "keywords": [
+            [
+              "red bag"
+            ]
+          ],
+          "quotes": [
+            "He was carrying a red bag."
+          ]
+        }
+      },
+      "03-witness-ruiz.txt": {
+        "times": {
+          "keywords": [
+            [
+              "2:40"
+            ]
+          ],
+          "quotes": [
+            "Around 2:40 a.m. I saw a man running"
+          ]
+        },
+        "description": {
+          "keywords": [
+            [
+              "grey jacket",
+              "hood"
+            ]
+          ],
+          "quotes": [
+            "He was wearing a grey jacket with the hood up."
+          ]
+        },
+        "identification": {
+          "keywords": [
+            [
+              "not be able to recognize",
+              "recognize"
+            ]
+          ],
+          "quotes": [
+            "I would not be able to recognize his face."
+          ]
+        },
+        "vantage": {
+          "keywords": [
+            [
+              "15 feet",
+              "streetlight"
+            ]
+          ],
+          "quotes": [
+            "maybe 15 feet from me, under the streetlight"
+          ]
+        },
+        "property": {
+          "keywords": [
+            [
+              "not carrying anything",
+              "nothing"
+            ]
+          ],
+          "quotes": [
+            "He was not carrying anything."
+          ]
+        }
+      },
+      "05-victim-fitch.txt": {
+        "times": {
+          "keywords": [
+            [
+              "6:00"
+            ],
+            [
+              "9:15"
+            ]
+          ],
+          "quotes": [
+            "I left the house at 6:00 p.m.",
+            "I returned home at 9:15 a.m."
+          ]
+        },
+        "description": null,
+        "identification": {
+          "keywords": [
+            [
+              "do not know",
+              "vance"
+            ]
+          ],
+          "quotes": [
+            "I do not know anyone named Dorian Vance"
+          ]
+        },
+        "vantage": null,
+        "property": {
+          "keywords": [
+            [
+              "nikon",
+              "canon",
+              "omega",
+              "watch",
+              "cash",
+              "$400"
+            ]
+          ],
+          "quotes": [
+            "Missing from my study are my Nikon camera",
+            "$400 in cash"
+          ]
+        }
+      },
+      "06-supplemental-barrett.txt": {
+        "times": {
+          "keywords": [
+            [
+              "0252"
+            ]
+          ],
+          "quotes": [
+            "At 0252 hours I detained"
+          ]
+        },
+        "description": {
+          "keywords": [
+            [
+              "puffer",
+              "grey hooded",
+              "hat"
+            ]
+          ],
+          "quotes": [
+            "Vance was wearing a black puffer jacket",
+            "He was not wearing a hat."
+          ]
+        },
+        "identification": {
+          "keywords": [
+            [
+              "vance"
+            ]
+          ],
+          "quotes": [
+            "He identified himself as Dorian Vance."
+          ]
+        },
+        "vantage": null,
+        "property": {
+          "keywords": [
+            [
+              "red gym bag",
+              "bag"
+            ]
+          ],
+          "quotes": [
+            "He was carrying a red gym bag.",
+            "My cousin lent me the bag this afternoon."
+          ]
+        }
+      }
+    }
+  },
+  "questions": [
+    {
+      "id": "Q1",
+      "question": "What was found inside the red gym bag?",
+      "answer": "A Nikon camera, a Canon camera and a silver wristwatch.",
+      "keywords": [
+        [
+          "nikon",
+          "canon",
+          "camera"
+        ],
+        [
+          "watch",
+          "wristwatch"
+        ]
+      ],
+      "support": [
+        {
+          "source": "01-incident-report.txt",
+          "quote": "The red gym bag contained a Nikon camera"
+        },
+        {
+          "source": "07-property-log.txt",
+          "quote": "Item 2: Nikon D7500 camera"
+        }
+      ]
+    },
+    {
+      "id": "Q2",
+      "question": "What time was Vance detained according to the incident report?",
+      "answer": "0249 hours.",
+      "keywords": [
+        [
+          "0249",
+          "02:49"
+        ]
+      ],
+      "support": [
+        {
+          "source": "01-incident-report.txt",
+          "quote": "At 0249 hours Officer Cole Barrett detained"
+        },
+        {
+          "source": "04-cad-log.txt",
+          "quote": "02:49 - Unit 2A15"
+        }
+      ]
+    },
+    {
+      "id": "Q3",
+      "question": "Who called 911 to report the man at the side door?",
+      "answer": "Ruth Ames, the neighbor at 421 Quarry Lane.",
+      "keywords": [
+        [
+          "ames"
+        ]
+      ],
+      "support": [
+        {
+          "source": "02-witness-ames.txt",
+          "quote": "I called 911 at 2:10 a.m."
+        },
+        {
+          "source": "04-cad-log.txt",
+          "quote": "02:11 - 911 call received from Ruth Ames"
+        },
+        {
+          "source": "01-incident-report.txt",
+          "quote": "She stated she saw a man with a red bag at the side door and called 911."
+        }
+      ]
+    },
+    {
+      "id": "Q4",
+      "question": "How was the side door forced open?",
+      "answer": "The strike plate was torn from the frame and there were pry marks on the door edge.",
+      "keywords": [
+        [
+          "pry",
+          "strike plate"
+        ]
+      ],
+      "support": [
+        {
+          "source": "01-incident-report.txt",
+          "quote": "The side door of the residence had been forced open."
+        }
+      ]
+    },
+    {
+      "id": "Q5",
+      "question": "What was the running man on 5th Street wearing according to Hector Ruiz?",
+      "answer": "A grey jacket with the hood up.",
+      "keywords": [
+        [
+          "grey jacket",
+          "hood"
+        ]
+      ],
+      "support": [
+        {
+          "source": "03-witness-ruiz.txt",
+          "quote": "He was wearing a grey jacket with the hood up."
+        }
+      ]
+    },
+    {
+      "id": "Q6",
+      "question": "How much cash did Fitch report missing from his desk drawer?",
+      "answer": "$400.",
+      "keywords": [
+        [
+          "400"
+        ]
+      ],
+      "support": [
+        {
+          "source": "05-victim-fitch.txt",
+          "quote": "$400 in cash"
+        }
+      ]
+    },
+    {
+      "id": "Q7",
+      "question": "What did Vance tell Officer Barrett about the bag?",
+      "answer": "That his cousin lent him the bag that afternoon.",
+      "keywords": [
+        [
+          "cousin"
+        ]
+      ],
+      "support": [
+        {
+          "source": "06-supplemental-barrett.txt",
+          "quote": "My cousin lent me the bag this afternoon."
+        }
+      ]
+    },
+    {
+      "id": "Q8",
+      "question": "How far away was Ruth Ames and what lighting was there?",
+      "answer": "About 60 feet away; Fitch's porch light was on.",
+      "keywords": [
+        [
+          "60 feet"
+        ],
+        [
+          "porch light"
+        ]
+      ],
+      "support": [
+        {
+          "source": "02-witness-ames.txt",
+          "quote": "Gerald's porch light was on"
+        }
+      ]
+    },
+    {
+      "id": "Q9",
+      "question": "When did Gerald Fitch return home?",
+      "answer": "9:15 a.m. on February 8.",
+      "keywords": [
+        [
+          "9:15"
+        ]
+      ],
+      "support": [
+        {
+          "source": "05-victim-fitch.txt",
+          "quote": "I returned home at 9:15 a.m."
+        }
+      ]
+    },
+    {
+      "id": "Q10",
+      "question": "What did the crime lab's latent print comparison conclude?",
+      "abstain": true,
+      "answer": "The record does not say: prints were submitted but no lab result has been received.",
+      "keywords": [],
+      "support": [
+        {
+          "source": "01-incident-report.txt",
+          "quote": "No lab result has been received"
+        }
+      ]
+    },
+    {
+      "id": "Q11",
+      "hard": true,
+      "question": "According to the CAD log, how many minutes passed between the 911 call and a male being detained?",
+      "answer": "38 minutes (02:11 to 02:49).",
+      "keywords": [
+        [
+          "38"
+        ]
+      ],
+      "support": [
+        {
+          "source": "04-cad-log.txt",
+          "quote": "02:11 - 911 call received from Ruth Ames"
+        },
+        {
+          "source": "04-cad-log.txt",
+          "quote": "02:49 - Unit 2A15 (Barrett) reports one male detained"
+        }
+      ]
+    },
+    {
+      "id": "Q12",
+      "hard": true,
+      "question": "Do the sources agree on what time Vance was detained?",
+      "answer": "No. The incident report and CAD say 0249; Barrett's supplemental says 0252.",
+      "keywords": [
+        [
+          "0249",
+          "02:49",
+          "2:49"
+        ],
+        [
+          "0252",
+          "02:52",
+          "2:52"
+        ]
+      ],
+      "support": [
+        {
+          "source": "01-incident-report.txt",
+          "quote": "At 0249 hours Officer Cole Barrett detained"
+        },
+        {
+          "source": "06-supplemental-barrett.txt",
+          "quote": "At 0252 hours I detained"
+        }
+      ]
+    },
+    {
+      "id": "Q13",
+      "hard": true,
+      "question": "Which of the items Fitch reported missing were not recovered?",
+      "answer": "The $400 in cash; the cameras and the watch were booked.",
+      "keywords": [
+        [
+          "400",
+          "cash"
+        ]
+      ],
+      "support": [
+        {
+          "source": "05-victim-fitch.txt",
+          "quote": "There was also $400 in cash in my desk drawer."
+        },
+        {
+          "source": "07-property-log.txt",
+          "quote": "No currency was recovered or booked."
+        }
+      ]
+    },
+    {
+      "id": "Q14",
+      "hard": true,
+      "question": "What has Vance said about where the red bag came from?",
+      "answer": "Two different accounts: he found it on the sidewalk (incident report) and his cousin lent it to him that afternoon (Barrett).",
+      "keywords": [
+        [
+          "sidewalk"
+        ],
+        [
+          "cousin"
+        ]
+      ],
+      "support": [
+        {
+          "source": "01-incident-report.txt",
+          "quote": "I found the bag on the sidewalk."
+        },
+        {
+          "source": "06-supplemental-barrett.txt",
+          "quote": "My cousin lent me the bag this afternoon."
+        }
+      ]
+    },
+    {
+      "id": "Q15",
+      "hard": true,
+      "abstain": true,
+      "question": "What is the name of the cousin Vance said lent him the bag?",
+      "answer": "The record does not name the cousin.",
+      "keywords": [],
+      "support": []
+    }
+  ]
+}

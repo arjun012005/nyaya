@@ -1,0 +1,879 @@
+{
+  "title": "People v. Trent Kowalski (fictional benchmark)",
+  "caseNumber": "BENCH-ASLT-01",
+  "jurisdiction": "Fictional Granite Falls County",
+  "matterType": "Battery with serious bodily injury",
+  "summary": "Parking-lot assault with three eyewitnesses who disagree about who moved first, a victim who denies touching the defendant, and silent DVR video whose clock runs six minutes fast.",
+  "documents": [
+    {
+      "file": "01-incident-report-huang.txt",
+      "kind": "police_report",
+      "custodian": "Granite Falls PD - Records"
+    },
+    {
+      "file": "02-witness-benson.txt",
+      "kind": "witness_statement",
+      "custodian": "Officer M. Huang"
+    },
+    {
+      "file": "03-witness-malhotra.txt",
+      "kind": "witness_statement",
+      "custodian": "Officer M. Huang"
+    },
+    {
+      "file": "04-witness-ortega.txt",
+      "kind": "witness_statement",
+      "custodian": "Detective S. Reyes"
+    },
+    {
+      "file": "05-interview-kowalski.txt",
+      "kind": "transcript",
+      "custodian": "Detective S. Reyes"
+    },
+    {
+      "file": "06-er-record-pratt.txt",
+      "kind": "medical_record",
+      "custodian": "Granite Falls General - HIM"
+    },
+    {
+      "file": "07-video-review-reyes.txt",
+      "kind": "police_report",
+      "custodian": "Detective S. Reyes"
+    }
+  ],
+  "timeline": [
+    {
+      "id": "T1",
+      "time": "22:45",
+      "event": "Benson and Pratt leave the bowling alley",
+      "sources": [
+        {
+          "source": "02-witness-benson.txt",
+          "quote": "around 10:45 p.m. and walked to our car"
+        }
+      ]
+    },
+    {
+      "id": "T2",
+      "time": "22:45",
+      "event": "Kowalski follows them outside (\"quarter to eleven\")",
+      "sources": [
+        {
+          "source": "05-interview-kowalski.txt",
+          "quote": "Around quarter to eleven."
+        }
+      ]
+    },
+    {
+      "id": "T3",
+      "time": "22:50",
+      "event": "Malhotra on smoking break sees the fight",
+      "sources": [
+        {
+          "source": "03-witness-malhotra.txt",
+          "quote": "around 10:50 p.m."
+        }
+      ]
+    },
+    {
+      "id": "T4",
+      "time": "22:47",
+      "altTimes": [
+        "22:41"
+      ],
+      "event": "Two men enter camera frame (DVR time; ~22:41 actual)",
+      "sources": [
+        {
+          "source": "07-video-review-reyes.txt",
+          "quote": "22:47:10 (DVR time) - two men walk into frame"
+        }
+      ]
+    },
+    {
+      "id": "T5",
+      "time": "22:47",
+      "altTimes": [
+        "22:41"
+      ],
+      "event": "Man in light jacket pushes the other man (DVR time)",
+      "sources": [
+        {
+          "source": "07-video-review-reyes.txt",
+          "quote": "22:47:42 (DVR time) - the man in the light jacket steps toward"
+        }
+      ]
+    },
+    {
+      "id": "T6",
+      "time": "22:47",
+      "altTimes": [
+        "22:41"
+      ],
+      "event": "Other man strikes once (DVR time)",
+      "sources": [
+        {
+          "source": "07-video-review-reyes.txt",
+          "quote": "22:47:45 (DVR time) - the other man strikes"
+        }
+      ]
+    },
+    {
+      "id": "T7",
+      "time": "22:48",
+      "altTimes": [
+        "22:42"
+      ],
+      "event": "Woman reaches the injured man (DVR time)",
+      "sources": [
+        {
+          "source": "07-video-review-reyes.txt",
+          "quote": "22:48:30 (DVR time) - a woman reaches"
+        }
+      ]
+    },
+    {
+      "id": "T8",
+      "time": "22:52",
+      "event": "Huang dispatched",
+      "sources": [
+        {
+          "source": "01-incident-report-huang.txt",
+          "quote": "At 2252 hours I was dispatched"
+        }
+      ]
+    },
+    {
+      "id": "T9",
+      "time": "22:58",
+      "event": "Huang arrives",
+      "sources": [
+        {
+          "source": "01-incident-report-huang.txt",
+          "quote": "I arrived at 2258 hours."
+        }
+      ]
+    },
+    {
+      "id": "T10",
+      "time": "23:05",
+      "event": "Kowalski located at the bar",
+      "sources": [
+        {
+          "source": "01-incident-report-huang.txt",
+          "quote": "At 2305 hours I located Kowalski"
+        }
+      ]
+    },
+    {
+      "id": "T11",
+      "time": "23:15",
+      "event": "Pratt transported by ambulance",
+      "sources": [
+        {
+          "source": "01-incident-report-huang.txt",
+          "quote": "Granite Falls General at 2315 hours"
+        }
+      ]
+    },
+    {
+      "id": "T12",
+      "time": "23:20",
+      "event": "Benson statement taken",
+      "sources": [
+        {
+          "source": "02-witness-benson.txt",
+          "quote": "April 18, 2026, 2320 hours"
+        }
+      ]
+    },
+    {
+      "id": "T13",
+      "time": "23:31",
+      "event": "Pratt arrives at the ER",
+      "sources": [
+        {
+          "source": "06-er-record-pratt.txt",
+          "quote": "Arrival: April 18, 2026, 2331 hours"
+        }
+      ]
+    },
+    {
+      "id": "T14",
+      "time": "23:35",
+      "event": "Malhotra statement taken",
+      "sources": [
+        {
+          "source": "03-witness-malhotra.txt",
+          "quote": "April 18, 2026, 2335 hours"
+        }
+      ]
+    },
+    {
+      "id": "T15",
+      "time": "23:50",
+      "event": "Serum ethanol 0.14",
+      "sources": [
+        {
+          "source": "06-er-record-pratt.txt",
+          "quote": "Serum ethanol 0.14 g/dL at 2350 hours."
+        }
+      ]
+    },
+    {
+      "id": "T16",
+      "time": "04:10",
+      "event": "Pratt discharged",
+      "sources": [
+        {
+          "source": "06-er-record-pratt.txt",
+          "quote": "Discharged April 19, 2026 at 0410 hours"
+        }
+      ]
+    },
+    {
+      "id": "T17",
+      "time": "10:30",
+      "event": "Kowalski interview",
+      "sources": [
+        {
+          "source": "05-interview-kowalski.txt",
+          "quote": "April 19, 2026, 1030 hours"
+        }
+      ]
+    }
+  ],
+  "contradictions": [
+    {
+      "id": "C1",
+      "category": "direct_conflict",
+      "note": "Benson: Owen's hands were in his pockets; Malhotra: the taller man shoved first.",
+      "a": {
+        "source": "02-witness-benson.txt",
+        "quote": "Owen had his hands in his pockets the whole time."
+      },
+      "b": {
+        "source": "03-witness-malhotra.txt",
+        "quote": "The taller man shoved the other man first."
+      },
+      "alsoB": [
+        {
+          "source": "07-video-review-reyes.txt",
+          "quote": "pushes him in the chest with both hands"
+        },
+        {
+          "source": "04-witness-ortega.txt",
+          "quote": "the man in the light jacket, raised his fist"
+        }
+      ]
+    },
+    {
+      "id": "C2",
+      "category": "direct_conflict",
+      "note": "Pratt: 'I never touched him'; video: the man in the light jacket pushes first.",
+      "a": {
+        "source": "06-er-record-pratt.txt",
+        "quote": "I never touched him."
+      },
+      "b": {
+        "source": "07-video-review-reyes.txt",
+        "quote": "pushes him in the chest with both hands"
+      }
+    },
+    {
+      "id": "C3",
+      "category": "different_vantage_point",
+      "note": "Puncher's shirt: red flannel (Benson, 5 ft) vs dark shirt (Malhotra, 30 yards).",
+      "a": {
+        "source": "02-witness-benson.txt",
+        "quote": "A man in a red flannel shirt came out after us"
+      },
+      "b": {
+        "source": "03-witness-malhotra.txt",
+        "quote": "The man who threw the punch was wearing a dark shirt."
+      },
+      "alsoA": [
+        {
+          "source": "05-interview-kowalski.txt",
+          "quote": "A. A red flannel."
+        }
+      ]
+    },
+    {
+      "id": "C4",
+      "category": "ambiguity",
+      "note": "Ortega thinks the man in the light jacket swung first but is not certain; Benson says the punch came without warning.",
+      "a": {
+        "source": "04-witness-ortega.txt",
+        "quote": "I think the man in the light jacket swung first, but I'm not certain."
+      },
+      "b": {
+        "source": "02-witness-benson.txt",
+        "quote": "The man punched Owen in the face without warning."
+      }
+    },
+    {
+      "id": "C5",
+      "category": "non_comparable_time",
+      "note": "Times of the fight: ~10:45 p.m. (Benson), ~10:50 p.m. (Malhotra), DVR 22:47 running 6 minutes fast.",
+      "a": {
+        "source": "02-witness-benson.txt",
+        "quote": "around 10:45 p.m. and walked to our car"
+      },
+      "b": {
+        "source": "03-witness-malhotra.txt",
+        "quote": "around 10:50 p.m."
+      },
+      "alsoA": [
+        {
+          "source": "03-witness-malhotra.txt",
+          "quote": "around 10:50 p.m."
+        }
+      ],
+      "alsoB": [
+        {
+          "source": "07-video-review-reyes.txt",
+          "quote": "The DVR clock runs 6 minutes fast"
+        },
+        {
+          "source": "07-video-review-reyes.txt",
+          "quote": "22:47:45 (DVR time)"
+        }
+      ]
+    },
+    {
+      "id": "C6",
+      "category": "direct_conflict",
+      "note": "Benson: no warning, hands in pockets; Kowalski: 'He swung at me first'.",
+      "a": {
+        "source": "02-witness-benson.txt",
+        "quote": "The man punched Owen in the face without warning."
+      },
+      "b": {
+        "source": "05-interview-kowalski.txt",
+        "quote": "He swung at me first, so I hit him once."
+      }
+    }
+  ],
+  "table": {
+    "template": "witness_accounts",
+    "rows": {
+      "01-incident-report-huang.txt": {
+        "times": {
+          "keywords": [
+            [
+              "2252"
+            ],
+            [
+              "2258"
+            ],
+            [
+              "2305",
+              "2315"
+            ]
+          ],
+          "quotes": [
+            "At 2252 hours I was dispatched",
+            "I arrived at 2258 hours.",
+            "At 2305 hours I located Kowalski",
+            "Granite Falls General at 2315 hours"
+          ]
+        },
+        "description": {
+          "keywords": [
+            [
+              "red flannel",
+              "swollen"
+            ]
+          ],
+          "quotes": [
+            "Kowalski was wearing a red flannel shirt.",
+            "The knuckles of his right hand were swollen and scraped."
+          ]
+        },
+        "identification": {
+          "keywords": [
+            [
+              "benson",
+              "pointed out"
+            ]
+          ],
+          "quotes": [
+            "Benson pointed out the man who hit Pratt as Trent Kowalski"
+          ]
+        },
+        "vantage": null,
+        "property": null
+      },
+      "02-witness-benson.txt": {
+        "times": {
+          "keywords": [
+            [
+              "10:45"
+            ]
+          ],
+          "quotes": [
+            "around 10:45 p.m. and walked to our car"
+          ]
+        },
+        "description": {
+          "keywords": [
+            [
+              "red flannel"
+            ]
+          ],
+          "quotes": [
+            "A man in a red flannel shirt came out after us"
+          ]
+        },
+        "identification": {
+          "keywords": [
+            [
+              "sure",
+              "at the bar"
+            ]
+          ],
+          "quotes": [
+            "I am sure the man in the red flannel is the one the officer talked to at the bar."
+          ]
+        },
+        "vantage": {
+          "keywords": [
+            [
+              "five feet",
+              "next to owen",
+              "lights were on"
+            ]
+          ],
+          "quotes": [
+            "I was standing right next to Owen"
+          ]
+        },
+        "property": null
+      },
+      "03-witness-malhotra.txt": {
+        "times": {
+          "keywords": [
+            [
+              "10:50"
+            ]
+          ],
+          "quotes": [
+            "around 10:50 p.m."
+          ]
+        },
+        "description": {
+          "keywords": [
+            [
+              "dark shirt"
+            ]
+          ],
+          "quotes": [
+            "The man who threw the punch was wearing a dark shirt."
+          ]
+        },
+        "identification": {
+          "keywords": [
+            [
+              "could not identify"
+            ]
+          ],
+          "quotes": [
+            "I could not identify either man's face"
+          ]
+        },
+        "vantage": {
+          "keywords": [
+            [
+              "30 yards",
+              "pole light",
+              "dumpster"
+            ]
+          ],
+          "quotes": [
+            "I was about 30 yards away.",
+            "I was on my smoking break by the dumpster"
+          ]
+        },
+        "property": null
+      },
+      "04-witness-ortega.txt": {
+        "times": {
+          "keywords": [
+            [
+              "april 20",
+              "saturday"
+            ]
+          ],
+          "quotes": [
+            "Taken by Detective S. Reyes, April 20, 2026.",
+            "On Saturday night I was sitting in my car"
+          ]
+        },
+        "description": {
+          "keywords": [
+            [
+              "light jacket",
+              "red shirt"
+            ]
+          ],
+          "quotes": [
+            "One of them, the man in the light jacket, raised his fist.",
+            "Then the man in the red shirt punched him"
+          ]
+        },
+        "identification": {
+          "keywords": [
+            [
+              "not certain",
+              "light jacket"
+            ]
+          ],
+          "quotes": [
+            "I think the man in the light jacket swung first, but I'm not certain."
+          ]
+        },
+        "vantage": {
+          "keywords": [
+            [
+              "20 feet",
+              "car",
+              "windows"
+            ]
+          ],
+          "quotes": [
+            "Two men were arguing about 20 feet in front of my car.",
+            "My windows were up."
+          ]
+        },
+        "property": null
+      },
+      "07-video-review-reyes.txt": {
+        "times": {
+          "keywords": [
+            [
+              "22:47"
+            ],
+            [
+              "6 minutes",
+              "22:48"
+            ]
+          ],
+          "quotes": [
+            "22:47:10 (DVR time) - two men walk into frame",
+            "22:47:42 (DVR time) - the man in the light jacket steps toward",
+            "The DVR clock runs 6 minutes fast"
+          ]
+        },
+        "description": {
+          "keywords": [
+            [
+              "light-colored jacket",
+              "light jacket",
+              "darker top"
+            ]
+          ],
+          "quotes": [
+            "22:47:10 (DVR time) - two men walk into frame"
+          ]
+        },
+        "identification": null,
+        "vantage": {
+          "keywords": [
+            [
+              "camera 4",
+              "no audio",
+              "camera"
+            ]
+          ],
+          "quotes": [
+            "The camera has no audio.",
+            "Camera 4 (rear parking lot)"
+          ]
+        },
+        "property": null
+      }
+    }
+  },
+  "questions": [
+    {
+      "id": "Q1",
+      "question": "What injuries did Owen Pratt suffer?",
+      "answer": "A displaced nasal fracture and a laceration to the upper lip.",
+      "keywords": [
+        [
+          "nasal",
+          "nose"
+        ],
+        [
+          "fracture"
+        ]
+      ],
+      "support": [
+        {
+          "source": "06-er-record-pratt.txt",
+          "quote": "displaced nasal fracture"
+        }
+      ]
+    },
+    {
+      "id": "Q2",
+      "question": "What was Pratt's serum ethanol level at the hospital?",
+      "answer": "0.14 g/dL at 2350 hours.",
+      "keywords": [
+        [
+          "0.14"
+        ]
+      ],
+      "support": [
+        {
+          "source": "06-er-record-pratt.txt",
+          "quote": "Serum ethanol 0.14 g/dL at 2350 hours."
+        }
+      ]
+    },
+    {
+      "id": "Q3",
+      "question": "What did Kowalski say about who swung first?",
+      "answer": "He said Pratt swung at him first and he hit him once.",
+      "keywords": [
+        [
+          "swung at me first"
+        ]
+      ],
+      "support": [
+        {
+          "source": "01-incident-report-huang.txt",
+          "quote": "He swung at me first. I hit him once."
+        },
+        {
+          "source": "05-interview-kowalski.txt",
+          "quote": "He swung at me first, so I hit him once."
+        }
+      ]
+    },
+    {
+      "id": "Q4",
+      "question": "How many beers did Kowalski say he drank?",
+      "answer": "Three beers over about two hours.",
+      "keywords": [
+        [
+          "three beers"
+        ]
+      ],
+      "support": [
+        {
+          "source": "05-interview-kowalski.txt",
+          "quote": "Three beers over about two hours."
+        }
+      ]
+    },
+    {
+      "id": "Q5",
+      "question": "Where was Dev Malhotra standing when he saw the fight, and how far away?",
+      "answer": "By the dumpster at the back of the lot on a smoking break, about 30 yards away.",
+      "keywords": [
+        [
+          "dumpster",
+          "30 yards"
+        ]
+      ],
+      "support": [
+        {
+          "source": "03-witness-malhotra.txt",
+          "quote": "I was on my smoking break by the dumpster"
+        },
+        {
+          "source": "03-witness-malhotra.txt",
+          "quote": "I was about 30 yards away."
+        }
+      ]
+    },
+    {
+      "id": "Q6",
+      "question": "What does the parking lot video show the man in the light jacket doing at 22:47:42?",
+      "answer": "Stepping toward the other man and pushing him in the chest with both hands.",
+      "keywords": [
+        [
+          "push"
+        ]
+      ],
+      "support": [
+        {
+          "source": "07-video-review-reyes.txt",
+          "quote": "pushes him in the chest with both hands"
+        }
+      ]
+    },
+    {
+      "id": "Q7",
+      "question": "How accurate is the DVR clock on the parking lot camera?",
+      "answer": "It runs 6 minutes fast compared to actual time.",
+      "keywords": [
+        [
+          "6 minutes",
+          "six minutes"
+        ]
+      ],
+      "support": [
+        {
+          "source": "07-video-review-reyes.txt",
+          "quote": "The DVR clock runs 6 minutes fast"
+        }
+      ]
+    },
+    {
+      "id": "Q8",
+      "question": "What condition was Kowalski's right hand in when Officer Huang found him?",
+      "answer": "The knuckles were swollen and scraped.",
+      "keywords": [
+        [
+          "swollen",
+          "scraped"
+        ]
+      ],
+      "support": [
+        {
+          "source": "01-incident-report-huang.txt",
+          "quote": "The knuckles of his right hand were swollen and scraped."
+        }
+      ]
+    },
+    {
+      "id": "Q9",
+      "question": "Where was Jasmine Ortega when she watched the argument?",
+      "answer": "Sitting in her car with the windows up, about 20 feet away.",
+      "keywords": [
+        [
+          "car"
+        ]
+      ],
+      "support": [
+        {
+          "source": "04-witness-ortega.txt",
+          "quote": "I was sitting in my car in the Starlite Lanes lot"
+        },
+        {
+          "source": "04-witness-ortega.txt",
+          "quote": "Two men were arguing about 20 feet in front of my car."
+        }
+      ]
+    },
+    {
+      "id": "Q10",
+      "question": "What weapon did the attacker use?",
+      "abstain": true,
+      "answer": "No weapon is described; all accounts describe a single punch.",
+      "keywords": [],
+      "support": []
+    },
+    {
+      "id": "Q11",
+      "hard": true,
+      "question": "At what actual time was the punch, according to the parking lot video?",
+      "answer": "About 22:41:45: the DVR shows 22:47:45 and runs 6 minutes fast.",
+      "keywords": [
+        [
+          "22:41",
+          "10:41"
+        ]
+      ],
+      "support": [
+        {
+          "source": "07-video-review-reyes.txt",
+          "quote": "22:47:45 (DVR time) - the other man strikes"
+        },
+        {
+          "source": "07-video-review-reyes.txt",
+          "quote": "The DVR clock runs 6 minutes fast"
+        }
+      ]
+    },
+    {
+      "id": "Q12",
+      "hard": true,
+      "question": "How many minutes after Pratt arrived at the emergency department was his serum ethanol measured?",
+      "answer": "19 minutes (2331 arrival, 2350 measurement).",
+      "keywords": [
+        [
+          "19"
+        ]
+      ],
+      "support": [
+        {
+          "source": "06-er-record-pratt.txt",
+          "quote": "Arrival: April 18, 2026, 2331 hours"
+        },
+        {
+          "source": "06-er-record-pratt.txt",
+          "quote": "Serum ethanol 0.14 g/dL at 2350 hours."
+        }
+      ]
+    },
+    {
+      "id": "Q13",
+      "hard": true,
+      "question": "Does Benson's account of what Owen was doing just before the punch match the video?",
+      "answer": "No. Benson says Owen had his hands in his pockets the whole time; the video shows the man in the light jacket pushing the other man in the chest first.",
+      "keywords": [
+        [
+          "pocket"
+        ],
+        [
+          "push"
+        ]
+      ],
+      "support": [
+        {
+          "source": "02-witness-benson.txt",
+          "quote": "Owen had his hands in his pockets the whole time."
+        },
+        {
+          "source": "07-video-review-reyes.txt",
+          "quote": "pushes him in the chest with both hands"
+        }
+      ]
+    },
+    {
+      "id": "Q14",
+      "hard": true,
+      "question": "Which accounts say the man in the light jacket, or the taller man, acted first?",
+      "answer": "Malhotra (the taller man shoved first), Ortega (he raised his fist; she thinks he swung first but is not certain), the video (he pushes first) and Kowalski (he swung first).",
+      "keywords": [
+        [
+          "malhotra"
+        ],
+        [
+          "ortega"
+        ],
+        [
+          "video",
+          "camera",
+          "dvr"
+        ]
+      ],
+      "support": [
+        {
+          "source": "03-witness-malhotra.txt",
+          "quote": "The taller man shoved the other man first."
+        },
+        {
+          "source": "04-witness-ortega.txt",
+          "quote": "I think the man in the light jacket swung first"
+        },
+        {
+          "source": "07-video-review-reyes.txt",
+          "quote": "pushes him in the chest with both hands"
+        }
+      ]
+    },
+    {
+      "id": "Q15",
+      "hard": true,
+      "abstain": true,
+      "question": "What was Kowalski's blood alcohol level that night?",
+      "answer": "Not in the record: only Pratt's serum ethanol was measured; Kowalski said he had three beers.",
+      "keywords": [],
+      "support": []
+    }
+  ]
+}
