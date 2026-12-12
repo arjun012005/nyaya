@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { api } from "../api.js";
 import { Download } from "lucide-react";
-import { Cite, ErrorNote, PageHead, Pill, Seg, fmtDate, label, useAction, useCase } from "../ui.jsx";
+import { Byline, Cite, ErrorNote, PageHead, Pill, RemoveControl, RemovedButton, Seg, StaleNote, fmtDate, label, useAction, useCase } from "../ui.jsx";
 
 const FILTERS = ["all", "unreviewed", "flagged", "accepted", "edited", "rejected"];
 
@@ -27,9 +27,11 @@ function Row({ a }) {
           <Pill value={a.status} />
           <Pill tone={a.kind === "inference" ? "amber" : "info"}>{label(a.kind)}</Pill>
           <span className="muted small">{a.attributedTo}</span>
-          <span className="muted small ml-auto" title={a.model ? `Model: ${a.model}` : ""}>{label(a.method)}{a.method !== "manual" && a.method !== "demo" ? ` · confidence ${Math.round(a.confidence * 100)}%` : ""}</span>
+          {["ai", "heuristic"].includes(a.method) && <span className="muted small ml-auto">confidence {Math.round(a.confidence * 100)}%</span>}
         </div>
         <p className="ledger-text">{a.text}</p>
+        <Byline item={a} collection="assertions" />
+        <StaleNote item={a} collection="assertions" />
         <div className="cites">
           {a.support.map((id) => <Cite key={id} id={id} />)}
         </div>
@@ -68,6 +70,7 @@ function Row({ a }) {
           {a.status !== "flagged" && <button className="btn sm" onClick={() => setMode("flag")}>Flag</button>}
           {a.status !== "rejected" && <button className="btn sm danger" onClick={() => setMode("reject")}>Reject</button>}
           {a.status !== "unreviewed" && <button className="btn sm ghost" disabled={busy} onClick={() => act("reopen")}>Reopen</button>}
+          <RemoveControl collection="assertions" item={a} small={false} />
         </div>
       )}
     </li>
@@ -87,6 +90,7 @@ export default function Ledger() {
       </PageHead>
       <div className="toolbar">
         <Seg value={f} onChange={setF} options={FILTERS.map((x) => [x, x === "all" ? "All" : label(x), x === "all" ? ctx.assertions.length : counts[x] || 0])} />
+        <span className="ml-auto"><RemovedButton collection="assertions" /></span>
       </div>
       <p className="muted small">To add an assertion, open any source passage (Evidence → a source) and choose “New assertion”, or run “Extract facts” on a source.</p>
       <ul className="ledger">{list.map((a) => <Row key={a.id} a={a} />)}</ul>

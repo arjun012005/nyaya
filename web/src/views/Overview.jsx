@@ -1,7 +1,7 @@
-import React from "react";
-import { CalendarClock, CircleAlert, Download, FileQuestion, FileText, Flag, GitCompareArrows, Landmark, Scale, ShieldAlert } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { CalendarClock, CircleAlert, Download, FileQuestion, FileText, Flag, GitCompareArrows, History, Landmark, Scale, ShieldAlert } from "lucide-react";
 import { api } from "../api.js";
-import { Avatar, Cite, PageHead, fmtDate, label, useCase } from "../ui.jsx";
+import { Avatar, Cite, PageHead, fmtDate, fmtUsd, label, useCase } from "../ui.jsx";
 
 function Stat({ n, label: l, tone, href }) {
   return (
@@ -29,7 +29,15 @@ export default function Overview() {
   const ctx = useCase();
   const { c } = ctx;
   const base = `#/case/${c.id}`;
-  const notProcessed = ctx.sources.filter((s) => !["processed", "duplicate"].includes(s.status));
+  const notProcessed = ctx.sources.filter((s) => !["processed", "duplicate", "retracted"].includes(s.status));
+  const staleItems = [
+    ...ctx.assertions.filter((a) => a.staleReasons).map((a) => ({ id: a.id, title: a.text, tab: "assertions", why: a.staleReasons })),
+    ...ctx.events.filter((e) => e.staleReasons).map((e) => ({ id: e.id, title: e.title, tab: "timeline", why: e.staleReasons })),
+    ...ctx.contradictions.filter((x) => x.staleReasons).map((x) => ({ id: x.id, title: x.description, tab: "contradictions", why: x.staleReasons })),
+    ...ctx.disclosures.filter((d) => d.staleReasons).map((d) => ({ id: d.id, title: `Disclosure item: ${label(d.concern)}`, tab: "disclosures", why: d.staleReasons })),
+  ];
+  const [usage, setUsage] = useState(null);
+  useEffect(() => { api.get(`/api/cases/${c.id}/ledger`).then(setUsage).catch(() => setUsage(null)); }, [c.id]);
   const pendingA = ctx.assertions.filter((a) => a.status === "unreviewed");
   const flagged = ctx.assertions.filter((a) => a.status === "flagged");
   const openCx = ctx.contradictions.filter((x) => x.disposition === "open");
@@ -37,7 +45,7 @@ export default function Overview() {
   const pendingDq = ctx.disclosures.filter((d) => d.status === "pending_review" || d.status === "needs_supervisor");
   const missing = (c.expected || []).filter((x) => x.status === "missing");
   const days = (d) => Math.ceil((new Date(d) - new Date()) / 86400000);
-  const nothing = !notProcessed.length && !missing.length && !disputed.length && !flagged.length && !pendingDq.length && !openCx.length;
+  const nothing = !staleItems.length && !notProcessed.length && !missing.length && !disputed.length && !flagged.length && !pendingDq.length && !openCx.length;
 
   return (
     <>
@@ -69,6 +77,8 @@ export default function Overview() {
             {notProcessed.map((s) => (
               <Attn key={s.id} icon={CircleAlert} tone="bad" title={<button className="link plain" onClick={() => ctx.openSource(s.id)}>{s.name}</button>} sub={`${label(s.status)} · ${s.error ?? ""}`} />
             ))}
+            {staleItems.slice(0, 6).map((x) => <Attn key={x.id} icon={History} tone="warn" title={<a href={`${base}/${x.tab}`}>Out of date: {x.title.length > 90 ? x.title.slice(0, 88) + "…" : x.title}</a>} sub={x.why.map((r) => r.text).join(" ")} />)}
+            {staleItems.length > 6 && <li className="muted small">{staleItems.length - 6} more out-of-date items.</li>}
             {missing.map((x) => <Attn key={x.label} icon={FileQuestion} tone="warn" title={`Not yet received: ${x.label}`} sub={x.note} />)}
             {disputed.map((e) => <Attn key={e.id} icon={CalendarClock} tone="bad" title={<a href={`${base}/timeline`}>Disputed: {e.title}</a>} sub={e.note} />)}
             {openCx.slice(0, 4).map((x) => <Attn key={x.id} icon={GitCompareArrows} tone="warn" title={<a href={`${base}/contradictions`}>{label(x.category)}</a>} sub={x.description} />)}
@@ -105,6 +115,31 @@ export default function Overview() {
               <li><span>{c.mode === "prosecution" ? "Elements / issues" : "Issues"}</span><span>{ctx.issues.length}</span></li>
               <li><span className="muted">Opened</span><span className="muted">{fmtDate(c.createdAt)}</span></li>
             </ul>
+          </section>
+          <section className="panel usage-card">
+            <div className="panel-head"><h2>AI usage</h2></div>
+            {!usage ? <p className="muted small">Loading…</p> : usage.total.calls === 0 ? (
+              <p className="muted small">No AI calls recorded for this case yet{ctx.status?.ai?.mode === "offline" ? " (offline mode uses no AI)" : ""}.</p>
+            ) : (
+              <>
+                <div className="usage-grid">
+                  <div><strong>{usage.total.calls}</strong><span>AI calls</span></div>
+                  <div><strong>{((usage.total.input + usage.total.cacheRead + usage.total.cacheWrite) / 1000).toFixed(1)}k</strong><span>Input tokens</span></div>
+                  <div><strong>{(usage.total.output / 1000).toFixed(1)}k</strong><span>Output tokens</span></div>
+                  {usage.priced && <div><strong>{fmtUsd(usage.total.cost)}</strong><span>Estimated cost</span></div>}
+                  {usage.priced && <div><strong>{fmtUsd(usage.total.cost / Math.max(1, usage.total.calls - usage.total.unpriced))}</strong><span>Per call, average</span></div>}
+                </div>
+                <ul className="kv" style={{ marginTop: 12 }}>
+                  {Object.entries(usage.byFeature).sort((a, b) => b[1].cost - a[1].cost).map(([f, v]) => <li key={f}><span>{label(f)}</span><span>{v.calls} call{v.calls === 1 ? "" : "s"}{usage.priced ? ` · ${fmtUsd(v.cost)}` : ""}</span></li>)}
+                </ul>
+                <p className="faint tiny" style={{ marginTop: 8 }}>
+                  Token counts are exact. {usage.priced
+                    ? `Dollars are estimates at ${usage.priceSource === "configured" ? "the configured" : "Anthropic list"} prices (${Object.entries(usage.prices).filter(([, p]) => p).map(([m, p]) => `${m}: $${p.input} in / $${p.output} out per million tokens`).join("; ")}); the actual bill can differ.`
+                    : "No price is known for the model used, so no dollar estimate is shown."}
+                  {usage.total.unpriced > 0 && usage.priced ? ` ${usage.total.unpriced} call(s) used a model with no known price and are not included.` : ""}
+                </p>
+              </>
+            )}
           </section>
         </div>
       </div>

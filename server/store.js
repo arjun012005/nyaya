@@ -23,6 +23,11 @@ const COLLECTIONS = [
   "audit",
   "qa",
   "tables",
+  "threads",
+  "messages",
+  "ledger",
+  "users",
+  "sessions",
 ];
 
 let db = null;
@@ -42,8 +47,11 @@ export function load() {
   return db;
 }
 
+// Accounts and sign-in sessions survive a demo reset; everything else goes.
+const KEEP_ON_RESET = ["users", "sessions"];
 export function reset() {
-  db = empty();
+  const kept = Object.fromEntries(KEEP_ON_RESET.map((c) => [c, db?.[c] ?? []]));
+  db = { ...empty(), ...kept };
   if (fs.existsSync(FILES_DIR)) fs.rmSync(FILES_DIR, { recursive: true, force: true });
   fs.mkdirSync(FILES_DIR, { recursive: true });
   save();
@@ -71,6 +79,11 @@ const PREFIX = {
   audit: "AU",
   qa: "QA",
   tables: "RT",
+  threads: "TH",
+  messages: "MSG",
+  ledger: "LG",
+  users: "USR",
+  sessions: "SES",
 };
 
 export function newId(collection) {

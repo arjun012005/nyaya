@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { ChartGantt, List, Maximize, Minus, Plus, Waypoints, X } from "lucide-react";
+import { ChartGantt, List, Maximize, Merge, Minus, Plus, Waypoints, X } from "lucide-react";
 import { api } from "../api.js";
-import { Cite, ErrorNote, Pill, Seg, SourceIcon, label, shortName, useAction, useCase } from "../ui.jsx";
+import { Byline, Cite, ErrorNote, Pill, RemoveControl, RemovedButton, Seg, SourceIcon, StaleNote, label, shortName, useAction, useCase } from "../ui.jsx";
 
 // ---------------------------------------------------------------------------
 // Time parsing. Sources state times loosely ("about 9:30 p.m.", "2114 hours",
@@ -67,6 +67,31 @@ function fmtDelta(ms, dayScale) {
 
 // ---------------------------------------------------------------------------
 
+// Fold this event into another one (a duplicate). The other event keeps both
+// sets of citations; this one is removed with a pointer to where it went.
+function MergeControl({ e }) {
+  const ctx = useCase();
+  const [open, setOpen] = useState(false);
+  const [target, setTarget] = useState("");
+  const [why, setWhy] = useState("");
+  const { busy, error, run } = useAction();
+  const others = ctx.events.filter((x) => x.id !== e.id).sort((a, b) => `${a.date} ${a.time || "99"}`.localeCompare(`${b.date} ${b.time || "99"}`));
+  if (!others.length) return null;
+  if (!open) return <button className="btn xs ghost" onClick={(x) => { x.stopPropagation(); setOpen(true); }} title="This event is a duplicate of another one"><Merge />Merge into…</button>;
+  const go = () => run(async () => { await api.post(`/api/cases/${ctx.c.id}/events/merge`, { keepId: target, mergeId: e.id, reason: why }); setOpen(false); await ctx.reload(); });
+  return (
+    <div className="mini-form" onClick={(x) => x.stopPropagation()} style={{ flexBasis: "100%" }}>
+      <select value={target} onChange={(x) => setTarget(x.target.value)} autoFocus>
+        <option value="">Merge this event into…</option>
+        {others.map((x) => <option key={x.id} value={x.id}>{x.date || "undated"} {x.time || "--:--"} · {x.title.slice(0, 80)}</option>)}
+      </select>
+      <input value={why} onChange={(x) => setWhy(x.target.value)} placeholder="Reason (optional; defaults to “duplicate of …”)" />
+      <div className="btn-row"><button className="btn sm primary" disabled={busy || !target} onClick={go}>Merge</button><button className="btn sm" onClick={() => setOpen(false)}>Cancel</button><span className="faint tiny">The other event keeps both sets of citations. Recoverable.</span></div>
+      <ErrorNote error={error} />
+    </div>
+  );
+}
+
 function EventDetail({ e, onClose }) {
   const ctx = useCase();
   const [note, setNote] = useState(e.note);
@@ -84,9 +109,12 @@ function EventDetail({ e, onClose }) {
         </div>
         {onClose && <button className="icon-btn sm" onClick={onClose} aria-label="Close"><X /></button>}
       </div>
+      <StaleNote item={e} collection="events" compact />
       <div className="row wrap" style={{ margin: "10px 0" }}>
         <Pill value={e.state} />
-        <span className="muted small">{label(e.method)} · {e.supports.length} source{e.supports.length === 1 ? "" : "s"}</span>
+        <span className="muted small">{e.supports.length} source{e.supports.length === 1 ? "" : "s"}</span>
+      </div>
+      <div style={{ margin: "0 0 10px" }}><Byline item={e} collection="events" />
       </div>
       {(e.location || e.actors?.length > 0) && <p className="muted small">{[e.location, e.actors?.join(", ")].filter(Boolean).join(" · ")}</p>}
       <ul className="claims">
@@ -106,6 +134,8 @@ function EventDetail({ e, onClose }) {
           <button key={s} className="btn xs" disabled={busy} onClick={() => patch({ state: s })}>Mark {label(s).toLowerCase()}</button>
         ))}
         <button className="btn xs ghost" onClick={() => setEditing(true)}>Note</button>
+        <MergeControl e={e} />
+        <RemoveControl collection="events" item={e} />
       </div>
       <ErrorNote error={error} />
     </>
@@ -363,6 +393,7 @@ export default function Timeline() {
           )}
           <label className="toggle"><input type="checkbox" checked={onlyDisputed} onChange={(e) => setOnlyDisputed(e.target.checked)} />Disputed only</label>
           <label className="toggle"><input type="checkbox" checked={hideRejected} onChange={(e) => setHide(e.target.checked)} />Hide rejected</label>
+          <RemovedButton collection="events" />
           <Seg value={mode} onChange={setMode} options={[["canvas", "Canvas", undefined, ChartGantt], ["list", "List", undefined, List]]} />
           <a className="btn sm" href={`#/case/${ctx.c.id}/board`}><Waypoints />Board</a>
         </div>

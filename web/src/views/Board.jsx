@@ -3,7 +3,7 @@ import {
   ChartGantt, ExternalLink, Layers, LayoutGrid, Maximize, Minus, Plus, StickyNote, Trash2, TriangleAlert, UserRound, X,
 } from "lucide-react";
 import { api, getIdentity } from "../api.js";
-import { Cite, ErrorNote, Pill, Quote, SourceIcon, initials, label, shortName, useAction, useCase } from "../ui.jsx";
+import { Byline, Cite, ErrorNote, Pill, Quote, SourceIcon, initials, label, shortName, useAction, useCase } from "../ui.jsx";
 
 // Investigation board: people, events, sources and conflicts pinned to a
 // board and joined by thread. Every derived thread comes from the case model
@@ -175,7 +175,7 @@ function Card({ n, ctx, stats }) {
   return (
     <div className="bnode-card">
       <div className={`txt ${n.ref.text ? "" : "placeholder"}`}>{n.ref.text || "Empty note"}</div>
-      <div className="by">{n.ref.by}</div>
+      <div className="by">{n.ref.proposedBy ? `Nyaya · approved by ${n.ref.by}` : n.ref.by}</div>
     </div>
   );
 }
@@ -547,7 +547,7 @@ function NodeInspector({ n, graph, allNodes, links, notes, setNotes, onDelete, o
     return (
       <>
         <Head eyebrow={`Event · ${e.date || "undated"} ${e.time || ""}`} title={e.title} onClose={onClose}>
-          <div className="row" style={{ marginTop: 8 }}><Pill value={e.state} /><span className="muted small">{label(e.method)}</span></div>
+          <div className="row wrap" style={{ marginTop: 8 }}><Pill value={e.state} /><Byline item={e} collection="events" /></div>
         </Head>
         <div className="inspector-body">
           {(e.location || e.actors?.length > 0) && <p className="muted">{[e.location, e.actors?.join(", ")].filter(Boolean).join(" · ")}</p>}
@@ -614,7 +614,7 @@ function NodeInspector({ n, graph, allNodes, links, notes, setNotes, onDelete, o
   const set = (patch) => setNotes((ns) => ns.map((x) => (x.id === note.id ? { ...x, ...patch } : x)));
   return (
     <>
-      <Head eyebrow={`Note · ${note.by}`} title="Sticky note" onClose={onClose} />
+      <Head eyebrow={`Note · ${note.proposedBy ? `suggested by ${note.proposedBy}, approved by ${note.by}` : note.by}`} title="Sticky note" onClose={onClose} />
       <div className="inspector-body">
         <textarea rows={6} autoFocus={focus} value={note.text} placeholder="Write a note…" onChange={(e) => set({ text: e.target.value })} />
         <div className="swatches">

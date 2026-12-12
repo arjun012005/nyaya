@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { api, getIdentity } from "../api.js";
 import { ShieldCheck } from "lucide-react";
-import { Cite, ErrorNote, Notice, PageHead, Pill, Quote, Seg, fmtDate, label, useAction, useCase } from "../ui.jsx";
+import { Byline, Cite, ErrorNote, Notice, PageHead, Pill, Quote, Seg, StaleNote, fmtDate, label, useAction, useCase } from "../ui.jsx";
 
 const DECIDER = /attorney|dda|prosecutor|supervis|counsel|partner|associate/i;
 
@@ -12,7 +12,7 @@ function Item({ d }) {
   const [prod, setProd] = useState("");
   const { busy, error, run } = useAction();
   const me = getIdentity();
-  const canDecide = DECIDER.test(me.role);
+  const canDecide = me.canDecideDisclosure ?? DECIDER.test(me.role);
 
   const save = (s, r = rationale, p = prod) => run(async () => {
     await api.patch(`/api/disclosures/${d.id}`, { status: s, rationale: r, productionId: p || null });
@@ -25,9 +25,10 @@ function Item({ d }) {
       <div className="cx-top">
         <Pill value={d.concern} />
         <Pill value={d.status} />
-        <span className="muted small ml-auto">Flagged by {d.flaggedBy} · {fmtDate(d.flaggedAt)}</span>
+        <Byline className="ml-auto" item={d} collection="disclosures" />
       </div>
       {d.note && <p>{d.note}</p>}
+      <StaleNote item={d} collection="disclosures" />
       <Cite id={d.passageId} />
       <Quote id={d.passageId} />
       {d.decidedBy && (
@@ -50,7 +51,7 @@ function Item({ d }) {
               {d.status !== "do_not_disclose" && <button className="btn xs" onClick={() => setStatus("do_not_disclose")}>Do not disclose</button>}
             </>
           ) : (
-            <span className="muted small">Decisions are recorded by an attorney. You are acting as {me.role}.</span>
+            <span className="muted small">Decisions are recorded by an attorney. You are signed in as {me.role}.</span>
           )}
           {d.status !== "needs_supervisor" && <button className="btn xs" onClick={() => setStatus("needs_supervisor")}>Escalate to supervisor</button>}
           {d.status !== "pending_review" && <button className="btn xs ghost" disabled={busy} onClick={() => save("pending_review", "", "")}>Reopen</button>}

@@ -3,7 +3,7 @@ import {
   Ban, Check, Clock3, Download, GitCompareArrows, Pencil, Plus, RotateCcw, Sparkles, Table2, Trash2, TriangleAlert, X,
 } from "lucide-react";
 import { api } from "../api.js";
-import { Cite, Empty, ErrorNote, Modal, Pill, Quote, SourceIcon, fmtDate, label, shortName, useAction, useCase } from "../ui.jsx";
+import { Byline, Cite, Empty, ErrorNote, Modal, Pill, Quote, SourceIcon, Working, costNote, fmtDate, label, shortName, useAction, useCase, useTracked } from "../ui.jsx";
 
 const key = (row, col) => `${row}::${col}`;
 const CX_CATEGORIES = ["direct_conflict", "changed_recollection", "omission", "ambiguity", "different_vantage_point", "non_comparable_time"];
@@ -198,7 +198,7 @@ function CellPanel({ t, row, col, rows, onClose }) {
               <Pill value={cell.review} />
               {cell.status === "not_stated" && <Pill tone="muted">Not stated</Pill>}
               {cell.status === "unsupported" && <Pill tone="bad" title="The answer did not cite a passage from this source">Unsupported</Pill>}
-              <span className="muted small ml-auto" title={cell.model || ""}>{label(cell.method)} · {fmtDate(cell.at)}</span>
+              <Byline className="ml-auto" item={cell} />
             </div>
             {stale && stale !== "empty" && <div className="rt-stale"><TriangleAlert />{STALE_TEXT[stale] ?? "Out of date."} {["accepted", "edited"].includes(cell.review) ? "It was reviewed, so it will not be overwritten: re-check it against the source." : "The next fill will re-ask it."}</div>}
             <div className={`rt-answer ${cell.review === "rejected" ? "rejected" : ""}`}>
@@ -295,6 +295,7 @@ export default function Tables() {
   const [modal, setModal] = useState(null); // new | {col} | add
   const [msg, setMsg] = useState(null);
   const { busy, error, run } = useAction();
+  const tracked = useTracked("table_fill");
 
   const rows = useMemo(() => (t ? rowsOf(t, ctx.sources) : []), [t, ctx.sources]);
   const stats = useMemo(() => {
@@ -333,9 +334,9 @@ export default function Tables() {
   }, [sel, rows, t]);
 
   const fill = () => run(async () => {
-    const r = await api.post(`/api/tables/${t.id}/fill`);
+    const r = await tracked.post(`/api/tables/${t.id}/fill`);
     const how = r.mode === "claude" ? `Claude · ${r.model}` : "offline: best-matching excerpt";
-    setMsg(`Filled ${r.filled + r.notStated + r.unsupported} cell(s) from ${r.rows} source(s) (${how}). ${r.notStated} not stated${r.unsupported ? `, ${r.unsupported} unsupported` : ""}. ${r.reused} cell(s) reused without re-reading.${r.errors?.length ? ` Failed: ${r.errors.join("; ")}` : ""}`);
+    setMsg(`Filled ${r.filled + r.notStated + r.unsupported} cell(s) from ${r.rows} source(s) (${how}). ${r.notStated} not stated${r.unsupported ? `, ${r.unsupported} unsupported` : ""}. ${r.reused} cell(s) reused without re-reading.${r.errors?.length ? ` Failed: ${r.errors.join("; ")}` : ""}${costNote(r.cost)}`);
     await ctx.reload();
   });
   const removeCol = (col) => run(async () => {
@@ -387,6 +388,7 @@ export default function Tables() {
               </button>
             </div>
           </div>
+          {tracked.started && <div className="rt-msgs"><Working tracked={tracked} idleLabel="Filling the table" /></div>}
           {(msg || error) && <div className="rt-msgs">{msg && <div className="ok-note">{msg}</div>}<ErrorNote error={error} /></div>}
           <div className="grow-area rt-area">
             {!t.columns.length ? (

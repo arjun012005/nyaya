@@ -1,19 +1,29 @@
+import "./env.js"; // must stay first: loads .env before anything reads process.env
 import path from "node:path";
 import fs from "node:fs";
+import os from "node:os";
 import { fileURLToPath } from "node:url";
 import express from "express";
 import multer from "multer";
 import * as store from "./store.js";
-import { ingestFile } from "./ingest.js";
+import { ingestFile, sha256 } from "./ingest.js";
 import { seed } from "./seed.js";
 import * as ai from "./ai.js";
 import { renderReport, toCsv } from "./export.js";
-import { TEMPLATES, cellKey, needsFill, rowsFor, slug } from "./tables.js";
+import { TEMPLATES, cellKey, needsFill, rowsFor } from "./tables.js";
+import * as actions from "./actions.js";
+import * as progress from "./progress.js";
+import * as pricing from "./pricing.js";
+import { bad, cleanColumns } from "./actions.js";
+import * as chat from "./chat.js";
+import * as delta from "./delta.js";
+import * as auth from "./auth.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 8787);
 
 store.load();
+auth.ensureUsers();
 if (store.isEmpty() || process.argv.includes("--reseed") || process.argv.includes("--reseed-only")) {
   const dbFile = path.join(store.DATA_DIR, "db.json");
   if (!store.isEmpty() && fs.existsSync(dbFile)) {
@@ -26,24 +36,106 @@ if (store.isEmpty() || process.argv.includes("--reseed") || process.argv.include
 }
 
 const app = express();
+app.disable("x-powered-by");
 app.use(express.json({ limit: "2mb" }));
-const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 50 * 1024 * 1024, files: 50 } });
 
-// "Acting as" identity. This is a prototype stand-in for real authentication;
-// it attributes audit entries but does not enforce access control.
+// Uploads are streamed to a private temp folder rather than held in memory,
+// then read one file at a time. A request over MAX_REQUEST is refused before
+// any of it is stored.
+const UPLOAD_TMP = fs.mkdtempSync(path.join(os.tmpdir(), "nyaya-uploads-"));
+const MAX_FILE = 50 * 1024 * 1024;
+const MAX_REQUEST = 200 * 1024 * 1024;
+const upload = multer({ storage: multer.diskStorage({ destination: UPLOAD_TMP }), limits: { fileSize: MAX_FILE, files: 50 } });
+const sizeGuard = (req, res, next) => (Number(req.get("content-length")) > MAX_REQUEST ? res.status(413).json({ error: "Upload too large (200 MB per request)." }) : next());
+function readUpload(f) {
+  try {
+    return fs.readFileSync(f.path);
+  } finally {
+    fs.rm(f.path, { force: true }, () => {});
+  }
+}
+const discardUploads = (req) => [...(req.files ?? []), ...(req.file ? [req.file] : [])].forEach((f) => f.path && fs.rm(f.path, { force: true }, () => {}));
+
+// The signed-in user (server-side record). Identity and role are never taken
+// from request headers.
 function actor(req) {
-  const name = decodeURIComponent(req.get("x-nyaya-user") || "Unknown user");
-  const role = decodeURIComponent(req.get("x-nyaya-role") || "Unknown role");
-  return { name, role };
+  return { name: req.user.name, role: req.user.role };
 }
 
+// Errors the server did not deliberately raise (status < 500 or expose) are
+// reported without internal details.
 const wrap = (fn) => (req, res) =>
   Promise.resolve()
     .then(() => fn(req, res))
     .catch((err) => {
-    if (!err.status || err.status >= 500) console.error(err);
-    res.status(err.status || 500).json({ error: err.message || String(err) });
-  });
+      discardUploads(req);
+      const status = err.status || 500;
+      if (status >= 500) console.error(err);
+      res.status(status).json({ error: status < 500 || err.expose ? err.message : "Something went wrong on the server. The details were logged." });
+    });
+
+// --------------------------------------------------------------------------
+// Request forgery guard, sign-in and case access. Order matters: forgery
+// checks first, then sign-in routes, then everything else needs a session.
+
+app.use("/api", auth.csrfGuard);
+
+app.post("/api/auth/login", wrap((req, res) => {
+  const { username, password } = req.body ?? {};
+  if (typeof username !== "string" || typeof password !== "string") throw bad("username and password are required");
+  const { token, user } = auth.login(username, password);
+  store.audit(null, user, "auth.signed_in", user.id, {});
+  res.set("Set-Cookie", auth.cookieHeader(token));
+  res.json(auth.publicUser(user));
+}));
+
+app.post("/api/auth/logout", wrap((req, res) => {
+  const u = auth.sessionUser(req);
+  auth.logout(auth.tokenFrom(req));
+  if (u) store.audit(null, u, "auth.signed_out", u.id, {});
+  res.set("Set-Cookie", auth.cookieHeader("", 0));
+  res.json({ ok: true });
+}));
+
+app.use("/api", (req, res, next) => {
+  if (req.path === "/status") return next();
+  req.user = auth.sessionUser(req);
+  if (!req.user) return res.status(401).json({ error: "Sign in to continue." });
+  return next();
+});
+
+app.get("/api/auth/me", (req, res) => res.json(auth.publicUser(req.user)));
+
+// Case-level access: a user only reaches cases whose team they are on. A
+// case they cannot see answers exactly like one that does not exist.
+app.use("/api", (req, res, next) => {
+  const caseId = auth.caseIdForPath(req.path.split("/").filter(Boolean));
+  if (!caseId || caseId === "__missing__") return next();
+  const c = store.get("cases", caseId);
+  if (c && !auth.canAccess(req.user, c)) return res.status(404).json({ error: "Not found" });
+  return next();
+});
+
+// Live progress for slow (Claude) requests: see progress.js.
+app.use("/api", progress.middleware);
+app.get("/api/jobs/:id", (req, res) => {
+  const job = progress.get(req.params.id, req.user);
+  if (!job) return res.status(404).json({ error: "Not found" });
+  res.json({ ...job, elapsedMs: Date.now() - job.startedAt });
+});
+
+// Administrators can add accounts (no UI yet; see README).
+app.post("/api/admin/users", wrap((req, res) => {
+  if (!req.user.admin) throw Object.assign(new Error("Only an administrator can add users."), { status: 403 });
+  const u = auth.createUser(req.body ?? {});
+  store.audit(null, req.user, "user.created", u.id, { name: u.name, role: u.role, admin: u.admin });
+  res.json(auth.publicUser(u));
+}));
+
+app.get("/api/admin/users", wrap((req, res) => {
+  if (!req.user.admin) throw Object.assign(new Error("Only an administrator can list users."), { status: 403 });
+  res.json(store.all("users").map(auth.publicUser));
+}));
 
 function need(collection, id) {
   const rec = store.get(collection, id);
@@ -51,8 +143,13 @@ function need(collection, id) {
   return rec;
 }
 
-function bad(msg) {
-  return Object.assign(new Error(msg), { status: 400 });
+// Work product a person or Nyaya works with: removed items are kept in the
+// store (and listed separately for restoring) but are not part of the case.
+function live(collection, caseId) {
+  return store.all(collection, { caseId }).filter(actions.isLive);
+}
+function removedItems(caseId) {
+  return Object.fromEntries(Object.keys(actions.REMOVABLE).map((col) => [col, store.all(col, { caseId }).filter((x) => !actions.isLive(x))]));
 }
 
 function caseData(caseId) {
@@ -62,18 +159,49 @@ function caseData(caseId) {
   };
 }
 
+// What Nyaya's analysis may read: withdrawn sources are kept in the record
+// but are no longer evidence it reasons over.
+function liveData(caseId) {
+  const sources = store.all("sources", { caseId }).filter((s) => s.status !== "retracted");
+  const live = new Set(sources.map((s) => s.id));
+  return { sources, passages: store.all("passages", { caseId }).filter((p) => live.has(p.sourceId)) };
+}
+
+// Cost ledger: every Claude call made while handling a request is recorded
+// against the case and the feature that triggered it. Pass a `spend` object
+// (newSpend()) to also total what this request cost, for its response.
+const newSpend = () => ({ calls: 0, usd: 0, unpriced: 0 });
+const spendOut = (s) => (s.calls ? { calls: s.calls, usd: s.unpriced ? null : Math.round(s.usd * 1e6) / 1e6 } : null);
+function metered(caseId, feature, who, fn, spend = null) {
+  return ai.meter.run({
+    record: ({ model, usage }) => {
+      const row = store.insert("ledger", {
+        caseId, at: new Date().toISOString(), feature, model, by: who.name,
+        input: usage?.input_tokens ?? 0, output: usage?.output_tokens ?? 0,
+        cacheRead: usage?.cache_read_input_tokens ?? 0, cacheWrite: usage?.cache_creation_input_tokens ?? 0,
+      });
+      if (spend) {
+        const usd = pricing.rowCost(row);
+        spend.calls++;
+        if (usd == null) spend.unpriced++;
+        else spend.usd += usd;
+      }
+    },
+  }, fn);
+}
+
 // ---------------------------------------------------------------------------
 app.get("/api/status", (req, res) => res.json({ ai: ai.aiStatus(), version: "0.1.0" }));
 
 app.get("/api/cases", (req, res) => {
   res.json(
-    store.all("cases").map((c) => ({
+    store.all("cases").filter((c) => auth.canAccess(req.user, c)).map((c) => ({
       ...c,
       counts: {
         sources: store.all("sources", { caseId: c.id }).length,
-        failed: store.all("sources", { caseId: c.id }).filter((s) => !["processed", "duplicate"].includes(s.status)).length,
-        unreviewed: store.all("assertions", { caseId: c.id }).filter((a) => a.status === "unreviewed").length,
-        openContradictions: store.all("contradictions", { caseId: c.id }).filter((x) => x.disposition === "open").length,
+        failed: store.all("sources", { caseId: c.id }).filter((s) => !["processed", "duplicate", "retracted"].includes(s.status)).length,
+        unreviewed: live("assertions", c.id).filter((a) => a.status === "unreviewed").length,
+        openContradictions: live("contradictions", c.id).filter((x) => x.disposition === "open").length,
         pendingDisclosures: store.all("disclosures", { caseId: c.id }).filter((d) => d.status === "pending_review").length,
       },
     })),
@@ -81,10 +209,12 @@ app.get("/api/cases", (req, res) => {
 });
 
 app.post("/api/cases", wrap((req, res) => {
-  const { mode, title, caseNumber = "", jurisdiction = "", matterType = "" } = req.body;
+  const { mode, title, caseNumber = "", jurisdiction = "", matterType = "" } = req.body ?? {};
   if (!["prosecution", "professional"].includes(mode)) throw bad("mode must be prosecution or professional");
-  if (!title?.trim()) throw bad("title is required");
-  const c = store.insert("cases", { mode, title: title.trim(), caseNumber, jurisdiction, matterType, status: "Open", createdAt: new Date().toISOString(), team: [], deadlines: [], expected: [] });
+  if (typeof title !== "string" || !title.trim()) throw bad("title is required");
+  for (const [k, v] of Object.entries({ caseNumber, jurisdiction, matterType })) if (typeof v !== "string") throw bad(`${k} must be text`);
+  const who = actor(req);
+  const c = store.insert("cases", { mode, title: title.trim().slice(0, 200), caseNumber: caseNumber.slice(0, 80), jurisdiction: jurisdiction.slice(0, 120), matterType: matterType.slice(0, 120), status: "Open", createdAt: new Date().toISOString(), createdBy: who.name, team: [{ name: who.name, role: who.role }], deadlines: [], expected: [] });
   store.audit(c.id, actor(req), "case.created", c.id, { title: c.title });
   res.json(c);
 }));
@@ -95,10 +225,11 @@ app.get("/api/cases/:id", wrap((req, res) => {
   res.json({
     case: c,
     ...caseData(caseId),
-    assertions: store.all("assertions", { caseId }),
-    events: store.all("events", { caseId }),
+    assertions: live("assertions", caseId),
+    events: live("events", caseId),
     issues: store.all("issues", { caseId }),
-    contradictions: store.all("contradictions", { caseId }),
+    contradictions: live("contradictions", caseId),
+    removed: removedItems(caseId),
     disclosures: store.all("disclosures", { caseId }),
     qa: store.all("qa", { caseId }).slice(-30),
     tables: store.all("tables", { caseId }),
@@ -109,7 +240,14 @@ app.get("/api/cases/:id", wrap((req, res) => {
 app.patch("/api/cases/:id", wrap((req, res) => {
   const c = need("cases", req.params.id);
   const allowed = ["title", "caseNumber", "jurisdiction", "matterType", "status", "expected", "deadlines", "team"];
-  const patch = Object.fromEntries(Object.entries(req.body).filter(([k]) => allowed.includes(k)));
+  const body = req.body && typeof req.body === "object" && !Array.isArray(req.body) ? req.body : {};
+  const patch = Object.fromEntries(Object.entries(body).filter(([k]) => allowed.includes(k)));
+  for (const k of ["title", "caseNumber", "jurisdiction", "matterType", "status"]) if (k in patch && typeof patch[k] !== "string") throw bad(`${k} must be text`);
+  for (const k of ["expected", "deadlines", "team"]) if (k in patch && !Array.isArray(patch[k])) throw bad(`${k} must be a list`);
+  if ("team" in patch) {
+    if (!req.user.admin && !auth.DECIDER.test(req.user.role)) throw Object.assign(new Error("Only an attorney or administrator can change who is on the case."), { status: 403 });
+    patch.team = patch.team.filter((t) => typeof t?.name === "string" && typeof t?.role === "string").map((t) => ({ name: t.name.trim(), role: t.role.trim() }));
+  }
   const before = Object.fromEntries(Object.keys(patch).map((k) => [k, c[k]]));
   store.update("cases", c.id, patch);
   store.audit(c.id, actor(req), "case.updated", c.id, { before, after: patch });
@@ -141,21 +279,41 @@ app.put("/api/cases/:id/board", wrap((req, res) => {
   res.json(clean);
 }));
 
+// One item's history, oldest first, like `git log` for a single file: how it
+// was added (from the item itself when no audit entry records it) and every
+// later audited change to it.
+const HISTORY_COLLECTIONS = ["events", "assertions", "contradictions", "disclosures"];
+app.get("/api/cases/:id/history/:collection/:itemId", wrap((req, res) => {
+  const c = need("cases", req.params.id);
+  if (!HISTORY_COLLECTIONS.includes(req.params.collection)) throw bad("Unknown item type.");
+  const item = store.get(req.params.collection, req.params.itemId);
+  if (!item || item.caseId !== c.id) throw Object.assign(new Error("Not found"), { status: 404 });
+  const entries = store.all("audit", { caseId: c.id }).filter((r) => r.target === item.id || r.detail?.result?.id === item.id);
+  const recorded = entries.some((r) => /\.created$/.test(r.action) || r.action === "disclosure.flagged");
+  if (!recorded) {
+    const at = item.createdAt ?? item.flaggedAt ?? null;
+    const nyaya = item.method === "ai" ? `Nyaya (${item.model ?? "Claude"})` : item.method === "heuristic" ? "Nyaya (offline rules)" : null;
+    entries.unshift({ id: `created:${item.id}`, at, actor: nyaya ?? item.createdBy ?? item.flaggedBy ?? (item.method === "demo" ? "Demo data" : "Unknown"), role: nyaya ? "AI" : "", action: "item.added", target: item.id, detail: { ...(nyaya && item.createdBy ? { runBy: item.createdBy } : {}), ...(item.fromSource ? { fromSource: store.get("sources", item.fromSource)?.name ?? item.fromSource } : {}) }, synthesized: true });
+  }
+  res.json(entries.sort((a, b) => String(a.at ?? "").localeCompare(String(b.at ?? ""))));
+}));
+
 app.get("/api/cases/:id/audit", wrap((req, res) => {
   need("cases", req.params.id);
-  res.json(store.all("audit", { caseId: req.params.id }).slice().reverse());
+  // Newest first. Sorted by time (stable, so same-moment entries keep newest-first order).
+  res.json(store.all("audit", { caseId: req.params.id }).slice().reverse().sort((a, b) => String(b.at).localeCompare(String(a.at))));
 }));
 
 // ---------------------------------------------------------------------------
 // Sources
 
-app.post("/api/cases/:id/sources", upload.array("files"), wrap(async (req, res) => {
+app.post("/api/cases/:id/sources", sizeGuard, upload.array("files"), wrap(async (req, res) => {
   const c = need("cases", req.params.id);
   if (!req.files?.length) throw bad("No files received");
   const out = [];
   for (const f of req.files) {
     const originalName = Buffer.from(f.originalname, "latin1").toString("utf8");
-    out.push(await ingestFile({ caseId: c.id, originalName, buffer: f.buffer, mime: f.mimetype, meta: { kind: req.body.kind, custodian: req.body.custodian, origin: req.body.origin || "Upload" }, actor: actor(req) }));
+    out.push(await ingestFile({ caseId: c.id, originalName, buffer: readUpload(f), mime: f.mimetype, meta: { kind: req.body.kind, custodian: req.body.custodian, origin: req.body.origin || "Upload" }, actor: actor(req) }));
   }
   res.json(out);
 }));
@@ -170,24 +328,93 @@ app.post("/api/sources/:id/analyze", wrap(async (req, res) => {
   const s = need("sources", req.params.id);
   if (s.status !== "processed") throw bad(`Source is "${s.status}" and has no indexed text to analyse.`);
   const c = need("cases", s.caseId);
-  const { sources, passages } = caseData(c.id);
-  const result = await ai.extractFromSource({ caseRec: c, sources, source: s, passages });
+  const { sources, passages } = liveData(c.id);
+  const spend = newSpend();
+  const result = await metered(c.id, "extraction", actor(req), () => ai.extractFromSource({ caseRec: c, sources, source: s, passages }), spend);
   const existingText = new Set(store.all("assertions", { caseId: c.id }).map((a) => a.text.toLowerCase()));
   const method = result.mode === "claude" ? "ai" : "heuristic";
   let nA = 0;
   let nE = 0;
   for (const a of result.assertions) {
     if (existingText.has(a.text.toLowerCase())) continue;
-    store.insert("assertions", { caseId: c.id, text: a.text, attributedTo: a.attributed_to, kind: a.kind, method, model: result.model, confidence: a.confidence, support: a.passage_ids, conflicts: [], status: "unreviewed", history: [], createdAt: new Date().toISOString(), fromSource: s.id }, { persist: false });
+    store.insert("assertions", { caseId: c.id, text: a.text, attributedTo: a.attributed_to, kind: a.kind, method, model: result.model, confidence: a.confidence, support: a.passage_ids, conflicts: [], status: "unreviewed", history: [], createdAt: new Date().toISOString(), createdBy: actor(req).name, fromSource: s.id }, { persist: false });
     nA++;
   }
   for (const e of result.events) {
-    store.insert("events", { caseId: c.id, title: e.title, date: e.date, time: e.time, supports: e.passage_ids.map((id) => ({ passageId: id, claimedTime: e.time_text })), state: "unreviewed", location: e.location, actors: e.actors, note: "", method, model: result.model }, { persist: false });
+    store.insert("events", { caseId: c.id, title: e.title, date: e.date, time: e.time, supports: e.passage_ids.map((id) => ({ passageId: id, claimedTime: e.time_text })), state: "unreviewed", location: e.location, actors: e.actors, note: "", method, model: result.model, createdAt: new Date().toISOString(), createdBy: actor(req).name, fromSource: s.id }, { persist: false });
     nE++;
   }
   store.audit(c.id, actor(req), "source.analyzed", s.id, { mode: result.mode, model: result.model, assertions: nA, events: nE }, { persist: false });
   store.save();
-  res.json({ mode: result.mode, model: result.model, assertions: nA, events: nE });
+  res.json({ mode: result.mode, model: result.model, assertions: nA, events: nE, cost: spendOut(spend) });
+}));
+
+// ---------------------------------------------------------------------------
+// Delta-lite: withdraw, reinstate or replace a source. Nothing is deleted;
+// work product citing the source is flagged for re-checking.
+
+app.get("/api/sources/:id/impact", wrap((req, res) => {
+  const s = need("sources", req.params.id);
+  res.json(delta.impactSummary(delta.impactOf(s)));
+}));
+
+app.post("/api/sources/:id/retract", wrap((req, res) => {
+  const s = need("sources", req.params.id);
+  if (s.status === "retracted") throw bad("This source is already withdrawn.");
+  const reason = String(req.body?.reason ?? "").trim();
+  if (!reason) throw bad("A reason is required to withdraw a source.");
+  const impact = delta.retractSource(s, actor(req), reason.slice(0, 1000));
+  res.json({ source: s, flagged: delta.impactSummary(impact) });
+}));
+
+app.post("/api/sources/:id/reinstate", wrap((req, res) => {
+  const s = need("sources", req.params.id);
+  const impact = delta.reinstateSource(s, actor(req));
+  res.json({ source: s, cleared: delta.impactSummary(impact) });
+}));
+
+app.post("/api/sources/:id/replace", sizeGuard, upload.single("file"), wrap(async (req, res) => {
+  const old = need("sources", req.params.id);
+  if (old.status === "retracted") throw bad("This source is already withdrawn. Reinstate it first, or upload the new file as a new source.");
+  if (!req.file) throw bad("No file received");
+  const reason = String(req.body?.reason ?? "").trim() || "Replaced with a newer version";
+  const who = actor(req);
+  const originalName = Buffer.from(req.file.originalname, "latin1").toString("utf8");
+  const buffer = readUpload(req.file);
+  const hash = sha256(buffer);
+  if (hash === old.sha256) throw bad("The new file is identical to the current version. Nothing was replaced.");
+  const twin = store.all("sources", { caseId: old.caseId }).find((s) => s.sha256 === hash && !["duplicate", "retracted"].includes(s.status));
+  if (twin) throw bad(`The new file is identical to ${twin.name}, which is already in the case.`);
+  const next = await ingestFile({ caseId: old.caseId, originalName, buffer, mime: req.file.mimetype, meta: { kind: old.kind, custodian: old.custodian, origin: req.body?.origin || "Replacement upload" }, actor: who });
+  store.update("sources", next.id, { version: (old.version ?? 1) + 1, supersedes: old.id });
+  const impact = delta.retractSource(old, who, reason.slice(0, 1000), next);
+  res.json({ source: next, replaced: old, flagged: delta.impactSummary(impact) });
+}));
+
+app.post("/api/stale/:collection/:id/clear", wrap((req, res) => {
+  res.json(delta.clearStale(req.params.collection, req.params.id, actor(req), String(req.body?.note ?? "").slice(0, 500)));
+}));
+
+// AI spend per case. Token counts are exact (from the API's usage field);
+// dollars are estimates from list prices (pricing.js). A call whose model has
+// no known price is counted as unpriced rather than guessed.
+
+app.get("/api/cases/:id/ledger", wrap((req, res) => {
+  const c = need("cases", req.params.id);
+  const rows = store.all("ledger", { caseId: c.id });
+  const sum = (xs) => xs.reduce((a, r) => {
+    const usd = pricing.rowCost(r);
+    return { calls: a.calls + 1, input: a.input + r.input, output: a.output + r.output, cacheRead: a.cacheRead + r.cacheRead, cacheWrite: a.cacheWrite + r.cacheWrite, cost: a.cost + (usd ?? 0), unpriced: a.unpriced + (usd == null ? 1 : 0) };
+  }, { calls: 0, input: 0, output: 0, cacheRead: 0, cacheWrite: 0, cost: 0, unpriced: 0 });
+  const features = [...new Set(rows.map((r) => r.feature))];
+  const total = sum(rows);
+  const models = [...new Set(rows.map((r) => r.model).filter(Boolean))];
+  res.json({
+    priced: total.calls > total.unpriced, priceSource: pricing.priceSource(),
+    prices: Object.fromEntries(models.map((m) => [m, pricing.priceFor(m)])),
+    total, byFeature: Object.fromEntries(features.map((f) => [f, sum(rows.filter((r) => r.feature === f))])),
+    recent: rows.slice(-20).reverse().map((r) => ({ ...r, cost: pricing.rowCost(r) })),
+  });
 }));
 
 // ---------------------------------------------------------------------------
@@ -197,8 +424,8 @@ app.post("/api/cases/:id/ask", wrap(async (req, res) => {
   const c = need("cases", req.params.id);
   const question = String(req.body.question || "").trim();
   if (!question) throw bad("question is required");
-  const { sources, passages } = caseData(c.id);
-  const answer = await ai.answerQuestion({ caseRec: c, sources, passages, question });
+  const { sources, passages } = liveData(c.id);
+  const answer = await metered(c.id, "ask", actor(req), () => ai.answerQuestion({ caseRec: c, sources, passages, question }));
   const rec = store.insert("qa", { caseId: c.id, question, ...answer, askedBy: actor(req).name, at: new Date().toISOString() });
   store.audit(c.id, actor(req), "nyaya.asked", rec.id, { question, mode: answer.mode, model: answer.model, abstained: answer.abstained });
   res.json(rec);
@@ -206,8 +433,20 @@ app.post("/api/cases/:id/ask", wrap(async (req, res) => {
 
 app.post("/api/cases/:id/contradictions/scan", wrap(async (req, res) => {
   const c = need("cases", req.params.id);
-  const { sources, passages } = caseData(c.id);
-  const result = await ai.findContradictions({ caseRec: c, sources, passages, events: store.all("events", { caseId: c.id }) });
+  const { sources, passages } = liveData(c.id);
+  // Incremental by default: only sources added or changed since the last
+  // scan are compared (against related passages from the rest of the case).
+  // Offline mode costs nothing, so it always rescans everything.
+  const processed = sources.filter((s) => s.status === "processed");
+  const scanned = c.cxScan?.sources ?? {};
+  const changed = processed.filter((s) => scanned[s.id] !== s.sha256).map((s) => s.id);
+  const incremental = ai.aiStatus().mode === "claude" && !req.body?.full && Boolean(c.cxScan);
+  if (incremental && !changed.length) {
+    return res.json({ mode: "claude", model: null, found: 0, added: 0, scope: "none", upToDate: true, note: "No sources were added or changed since the last scan, so nothing was sent to the model. Use a full rescan to compare everything again." });
+  }
+  const spend = newSpend();
+  const result = await metered(c.id, "contradictions", actor(req), () => ai.findContradictions({ caseRec: c, sources, passages, events: live("events", c.id), focusSourceIds: incremental ? changed : null }), spend);
+  store.update("cases", c.id, { cxScan: { at: new Date().toISOString(), sources: Object.fromEntries(processed.map((s) => [s.id, s.sha256])) } });
   const existing = store.all("contradictions", { caseId: c.id });
   const key = (a, b) => [a, b].sort().join("|");
   const seen = new Set(existing.map((x) => key(x.a, x.b)));
@@ -215,20 +454,84 @@ app.post("/api/cases/:id/contradictions/scan", wrap(async (req, res) => {
   for (const x of result.contradictions) {
     if (seen.has(key(x.passage_a, x.passage_b))) continue;
     seen.add(key(x.passage_a, x.passage_b));
-    store.insert("contradictions", { caseId: c.id, a: x.passage_a, b: x.passage_b, category: x.category, description: x.description, disposition: "open", rationale: "", reviewer: null, reviewedAt: null, method: result.mode === "claude" ? "ai" : "heuristic", model: result.model }, { persist: false });
+    store.insert("contradictions", { caseId: c.id, a: x.passage_a, b: x.passage_b, category: x.category, description: x.description, disposition: "open", rationale: "", reviewer: null, reviewedAt: null, method: result.mode === "claude" ? "ai" : "heuristic", model: result.model, createdAt: new Date().toISOString(), createdBy: actor(req).name }, { persist: false });
     added++;
   }
-  store.audit(c.id, actor(req), "contradictions.scanned", c.id, { mode: result.mode, model: result.model, found: result.contradictions.length, added }, { persist: false });
+  const scope = incremental ? "incremental" : "full";
+  store.audit(c.id, actor(req), "contradictions.scanned", c.id, { mode: result.mode, model: result.model, found: result.contradictions.length, added, scope, sourcesChecked: incremental ? changed.length : processed.length }, { persist: false });
   store.save();
-  res.json({ mode: result.mode, model: result.model, found: result.contradictions.length, added, note: result.note ?? null });
+  res.json({ mode: result.mode, model: result.model, found: result.contradictions.length, added, scope, sourcesChecked: incremental ? changed.length : processed.length, note: result.note ?? null, cost: spendOut(spend) });
 }));
 
 app.post("/api/cases/:id/challenge", wrap(async (req, res) => {
   const c = need("cases", req.params.id);
-  const { sources, passages } = caseData(c.id);
-  const result = await ai.adversarialReview({ caseRec: c, sources, passages, theory: String(req.body.theory || "") });
+  const { sources, passages } = liveData(c.id);
+  const spend = newSpend();
+  const result = await metered(c.id, "challenge", actor(req), () => ai.adversarialReview({ caseRec: c, sources, passages, theory: String(req.body.theory || "") }), spend);
   store.audit(c.id, actor(req), "nyaya.challenge", c.id, { mode: result.mode, model: result.model, items: result.items.length });
-  res.json(result);
+  res.json({ ...result, cost: spendOut(spend) });
+}));
+
+// ---------------------------------------------------------------------------
+// Ask Nyaya threads. Threads are never hard-deleted (they are part of the
+// case's work history); they can be archived.
+
+const threadView = (t) => {
+  const msgs = store.all("messages", { threadId: t.id });
+  const lastUser = [...msgs].reverse().find((m) => m.role === "user");
+  return { ...t, count: msgs.filter((m) => m.role === "user").length, preview: lastUser?.text?.slice(0, 120) ?? "", pending: msgs.reduce((n, m) => n + (m.proposals ?? []).filter((p) => p.status === "pending").length, 0) };
+};
+
+app.get("/api/cases/:id/threads", wrap((req, res) => {
+  const c = need("cases", req.params.id);
+  chat.migrateQa(c);
+  const showArchived = req.query.archived === "1";
+  const list = store.all("threads", { caseId: c.id }).filter((t) => showArchived || !t.archived);
+  res.json(list.map(threadView).sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt))));
+}));
+
+app.post("/api/cases/:id/threads", wrap((req, res) => {
+  const c = need("cases", req.params.id);
+  const who = actor(req);
+  const now = new Date().toISOString();
+  const title = String(req.body?.title ?? "").trim().slice(0, 120) || "New chat";
+  const t = store.insert("threads", { caseId: c.id, title, createdBy: who.name, createdAt: now, updatedAt: now, archived: false });
+  store.audit(c.id, who, "thread.created", t.id, { title });
+  res.json(threadView(t));
+}));
+
+app.get("/api/threads/:id", wrap((req, res) => {
+  const t = need("threads", req.params.id);
+  const messages = store.all("messages", { threadId: t.id }).map((m) => ({ ...m, stale: chat.staleness(m) }));
+  res.json({ thread: threadView(t), messages });
+}));
+
+app.patch("/api/threads/:id", wrap((req, res) => {
+  const t = need("threads", req.params.id);
+  const patch = {};
+  if (req.body?.title != null) patch.title = String(req.body.title).trim().slice(0, 120) || t.title;
+  if (req.body?.archived != null) patch.archived = Boolean(req.body.archived);
+  const before = { title: t.title, archived: t.archived };
+  store.update("threads", t.id, patch);
+  store.audit(t.caseId, actor(req), "thread.updated", t.id, { before, after: { title: t.title, archived: t.archived } });
+  res.json(threadView(t));
+}));
+
+app.post("/api/threads/:id/messages", wrap(async (req, res) => {
+  const t = need("threads", req.params.id);
+  if (t.archived) throw bad("This thread is archived. Restore it to continue.");
+  const text = String(req.body?.text ?? "").trim();
+  if (!text) throw bad("text is required");
+  if (text.length > 8000) throw bad("Message is too long (8,000 characters max).");
+  const out = await metered(t.caseId, "chat", actor(req), () => chat.sendMessage({ thread: t, text, who: actor(req) }));
+  res.json({ ...out, thread: threadView(out.thread) });
+}));
+
+app.post("/api/messages/:id/proposals/:pid", wrap((req, res) => {
+  const m = need("messages", req.params.id);
+  const { action, edits, note } = req.body ?? {};
+  const p = chat.decideProposal({ message: m, proposalId: req.params.pid, action, edits, note, who: actor(req) });
+  res.json(p);
 }));
 
 // ---------------------------------------------------------------------------
@@ -236,34 +539,31 @@ app.post("/api/cases/:id/challenge", wrap(async (req, res) => {
 
 app.post("/api/cases/:id/assertions", wrap((req, res) => {
   const c = need("cases", req.params.id);
-  const { text, attributedTo = "", support = [], kind = "fact" } = req.body;
-  if (!text?.trim()) throw bad("text is required");
-  const valid = support.filter((id) => store.get("passages", id)?.caseId === c.id);
-  if (!valid.length) throw bad("An assertion must cite at least one passage from this case.");
-  const a = store.insert("assertions", { caseId: c.id, text: text.trim(), attributedTo, kind, method: "manual", model: null, confidence: 1, support: valid, conflicts: [], status: "unreviewed", history: [], createdAt: new Date().toISOString(), createdBy: actor(req).name });
-  store.audit(c.id, actor(req), "assertion.created", a.id, { text: a.text, support: valid });
-  res.json(a);
+  res.json(actions.createAssertion(c, actor(req), req.body ?? {}));
 }));
-
-const ASSERTION_ACTIONS = { accept: "accepted", reject: "rejected", flag: "flagged", edit: "edited", reopen: "unreviewed" };
 
 app.patch("/api/assertions/:id", wrap((req, res) => {
   const a = need("assertions", req.params.id);
-  const { action, text, note = "" } = req.body;
-  const status = ASSERTION_ACTIONS[action];
-  if (!status) throw bad(`action must be one of ${Object.keys(ASSERTION_ACTIONS).join(", ")}`);
-  if ((action === "reject" || action === "flag") && !note.trim()) throw bad("A reason is required to reject or flag.");
-  const who = actor(req);
-  const before = { status: a.status, text: a.text };
-  const patch = { status };
-  if (action === "edit") {
-    if (!text?.trim()) throw bad("Edited text is required.");
-    patch.text = text.trim();
-  }
-  a.history.push({ at: new Date().toISOString(), by: who.name, role: who.role, action: status, note, before: action === "edit" ? before.text : undefined });
-  store.update("assertions", a.id, patch);
-  store.audit(a.caseId, who, `assertion.${status}`, a.id, { before, after: { status, text: patch.text ?? a.text }, note });
-  res.json(a);
+  const { action, text, note = "" } = req.body ?? {};
+  res.json(actions.reviewAssertion(need("cases", a.caseId), actor(req), { assertionId: a.id, action, text, note }));
+}));
+
+// Remove (recoverably, with a reason) or restore an event, assertion or
+// contradiction; merge a duplicate event into another.
+app.post("/api/cases/:id/items/:collection/:itemId/remove", wrap((req, res) => {
+  const c = need("cases", req.params.id);
+  res.json(actions.removeItem(c, actor(req), { collection: req.params.collection, id: req.params.itemId, reason: req.body?.reason }));
+}));
+
+app.post("/api/cases/:id/items/:collection/:itemId/restore", wrap((req, res) => {
+  const c = need("cases", req.params.id);
+  res.json(actions.restoreItem(c, actor(req), { collection: req.params.collection, id: req.params.itemId }));
+}));
+
+app.post("/api/cases/:id/events/merge", wrap((req, res) => {
+  const c = need("cases", req.params.id);
+  const { keepId, mergeId, reason } = req.body ?? {};
+  res.json(actions.mergeEvents(c, actor(req), { keepId, mergeId, reason }));
 }));
 
 // ---------------------------------------------------------------------------
@@ -271,16 +571,13 @@ app.patch("/api/assertions/:id", wrap((req, res) => {
 
 app.post("/api/cases/:id/events", wrap((req, res) => {
   const c = need("cases", req.params.id);
-  const { title, date = "", time = "", passageId, claimedTime = "", note = "" } = req.body;
-  if (!title?.trim()) throw bad("title is required");
-  if (!passageId || store.get("passages", passageId)?.caseId !== c.id) throw bad("An event must cite a passage from this case.");
-  const e = store.insert("events", { caseId: c.id, title: title.trim(), date, time, supports: [{ passageId, claimedTime }], state: "unreviewed", location: "", actors: [], note, method: "manual" });
-  store.audit(c.id, actor(req), "event.created", e.id, { title: e.title });
-  res.json(e);
+  const { title, date, time, passageId, claimedTime, note } = req.body ?? {};
+  res.json(actions.createEvent(c, actor(req), { title, date, time, passageId, claimedTime, note }));
 }));
 
 app.patch("/api/events/:id", wrap((req, res) => {
   const e = need("events", req.params.id);
+  if (e.removed) throw bad("That event was removed. Restore it first.");
   const allowed = ["state", "note", "title", "date", "time"];
   const patch = Object.fromEntries(Object.entries(req.body).filter(([k]) => allowed.includes(k)));
   if (patch.state && !["unreviewed", "confirmed", "disputed", "rejected"].includes(patch.state)) throw bad("invalid state");
@@ -347,16 +644,12 @@ app.patch("/api/contradictions/:id", wrap((req, res) => {
 // Disclosure review queue (prosecution). Nyaya never decides; a named
 // attorney records the decision and rationale.
 
-const DECIDER = /attorney|dda|prosecutor|supervis|counsel|partner|associate/i;
+const DECIDER = auth.DECIDER;
 
 app.post("/api/cases/:id/disclosures", wrap((req, res) => {
   const c = need("cases", req.params.id);
-  const { passageId, concern, note = "" } = req.body;
-  if (store.get("passages", passageId)?.caseId !== c.id) throw bad("Passage not in this case.");
-  const who = actor(req);
-  const d = store.insert("disclosures", { caseId: c.id, passageId, concern, note, status: "pending_review", flaggedBy: who.name, flaggedAt: new Date().toISOString(), decidedBy: null, decidedAt: null, rationale: "", productionId: null });
-  store.audit(c.id, who, "disclosure.flagged", d.id, { passageId, concern, note });
-  res.json(d);
+  const { passageId, concern, note } = req.body ?? {};
+  res.json(actions.flagDisclosure(c, actor(req), { passageId, concern, note }));
 }));
 
 app.patch("/api/disclosures/:id", wrap((req, res) => {
@@ -377,33 +670,12 @@ app.patch("/api/disclosures/:id", wrap((req, res) => {
 // Manual contradiction, e.g. flagged from two cells of a review table.
 app.post("/api/cases/:id/contradictions", wrap((req, res) => {
   const c = need("cases", req.params.id);
-  const { a, b, category = "direct_conflict", description = "" } = req.body;
-  for (const id of [a, b]) if (store.get("passages", id)?.caseId !== c.id) throw bad("Both passages must belong to this case.");
-  if (a === b) throw bad("Pick two different passages.");
-  if (!ai.CX_CATEGORIES.includes(category)) throw bad("invalid category");
-  if (!description.trim()) throw bad("Describe how the two passages differ.");
-  const key = [a, b].sort().join("|");
-  if (store.all("contradictions", { caseId: c.id }).some((x) => [x.a, x.b].sort().join("|") === key)) throw bad("These two passages are already paired in Contradictions.");
-  const x = store.insert("contradictions", { caseId: c.id, a, b, category, description: description.trim(), disposition: "open", rationale: "", reviewer: null, reviewedAt: null, method: "manual", model: null, createdBy: actor(req).name });
-  store.audit(c.id, actor(req), "contradiction.created", x.id, { a, b, category, description: x.description });
-  res.json(x);
+  const { a, b, category, description } = req.body ?? {};
+  res.json(actions.createContradiction(c, actor(req), { a, b, category, description }));
 }));
 
 // ---------------------------------------------------------------------------
 // Review tables
-
-function cleanColumns(cols, existing = []) {
-  const taken = new Set(existing.map((c) => c.id));
-  return (cols || []).map((col) => {
-    const lbl = String(col.label ?? "").trim().slice(0, 60);
-    const question = String(col.question ?? "").trim().slice(0, 500);
-    if (!lbl || !question) throw bad("Each column needs a label and a question.");
-    let id = col.id && !taken.has(col.id) ? slug(col.id) : slug(lbl);
-    while (taken.has(id)) id += "_";
-    taken.add(id);
-    return { id, label: lbl, question, kind: col.kind === "time" ? "time" : "text" };
-  });
-}
 
 app.post("/api/cases/:id/tables", wrap((req, res) => {
   const c = need("cases", req.params.id);
@@ -446,7 +718,8 @@ app.delete("/api/tables/:id", wrap((req, res) => {
 app.post("/api/tables/:id/fill", wrap(async (req, res) => {
   const t = need("tables", req.params.id);
   const c = need("cases", t.caseId);
-  const { sources, passages } = caseData(c.id);
+  const { sources, passages } = liveData(c.id);
+  const who = actor(req);
   const todo = [];
   for (const s of rowsFor(t)) {
     const cols = t.columns.filter((col) => {
@@ -468,26 +741,32 @@ app.post("/api/tables/:id/fill", wrap(async (req, res) => {
   const at = new Date().toISOString();
   const queue = [...todo];
   const errors = [];
+  const spend = newSpend();
+  let rowsDone = 0;
+  progress.report({ phase: "rows", label: `Filling ${todo.length} row${todo.length === 1 ? "" : "s"}`, done: 0, total: todo.length, unit: "rows" });
   const worker = async () => {
     for (let job = queue.shift(); job; job = queue.shift()) {
+      progress.report({ detail: job.source.name });
       try {
-        const r = await ai.fillReviewRow({ caseRec: c, sources, source: job.source, passages, columns: job.cols });
+        const r = await metered(c.id, "review_tables", who, () => ai.fillReviewRow({ caseRec: c, sources, source: job.source, passages, columns: job.cols }), spend);
         mode = r.mode;
         model = r.model ?? model;
         for (const cell of r.cells) {
           const col = job.cols.find((x) => x.id === cell.columnId);
-          t.cells[cellKey(job.source.id, cell.columnId)] = { value: cell.value, passageIds: cell.passageIds, status: cell.status, method: r.mode === "claude" ? "ai" : "heuristic", model: r.model, review: "unreviewed", sourceSha: job.source.sha256, question: col.question, at };
+          t.cells[cellKey(job.source.id, cell.columnId)] = { value: cell.value, passageIds: cell.passageIds, status: cell.status, method: r.mode === "claude" ? "ai" : "heuristic", model: r.model, review: "unreviewed", sourceSha: job.source.sha256, question: col.question, at, by: who.name };
           tally[cell.status === "filled" ? "filled" : cell.status === "not_stated" ? "notStated" : "unsupported"]++;
         }
       } catch (err) {
         errors.push(`${job.source.name}: ${err.message}`);
       }
+      rowsDone++;
+      progress.report({ done: rowsDone, label: `Filled ${rowsDone} of ${todo.length} row${todo.length === 1 ? "" : "s"}` });
     }
   };
   await Promise.all(Array.from({ length: mode === "claude" ? 4 : 1 }, worker));
   store.update("tables", t.id, { cells: t.cells });
   store.audit(c.id, actor(req), "table.filled", t.id, { mode, model, ...tally, errors: errors.length });
-  res.json({ mode, model, ...tally, errors });
+  res.json({ mode, model, ...tally, errors, cost: spendOut(spend) });
 }));
 
 const CELL_ACTIONS = { accept: "accepted", edit: "edited", reject: "rejected", reopen: "unreviewed" };
@@ -526,7 +805,7 @@ app.patch("/api/tables/:id/cell", wrap((req, res) => {
 
 app.get("/api/cases/:id/export/report", wrap((req, res) => {
   const c = need("cases", req.params.id);
-  const bundle = { case: c, ...caseData(c.id), assertions: store.all("assertions", { caseId: c.id }), events: store.all("events", { caseId: c.id }), issues: store.all("issues", { caseId: c.id }), contradictions: store.all("contradictions", { caseId: c.id }), disclosures: store.all("disclosures", { caseId: c.id }) };
+  const bundle = { case: c, ...caseData(c.id), assertions: live("assertions", c.id), events: live("events", c.id), issues: store.all("issues", { caseId: c.id }), contradictions: live("contradictions", c.id), disclosures: store.all("disclosures", { caseId: c.id }) };
   store.audit(c.id, actor(req), "export.report", c.id, {});
   res.type("html").send(renderReport(bundle));
 }));
@@ -547,7 +826,7 @@ app.get("/api/cases/:id/export/:kind.csv", wrap((req, res) => {
       ...sources.map((s) => [s.id, s.name, s.kind, s.status, s.sha256, s.size, s.pageCount, s.passageCount, s.custodian, s.origin, s.ingestedAt, s.ingestedBy, s.duplicateOf ?? "", s.error ?? ""])];
   } else if (req.params.kind === "ledger") {
     rows = [["assertion_id", "text", "attributed_to", "kind", "status", "method", "model", "confidence", "supporting_sources", "conflicting_sources", "last_review"],
-      ...store.all("assertions", { caseId: c.id }).map((a) => {
+      ...live("assertions", c.id).map((a) => {
         const last = a.history.at(-1);
         return [a.id, a.text, a.attributedTo, a.kind, a.status, a.method, a.model ?? "", a.confidence, a.support.map(cite).join(" | "), a.conflicts.map(cite).join(" | "), last ? `${last.action} by ${last.by} ${last.at} ${last.note ?? ""}` : ""];
       })];
@@ -556,9 +835,18 @@ app.get("/api/cases/:id/export/:kind.csv", wrap((req, res) => {
   res.type("text/csv").attachment(`${c.caseNumber || c.id}-${req.params.kind}.csv`).send(toCsv(rows));
 }));
 
+// Demo reset. Administrators only, with an explicit confirmation. The
+// current data is copied to a timestamped backup first, and the reset is
+// recorded in admin-log.jsonl, which the reset does not touch.
 app.post("/api/admin/reseed", wrap(async (req, res) => {
+  if (!req.user.admin) throw Object.assign(new Error("Only an administrator can reset the demo data."), { status: 403 });
+  if (req.body?.confirm !== "RESET") throw bad('Send {"confirm":"RESET"} to reset the demo data.');
+  const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+  const backup = path.join(store.DATA_DIR, `db.backup-${stamp}.json`);
+  fs.copyFileSync(path.join(store.DATA_DIR, "db.json"), backup);
+  fs.appendFileSync(path.join(store.DATA_DIR, "admin-log.jsonl"), JSON.stringify({ at: new Date().toISOString(), action: "demo.reset", by: req.user.name, role: req.user.role, backup: path.basename(backup) }) + "\n");
   await seed();
-  res.json({ ok: true });
+  res.json({ ok: true, backup: path.basename(backup) });
 }));
 
 // ---------------------------------------------------------------------------
@@ -567,6 +855,24 @@ if (fs.existsSync(dist)) {
   app.use(express.static(dist));
   app.get(/^(?!\/api).*/, (req, res) => res.sendFile(path.join(dist, "index.html")));
 }
+
+app.use("/api", (req, res) => res.status(404).json({ error: "Not found" }));
+
+// Body-parser and upload errors, and anything else that escaped a handler.
+// Never sends a stack trace or a file path.
+app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
+  discardUploads(req);
+  let status = err.status ?? err.statusCode ?? 500;
+  let message = "Something went wrong on the server. The details were logged.";
+  if (err.type === "entity.parse.failed") message = "Malformed JSON body.";
+  else if (err.type === "entity.too.large") message = "Request body too large.";
+  else if (err instanceof multer.MulterError) {
+    status = err.code === "LIMIT_FILE_SIZE" ? 413 : 400;
+    message = err.code === "LIMIT_FILE_SIZE" ? "File too large (50 MB per file)." : err.code === "LIMIT_FILE_COUNT" ? "Too many files (50 per upload)." : `Upload rejected: ${err.message}`;
+  } else if (status < 500) message = err.expose ? err.message : "Bad request.";
+  if (status >= 500) console.error(err);
+  res.status(status).json({ error: message });
+});
 
 app.listen(PORT, () => {
   const s = ai.aiStatus();

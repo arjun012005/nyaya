@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Download, X } from "lucide-react";
+import { Download, FileUp, RotateCcw, Undo2, X } from "lucide-react";
 import { api } from "./api.js";
 import { ErrorNote, Pill, fmtDate, label, useAction, useCase } from "./ui.jsx";
 
@@ -44,6 +44,7 @@ export default function SourceDrawer({ sourceId, passageId, onClose }) {
         <button className="btn sm" onClick={() => api.download(`/api/sources/${s.id}/original`, s.name)}><Download />Download original</button>
         <span className="muted small">Viewing the original is logged.</span>
       </div>
+      <SourceLifecycle s={s} />
       {s.error && <div className={`notice ${s.status === "duplicate" ? "notice-warn" : "notice-bad"}`}>{s.error}{dupOf && <> <button className="link" onClick={() => ctx.openSource(dupOf.id)}>Open original</button></>}</div>}
       <div className="passages" ref={ref}>
         {passages.map((p) => (
@@ -143,6 +144,91 @@ function PassageActions({ p }) {
           <button className="btn primary sm" disabled={busy} onClick={() => submit(() => api.post(`/api/cases/${ctx.c.id}/disclosures`, { passageId: p.id, concern, note }), "Queued for attorney review.")}>Queue for review</button>
         </div>
       )}
+    </div>
+  );
+}
+
+// Withdraw / replace / reinstate. Nothing is deleted: the original and its
+// passages stay in the record, and work product that cites the source is
+// flagged "out of date" for a person to re-check.
+function SourceLifecycle({ s }) {
+  const ctx = useCase();
+  const [mode, setMode] = useState(null);
+  const [reason, setReason] = useState("");
+  const [file, setFile] = useState(null);
+  const [impact, setImpact] = useState(null);
+  const [done, setDone] = useState(null);
+  const { busy, error, run } = useAction();
+  const prev = s.supersedes ? ctx.bySource[s.supersedes] : null;
+  const next = s.retracted?.replacedBy ? ctx.bySource[s.retracted.replacedBy] : null;
+  const canChange = ["processed", "empty", "unsupported", "failed"].includes(s.status);
+
+  useEffect(() => { setMode(null); setDone(null); setReason(""); setFile(null); }, [s.id]);
+  useEffect(() => {
+    if (!mode) return;
+    api.get(`/api/sources/${s.id}/impact`).then(setImpact).catch(() => setImpact(null));
+  }, [mode, s.id]);
+
+  const total = impact ? impact.assertions + impact.events + impact.contradictions + impact.disclosures + impact.messages : 0;
+  const describe = (m) => [["assertions", "assertion"], ["events", "timeline event"], ["contradictions", "contradiction"], ["disclosures", "disclosure item"], ["messages", "chat answer"]]
+    .filter(([k]) => m[k]).map(([k, n]) => `${m[k]} ${n}${m[k] === 1 ? "" : "s"}`).join(", ");
+
+  const withdraw = () => run(async () => {
+    const r = await api.post(`/api/sources/${s.id}/retract`, { reason });
+    setDone(`Withdrawn. ${describe(r.flagged) || "Nothing in the case cited it."}${describe(r.flagged) ? " flagged for re-checking." : ""}`);
+    setMode(null);
+    await ctx.reload();
+  });
+  const replace = () => run(async () => {
+    const form = new FormData();
+    form.append("file", file);
+    form.append("reason", reason);
+    const r = await api.upload(`/api/sources/${s.id}/replace`, form);
+    await ctx.reload();
+    ctx.openSource(r.source.id);
+  });
+  const reinstate = () => run(async () => {
+    await api.post(`/api/sources/${s.id}/reinstate`);
+    setDone("Reinstated. Flags this withdrawal caused were cleared.");
+    await ctx.reload();
+  });
+
+  return (
+    <div className="lifecycle">
+      {prev && <div className="notice notice-info">Version {s.version} of this source. It replaced <button className="link" onClick={() => ctx.openSource(prev.id)}>{prev.name}</button>.</div>}
+      {s.status === "retracted" && (
+        <div className="notice notice-warn">
+          <div><strong>Withdrawn</strong> by {s.retracted?.by} · {fmtDate(s.retracted?.at)}. {s.retracted?.reason}</div>
+          {next && <div style={{ marginTop: 4 }}>Replaced by <button className="link" onClick={() => ctx.openSource(next.id)}>{next.name}</button> (version {next.version}).</div>}
+          <div className="small muted" style={{ marginTop: 4 }}>Kept in the record but no longer used by Nyaya's analysis.</div>
+          {!next && <button className="btn sm" style={{ marginTop: 8 }} disabled={busy} onClick={reinstate}><Undo2 />Reinstate</button>}
+        </div>
+      )}
+      {canChange && !mode && (
+        <div className="btn-row">
+          <button className="btn sm" onClick={() => setMode("replace")}><FileUp />Replace with new version</button>
+          <button className="btn sm ghost" onClick={() => setMode("withdraw")}><RotateCcw />Withdraw</button>
+        </div>
+      )}
+      {mode && (
+        <div className="lifecycle-form">
+          <div className="eyebrow">{mode === "withdraw" ? "Withdraw this source" : "Replace with a new version"}</div>
+          <p className="small muted">
+            {mode === "withdraw" ? "The original and its passages stay in the record. Nyaya stops using it, and anything that cites it is flagged for re-checking." : "The new file becomes the current version. This version is kept, marked as replaced, and anything citing it is flagged for re-checking."}
+            {impact && (total ? ` This would flag ${describe(impact)}.` : " Nothing in the case cites it yet.")}
+          </p>
+          {mode === "replace" && <label className="field">New file<input type="file" onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></label>}
+          <label className="field">Reason{mode === "withdraw" ? " (required)" : ""}<input value={reason} onChange={(e) => setReason(e.target.value)} placeholder={mode === "withdraw" ? "e.g. Filed in the wrong case" : "e.g. Corrected report received from agency"} /></label>
+          <div className="btn-row">
+            {mode === "withdraw"
+              ? <button className="btn sm primary" disabled={busy || !reason.trim()} onClick={withdraw}>Withdraw source</button>
+              : <button className="btn sm primary" disabled={busy || !file} onClick={replace}>Upload new version</button>}
+            <button className="btn sm ghost" onClick={() => setMode(null)}>Cancel</button>
+          </div>
+        </div>
+      )}
+      {done && <div className="notice notice-ok small">{done}</div>}
+      <ErrorNote error={error} />
     </div>
   );
 }

@@ -252,6 +252,84 @@ function pid(sourceId, snippet) {
 
 const reviewed = (by, role, at, note = "") => [{ at, by, role, action: "accepted", note }];
 
+// --- Fictional provenance for demo items -----------------------------------------
+// The demo cases show the same mix a real case would: items a person added, items
+// Nyaya found when someone ran Analyze or a scan, and Nyaya chat suggestions a
+// person approved. Each spec is applied to a collection in insertion order, and
+// matching audit entries are written so every item's History reads true.
+const DEMO_MODEL = "claude-opus-5-5";
+const DEMO_NYAYA = `Nyaya (${DEMO_MODEL})`;
+const madeBy = (name, at) => ({ how: "manual", name, at });
+const foundBy = (name, at) => ({ how: "ai", name, at });
+const suggested = (name, at) => ({ how: "proposal", name, at });
+const plus = (iso, minutes) => new Date(Date.parse(iso) + minutes * 60000).toISOString();
+
+const setDemo = (collection, id, patch) => Object.assign(store.get(collection, id), patch);
+
+function logAt(caseId, actor, role, action, target, detail, at) {
+  store.insert("audit", { caseId, at, actor, role, action, target, detail }, { persist: false });
+}
+
+function applyDemoProvenance(c, plan) {
+  const roleOf = (name) => c.team.find((t) => t.name === name)?.role ?? "";
+  const log = (name, action, target, detail, at) => logAt(c.id, name, roleOf(name), action, target, detail, at);
+  const fields = (spec) => {
+    if (spec.how === "manual") return { method: "manual", model: null, createdBy: spec.name, createdAt: spec.at };
+    if (spec.how === "ai") return { method: "ai", model: DEMO_MODEL, createdBy: spec.name, createdAt: spec.at };
+    return { method: "nyaya_proposal", model: DEMO_MODEL, proposedBy: DEMO_NYAYA, approvedBy: spec.name, createdBy: spec.name, createdAt: spec.at };
+  };
+  const created = (kind, rec, spec, summary) => {
+    if (spec.how === "ai") return; // Nyaya-found items: History shows "Added by Nyaya · run by …" from the item itself.
+    const origin = spec.how === "proposal" ? { via: "nyaya_proposal", mode: "claude", model: DEMO_MODEL, edited: false } : undefined;
+    log(spec.name, `${kind}.created`, rec.id, { ...summary, ...(origin ? { origin } : {}) }, spec.at);
+  };
+  const fromSource = (passageId) => (passageId ? String(passageId).split(".")[0] : undefined);
+
+  const ensure = (collection, specs) => {
+    const items = store.all(collection, { caseId: c.id });
+    if (items.length !== specs.length) throw new Error(`demo provenance: ${c.id} has ${items.length} ${collection}, plan lists ${specs.length}`);
+    return items.map((rec, i) => [rec, specs[i]]);
+  };
+
+  for (const [a, spec] of ensure("assertions", plan.assertions ?? [])) {
+    setDemo("assertions", a.id, { ...fields(spec), ...(spec.how === "ai" ? { fromSource: fromSource(a.support[0]) } : {}) });
+    created("assertion", a, spec, { text: a.text, support: a.support });
+    for (const h of a.history ?? []) log(h.by, `assertion.${h.action}`, a.id, { before: { status: "unreviewed" }, after: { status: h.action, text: a.text }, note: h.note ?? "" }, h.at);
+  }
+  for (const [e, spec] of ensure("events", plan.events ?? [])) {
+    setDemo("events", e.id, { ...fields(spec), ...(spec.how === "ai" ? { fromSource: fromSource(e.supports[0]?.passageId) } : {}) });
+    created("event", e, spec, { title: e.title });
+    if (e.state !== "unreviewed") log(plan.eventReviewer, "event.updated", e.id, { before: { state: "unreviewed" }, after: { state: e.state } }, plus(spec.at, 26 * 60));
+  }
+  for (const [x, spec] of ensure("contradictions", plan.contradictions ?? [])) {
+    setDemo("contradictions", x.id, fields(spec));
+    created("contradiction", x, spec, { a: x.a, b: x.b, category: x.category, description: x.description });
+    if (x.reviewer) log(x.reviewer, "contradiction.reviewed", x.id, { before: { disposition: "open", rationale: "" }, after: { disposition: x.disposition, rationale: x.rationale } }, x.reviewedAt);
+  }
+  for (const [d, spec] of ensure("disclosures", plan.disclosures ?? [])) {
+    const patch = spec.how === "proposal" ? { method: "nyaya_proposal", proposedBy: DEMO_NYAYA, approvedBy: spec.name } : {};
+    setDemo("disclosures", d.id, { ...patch, flaggedBy: spec.name, flaggedAt: spec.at });
+    log(spec.name, "disclosure.flagged", d.id, { passageId: d.passageId, concern: d.concern, note: d.note, ...(spec.how === "proposal" ? { origin: { via: "nyaya_proposal", mode: "claude", model: DEMO_MODEL } } : {}) }, spec.at);
+    if (d.decidedBy) log(d.decidedBy, "disclosure.decided", d.id, { before: { status: "pending_review" }, after: { status: d.status, rationale: d.rationale, productionId: d.productionId } }, d.decidedAt);
+  }
+  if (plan.tableFill) {
+    for (const t of store.all("tables", { caseId: c.id })) {
+      if (!Object.keys(t.cells).length) continue;
+      const { name, at } = plan.tableFill;
+      for (const cell of Object.values(t.cells)) Object.assign(cell, { method: "ai", model: DEMO_MODEL, by: name, at });
+      setDemo("tables", t.id, { cells: t.cells });
+      log(name, "table.filled", t.id, { mode: "claude", model: DEMO_MODEL }, at);
+    }
+  }
+  for (const [kind, name, at] of plan.runs ?? []) log(name, kind, c.id, { mode: "claude", model: DEMO_MODEL }, at);
+}
+
+function demoCaseCreated(c) {
+  // Timestamp the case and its seeded sources at the case's own creation date.
+  for (const r of store.all("audit", { caseId: c.id })) if (r.action === "source.ingested") setDemo("audit", r.id, { at: plus(c.createdAt, 5) });
+  logAt(c.id, SYS.name, SYS.role, "case.created", c.id, { title: c.title }, c.createdAt);
+}
+
 async function ingestAll(caseId, docs) {
   for (const d of docs) {
     await ingestFile({
@@ -460,7 +538,33 @@ async function seedHale() {
 
   dq(P.prints, "other_review", "No prints collected at time of report.", "disclose",{ decidedBy: "J. Whitfield", decidedAt: "2026-03-21T10:00:00Z", rationale: "Produce with the report; absence of forensic testing is discoverable.", productionId: "PROD-001" });
 
-  store.audit(c.id, SYS, "case.created", c.id, { title: c.title }, { persist: false });
+  applyDemoProvenance(c, {
+    assertions: [
+      foundBy("T. Brooks", "2026-03-17T09:40:00Z"), foundBy("T. Brooks", "2026-03-17T09:40:00Z"), foundBy("T. Brooks", "2026-03-17T09:40:00Z"),
+      foundBy("T. Brooks", "2026-03-17T09:52:00Z"), suggested("A. Mendoza", "2026-03-18T15:50:00Z"), madeBy("S. Liu", "2026-03-17T14:20:00Z"),
+      foundBy("T. Brooks", "2026-03-17T09:40:00Z"), madeBy("S. Liu", "2026-03-17T14:24:00Z"), madeBy("S. Liu", "2026-03-19T10:15:00Z"),
+      suggested("S. Liu", "2026-03-19T10:40:00Z"), foundBy("T. Brooks", "2026-03-17T10:05:00Z"), madeBy("T. Brooks", "2026-03-17T10:30:00Z"),
+      foundBy("A. Mendoza", "2026-03-18T16:00:00Z"),
+    ],
+    events: [
+      foundBy("T. Brooks", "2026-03-17T10:05:00Z"), madeBy("S. Liu", "2026-03-19T10:20:00Z"), foundBy("T. Brooks", "2026-03-17T10:05:00Z"),
+      foundBy("T. Brooks", "2026-03-17T09:40:00Z"), foundBy("T. Brooks", "2026-03-17T09:52:00Z"), suggested("A. Mendoza", "2026-03-18T15:55:00Z"),
+      suggested("S. Liu", "2026-03-19T10:42:00Z"), foundBy("T. Brooks", "2026-03-17T09:40:00Z"), foundBy("T. Brooks", "2026-03-17T09:40:00Z"),
+      foundBy("T. Brooks", "2026-03-17T09:40:00Z"), foundBy("T. Brooks", "2026-03-17T09:40:00Z"), madeBy("S. Liu", "2026-03-19T11:30:00Z"),
+    ],
+    eventReviewer: "A. Mendoza",
+    contradictions: [
+      foundBy("A. Mendoza", "2026-03-18T15:30:00Z"), foundBy("A. Mendoza", "2026-03-18T15:30:00Z"), foundBy("A. Mendoza", "2026-03-18T15:30:00Z"),
+      madeBy("S. Liu", "2026-03-19T10:50:00Z"), foundBy("A. Mendoza", "2026-03-18T15:30:00Z"), madeBy("T. Brooks", "2026-03-19T09:45:00Z"),
+    ],
+    disclosures: [
+      suggested("S. Liu", "2026-03-19T11:00:00Z"), madeBy("S. Liu", "2026-03-19T11:05:00Z"), madeBy("A. Mendoza", "2026-03-19T11:20:00Z"),
+      madeBy("S. Liu", "2026-03-19T11:10:00Z"),
+    ],
+    tableFill: { name: "S. Liu", at: "2026-03-20T15:30:00Z" },
+    runs: [["source.analyzed", "T. Brooks", "2026-03-17T09:40:00Z"], ["contradictions.scanned", "A. Mendoza", "2026-03-18T15:30:00Z"]],
+  });
+  demoCaseCreated(c);
   store.save();
 }
 
@@ -549,7 +653,23 @@ async function seedRamirez() {
   const rt = TEMPLATES.termination_accounts;
   store.insert("tables", { caseId: c.id, title: rt.title, columns: rt.columns, rows: "all", cells: {}, createdBy: "R. Okonkwo", createdAt: "2026-10-14T17:30:00Z" }, { persist: false });
 
-  store.audit(c.id, SYS, "case.created", c.id, { title: c.title }, { persist: false });
+  applyDemoProvenance(c, {
+    assertions: [
+      foundBy("D. Patel", "2026-10-12T10:00:00Z"), foundBy("D. Patel", "2026-10-12T10:00:00Z"), madeBy("M. Chen", "2026-10-12T14:40:00Z"),
+      foundBy("D. Patel", "2026-10-12T10:08:00Z"), foundBy("D. Patel", "2026-10-12T10:12:00Z"), suggested("M. Chen", "2026-10-12T14:55:00Z"),
+      foundBy("D. Patel", "2026-10-12T10:15:00Z"), madeBy("M. Chen", "2026-10-12T15:10:00Z"),
+    ],
+    events: [
+      foundBy("D. Patel", "2026-10-12T10:12:00Z"), foundBy("D. Patel", "2026-10-12T10:00:00Z"), foundBy("D. Patel", "2026-10-12T10:00:00Z"),
+      madeBy("M. Chen", "2026-10-12T14:45:00Z"), foundBy("D. Patel", "2026-10-12T10:15:00Z"), suggested("M. Chen", "2026-10-12T15:12:00Z"),
+    ],
+    eventReviewer: "M. Chen",
+    contradictions: [
+      madeBy("M. Chen", "2026-10-12T15:05:00Z"), foundBy("R. Okonkwo", "2026-10-14T16:30:00Z"), foundBy("R. Okonkwo", "2026-10-14T16:30:00Z"),
+    ],
+    runs: [["source.analyzed", "D. Patel", "2026-10-12T10:00:00Z"], ["contradictions.scanned", "R. Okonkwo", "2026-10-14T16:30:00Z"]],
+  });
+  demoCaseCreated(c);
   store.save();
 }
 

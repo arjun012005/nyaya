@@ -146,7 +146,7 @@ function storePassages(caseId, source, parts) {
 export async function ingestFile({ caseId, originalName, buffer, mime, meta = {}, actor }) {
   const hash = sha256(buffer);
   const ext = path.extname(originalName).toLowerCase();
-  const existing = store.all("sources", { caseId }).find((s) => s.sha256 === hash && s.status !== "duplicate");
+  const existing = store.all("sources", { caseId }).find((s) => s.sha256 === hash && !["duplicate", "retracted"].includes(s.status));
 
   const source = store.insert(
     "sources",

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { api } from "../api.js";
 import { ScanSearch } from "lucide-react";
-import { Cite, ErrorNote, PageHead, Pill, Quote, Seg, fmtDate, label, useAction, useCase } from "../ui.jsx";
+import { Byline, Cite, ErrorNote, PageHead, Pill, Quote, RemoveControl, RemovedButton, Seg, StaleNote, Working, costNote, fmtDate, label, useAction, useCase, useTracked } from "../ui.jsx";
 
 const DISPOSITIONS = ["material", "needs_investigation", "not_material", "not_a_conflict"];
 
@@ -21,9 +21,10 @@ function Card({ x }) {
       <div className="cx-top">
         <Pill tone="amber">{label(x.category)}</Pill>
         <Pill value={x.disposition} />
-        <span className="muted small ml-auto" title={x.model || ""}>{label(x.method)}</span>
+        <Byline className="ml-auto" item={x} collection="contradictions" />
       </div>
       <p className="cx-desc">{x.description}</p>
+      <StaleNote item={x} collection="contradictions" />
       <div className="cx-pair">
         <div><Cite id={x.a} /><Quote id={x.a} /></div>
         <div className="cx-vs" aria-hidden>vs</div>
@@ -41,6 +42,7 @@ function Card({ x }) {
         <div className="btn-row">
           {DISPOSITIONS.filter((d) => d !== x.disposition).map((d) => <button key={d} className="btn xs" onClick={() => setDisp(d)}>{label(d)}</button>)}
           {x.disposition !== "open" && <button className="btn xs ghost" disabled={busy} onClick={() => save("open", "")}>Reopen</button>}
+          <span className="ml-auto"><RemoveControl collection="contradictions" item={x} /></span>
         </div>
       )}
       <ErrorNote error={error} />
@@ -53,20 +55,25 @@ export default function Contradictions() {
   const [f, setF] = useState("open");
   const [msg, setMsg] = useState(null);
   const { busy, error, run } = useAction();
+  const tracked = useTracked("scan");
   const list = ctx.contradictions.filter((x) => f === "all" || (f === "open" ? x.disposition === "open" : x.disposition !== "open"));
-  const scan = () => run(async () => {
-    const r = await api.post(`/api/cases/${ctx.c.id}/contradictions/scan`);
-    setMsg(`Scan complete (${r.mode === "claude" ? `Claude · ${r.model}` : "offline"}): ${r.found} candidate(s), ${r.added} new.${r.note ? ` ${r.note}` : ""}`);
+  const scan = (full = false) => run(async () => {
+    const r = await tracked.post(`/api/cases/${ctx.c.id}/contradictions/scan`, { full });
+    if (r.upToDate) setMsg(r.note);
+    else setMsg(`Scan complete (${r.mode === "claude" ? `Claude · ${r.model}` : "offline"}, ${r.scope === "incremental" ? `checked ${r.sourcesChecked} new or changed source${r.sourcesChecked === 1 ? "" : "s"} against the rest` : `compared all ${r.sourcesChecked} sources`}): ${r.found} candidate(s), ${r.added} new.${r.note ? ` ${r.note}` : ""}${costNote(r.cost)}`);
     await ctx.reload();
   });
   return (
     <>
       <PageHead title="Contradictions" sub="Candidate discrepancies between sources, classified carefully: a different vantage point or an unsynchronised clock is not the same as a direct conflict. A reviewer records the disposition.">
-        <button className="btn primary" disabled={busy} onClick={scan}><ScanSearch />{busy ? "Scanning…" : "Scan for discrepancies"}</button>
+        <button className="btn primary" disabled={busy} onClick={() => scan(false)} title="Checks only sources added or changed since the last scan"><ScanSearch />{busy ? "Scanning…" : "Scan for discrepancies"}</button>
+        {ctx.c.cxScan && <button className="btn ghost" disabled={busy} onClick={() => scan(true)} title="Compare every source again, not just new ones">Full rescan</button>}
       </PageHead>
       <div className="toolbar">
         <Seg value={f} onChange={setF} options={[["open", "Open", ctx.contradictions.filter((x) => x.disposition === "open").length], ["reviewed", "Reviewed", ctx.contradictions.filter((x) => x.disposition !== "open").length], ["all", "All", ctx.contradictions.length]]} />
+        <span className="ml-auto"><RemovedButton collection="contradictions" /></span>
       </div>
+      <Working tracked={tracked} idleLabel="Comparing sources" />
       {msg && <div className="ok-note">{msg}</div>}
       <ErrorNote error={error} />
       <ul className="cx-list">{list.map((x) => <Card key={x.id} x={x} />)}</ul>

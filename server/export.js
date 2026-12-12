@@ -2,10 +2,14 @@
 // every reviewed proposition carries its source citation and quoted passage.
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
+// Cells that start with = + - @ tab or CR are evaluated as formulas by Excel
+// and Sheets. Source names and extracted text come from third parties, so
+// such cells are prefixed with an apostrophe (shown as text, not run).
 export function toCsv(rows) {
   return rows.map((r) => r.map((v) => {
-    const s = String(v ?? "");
-    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    let s = String(v ?? "");
+    if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+    return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   }).join(",")).join("\r\n");
 }
 

@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ChartGantt, ChevronLeft, ChevronRight, Crosshair, Files, GitCompareArrows, Grid3x3, History, House,
-  LayoutDashboard, ListChecks, MessageSquareText, Moon, Plus, ShieldCheck, Sun, Table2, Waypoints,
+  LayoutDashboard, ListChecks, LockKeyhole, LogOut, MessageSquareText, Moon, Plus, ShieldCheck, Sun, Table2, Waypoints,
 } from "lucide-react";
-import { api, getIdentity, setIdentity } from "./api.js";
+import { api, setCurrentUser } from "./api.js";
 import { AiBadge, Avatar, CaseCtx, ErrorNote, Modal, useAction, useTheme } from "./ui.jsx";
 import SourceDrawer from "./SourceDrawer.jsx";
 import Home, { NewCase } from "./views/Home.jsx";
@@ -34,40 +34,42 @@ function useHashRoute() {
   return route;
 }
 
-const ROLES = ["Deputy District Attorney", "Supervising DDA", "DA Investigator", "Paralegal", "Evidence Technician", "Partner", "Associate", "Office Administrator"];
-
-function IdentityPicker({ team, onClose }) {
-  const cur = getIdentity();
-  const [name, setName] = useState(cur.name);
-  const [role, setRole] = useState(cur.role);
-  const save = (n, r) => {
-    setIdentity({ name: n, role: r });
-    onClose(true);
+// Sign-in. Accounts and roles live on the server; the role decides, for
+// example, who may record a disclosure decision.
+function SignIn({ onSignedIn }) {
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const { busy, error, run } = useAction();
+  const submit = (e) => {
+    e.preventDefault();
+    run(async () => onSignedIn(await api.post("/api/auth/login", { username, password })));
   };
   return (
-    <Modal title="Acting as" onClose={() => onClose(false)}>
-      <p className="muted small">
-        Prototype identity. It attributes every action in the audit log and gates who can record disclosure decisions. It is not a login and does not restrict access.
-      </p>
-      {team?.length > 0 && (
-        <div className="team-pick">
-          {team.map((t) => (
-            <button key={t.name} className={`team-chip ${t.name === cur.name ? "on" : ""}`} onClick={() => save(t.name, t.role)}>
-              <Avatar name={t.name} />
-              <div><strong>{t.name}</strong><span>{t.role}</span></div>
-            </button>
-          ))}
-        </div>
-      )}
-      <div className="form-row">
-        <label className="field">Name<input value={name} onChange={(e) => setName(e.target.value)} /></label>
-        <label className="field">Role
-          <select value={role} onChange={(e) => setRole(e.target.value)}>
-            {[...new Set([role, ...ROLES])].map((r) => <option key={r}>{r}</option>)}
-          </select>
-        </label>
-      </div>
-      <div className="modal-actions"><button className="btn primary" onClick={() => save(name.trim() || "Unknown", role)}>Use this identity</button></div>
+    <div className="signin">
+      <form className="signin-card" onSubmit={submit}>
+        <div className="wordmark static"><span className="wordmark-glyph">N</span><span className="wordmark-text">Nyaya</span></div>
+        <h1>Sign in</h1>
+        <p className="muted small">Case material is visible only to the people on each case's team. Every action you take is recorded under your name.</p>
+        <label className="field">Username<input autoFocus autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} /></label>
+        <label className="field">Password<input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
+        <ErrorNote error={error} />
+        <button className="btn primary signin-btn" disabled={busy || !username.trim() || !password}><LockKeyhole />{busy ? "Signing in…" : "Sign in"}</button>
+        <p className="faint tiny">Fictional demo data only. Demo accounts are listed in the README.</p>
+      </form>
+    </div>
+  );
+}
+
+function AccountMenu({ me, onClose, onSignOut }) {
+  return (
+    <Modal title="Your account" onClose={onClose}>
+      <div className="person" style={{ marginBottom: 14 }}><Avatar name={me.name} /><div><strong>{me.name}</strong><span>{me.role}{me.admin ? " · Administrator" : ""}</span></div></div>
+      <ul className="kv">
+        <li><span>Username</span><span className="mono">{me.username}</span></li>
+        <li><span>Disclosure decisions</span><span>{me.canDecideDisclosure ? "Can record" : "Can flag for review only"}</span></li>
+      </ul>
+      <p className="muted small" style={{ marginTop: 12 }}>Your role is set by an administrator on the server. It cannot be changed from this screen.</p>
+      <div className="modal-actions"><button className="btn" onClick={onSignOut}><LogOut />Sign out</button></div>
     </Modal>
   );
 }
@@ -94,7 +96,7 @@ const NAV = [
 ];
 const ALL_TABS = NAV.flatMap((g) => g.items);
 const VIEWS = { overview: Overview, evidence: Evidence, ask: Ask, assertions: Ledger, timeline: Timeline, board: Board, tables: Tables, issues: Issues, contradictions: Contradictions, disclosures: Disclosures, challenge: Challenge, audit: Audit };
-const FULL_BLEED = new Set(["board", "timeline", "tables"]);
+const FULL_BLEED = new Set(["board", "timeline", "tables", "ask"]);
 const tabLabel = (t, mode) => (typeof t.label === "function" ? t.label(mode) : t.label);
 
 function SideFoot({ identity, onIdentity, status, theme, toggleTheme }) {
@@ -107,7 +109,7 @@ function SideFoot({ identity, onIdentity, status, theme, toggleTheme }) {
           {theme === "dark" ? <Sun /> : <Moon />}
         </button>
       </div>
-      <button className="me" onClick={onIdentity} title="Change who you are acting as">
+      <button className="me" onClick={onIdentity} title="Your account">
         <Avatar name={identity.name} />
         <span className="me-text"><strong>{identity.name}</strong><span>{identity.role}</span></span>
       </button>
@@ -169,7 +171,7 @@ function CaseShell({ caseId, tab, status, foot }) {
 
   const c = ctx?.c;
   const counts = ctx ? {
-    evidence: ctx.sources.filter((s) => !["processed", "duplicate"].includes(s.status)).length,
+    evidence: ctx.sources.filter((s) => !["processed", "duplicate", "retracted"].includes(s.status)).length,
     assertions: ctx.assertions.filter((a) => a.status === "unreviewed" || a.status === "flagged").length,
     contradictions: ctx.contradictions.filter((x) => x.disposition === "open").length,
     disclosures: ctx.disclosures.filter((d) => d.status === "pending_review" || d.status === "needs_supervisor").length,
@@ -278,40 +280,54 @@ export default function App() {
   const route = useHashRoute();
   const [status, setStatus] = useState(null);
   const [cases, setCases] = useState([]);
-  const [picker, setPicker] = useState(false);
-  const [identity, setId] = useState(getIdentity());
-  const [nonce, setNonce] = useState(0);
+  const [menu, setMenu] = useState(false);
+  const [me, setMe] = useState(undefined); // undefined: checking, null: signed out
   const [theme, toggleTheme] = useTheme();
-  const { error, run } = useAction();
+  const { error, setError, run } = useAction();
+
+  const signedIn = (u) => {
+    setCurrentUser(u);
+    setMe(u);
+  };
+
+  useEffect(() => {
+    api.get("/api/status").then(setStatus).catch(() => setStatus({ ai: { mode: "offline" } }));
+    fetch("/api/auth/me", { headers: { "x-nyaya-csrf": "1" } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((u) => (u ? signedIn(u) : setMe(null)))
+      .catch(() => setMe(null));
+    const out = () => { setMe(null); setCases([]); };
+    window.addEventListener("nyaya:signedout", out);
+    return () => window.removeEventListener("nyaya:signedout", out);
+  }, []);
 
   const loadCases = useCallback(() => run(async () => setCases(await api.get("/api/cases"))), []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    api.get("/api/status").then(setStatus).catch(() => setStatus({ ai: { mode: "offline" } }));
-    loadCases();
-  }, [loadCases, route.caseId]);
+    if (me) loadCases();
+  }, [loadCases, route.caseId, me]);
 
-  const current = cases.find((c) => c.id === route.caseId);
-  const foot = <SideFoot identity={identity} onIdentity={() => setPicker(true)} status={status} theme={theme} toggleTheme={toggleTheme} />;
+  const signOut = async () => {
+    setMenu(false);
+    await api.post("/api/auth/logout").catch(() => {});
+    setCurrentUser(null);
+    setMe(null);
+    setCases([]);
+    setError(null);
+  };
+
+  if (me === undefined) return <div className="loading">Loading…</div>;
+  if (!me) return <SignIn onSignedIn={signedIn} />;
+
+  const foot = <SideFoot identity={me} onIdentity={() => setMenu(true)} status={status} theme={theme} toggleTheme={toggleTheme} />;
 
   return (
     <>
       {error && <div style={{ position: "fixed", top: 10, left: "50%", transform: "translateX(-50%)", zIndex: 80 }}><ErrorNote error={error} /></div>}
       {route.caseId
-        ? <CaseShell key={`${route.caseId}-${nonce}`} caseId={route.caseId} tab={route.tab} status={status} foot={foot} />
+        ? <CaseShell key={`${route.caseId}-${me.id}`} caseId={route.caseId} tab={route.tab} status={status} foot={foot} />
         : <HomeShell cases={cases} reload={loadCases} status={status} foot={foot} />}
-      {picker && (
-        <IdentityPicker
-          team={current?.team}
-          onClose={(changed) => {
-            setPicker(false);
-            if (changed) {
-              setId(getIdentity());
-              setNonce((n) => n + 1);
-            }
-          }}
-        />
-      )}
+      {menu && <AccountMenu me={me} onClose={() => setMenu(false)} onSignOut={signOut} />}
     </>
   );
 }

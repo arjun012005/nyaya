@@ -1,32 +1,58 @@
-// API client. The "acting as" identity is attached to every request so the
-// server can attribute audit entries. It is not authentication.
-const ID_KEY = "nyaya.identity";
+// API client. The session lives in an HttpOnly cookie set by the server at
+// sign-in; the browser sends it automatically. Every request also carries
+// x-nyaya-csrf, which the server requires for anything that changes state
+// (a cross-site form cannot add custom headers).
+let current = null;
 
+// The signed-in user, as the server reported it.
 export function getIdentity() {
-  try {
-    return JSON.parse(localStorage.getItem(ID_KEY)) || { name: "A. Mendoza", role: "Deputy District Attorney" };
-  } catch {
-    return { name: "A. Mendoza", role: "Deputy District Attorney" };
-  }
+  return current ?? { name: "", role: "" };
 }
 
-export function setIdentity(id) {
-  localStorage.setItem(ID_KEY, JSON.stringify(id));
+export function setCurrentUser(u) {
+  current = u;
 }
 
 function headers(extra = {}) {
-  const id = getIdentity();
-  return { "x-nyaya-user": encodeURIComponent(id.name), "x-nyaya-role": encodeURIComponent(id.role), ...extra };
+  return { "x-nyaya-csrf": "1", ...extra };
 }
 
 async function handle(res) {
   const type = res.headers.get("content-type") || "";
   const body = type.includes("json") ? await res.json() : await res.text();
+  if (res.status === 401 && current) {
+    current = null;
+    window.dispatchEvent(new Event("nyaya:signedout"));
+  }
   if (!res.ok) throw new Error(body?.error || `Request failed (${res.status})`);
   return body;
 }
 
+const jobId = () => (globalThis.crypto?.randomUUID?.() ?? `job-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`);
+
 export const api = {
+  // POST that reports live progress while it runs: the server tracks the job
+  // named in x-nyaya-job, and this polls it until the response arrives.
+  postTracked: (url, data = {}, onProgress = () => {}) => {
+    const id = jobId();
+    let done = false;
+    const req = fetch(url, { method: "POST", headers: headers({ "Content-Type": "application/json", "x-nyaya-job": id }), body: JSON.stringify(data) })
+      .then(handle)
+      .finally(() => { done = true; });
+    (async () => {
+      while (!done) {
+        await new Promise((r) => setTimeout(r, 600));
+        if (done) break;
+        try {
+          const res = await fetch(`/api/jobs/${id}`, { headers: headers() });
+          if (res.ok && !done) onProgress(await res.json());
+        } catch {
+          /* progress is best-effort */
+        }
+      }
+    })();
+    return req;
+  },
   get: (url) => fetch(url, { headers: headers() }).then(handle),
   post: (url, data = {}) => fetch(url, { method: "POST", headers: headers({ "Content-Type": "application/json" }), body: JSON.stringify(data) }).then(handle),
   patch: (url, data = {}) => fetch(url, { method: "PATCH", headers: headers({ "Content-Type": "application/json" }), body: JSON.stringify(data) }).then(handle),
