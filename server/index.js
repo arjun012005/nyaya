@@ -33,6 +33,8 @@ import * as chat from "./chat.js";
 import * as delta from "./delta.js";
 import * as law from "./law.js";
 import * as office from "./office.js";
+import * as suppression from "./suppression.js";
+import * as rejected from "./rejected.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 8787);
@@ -210,6 +212,14 @@ app.get("/api/office", (req, res) => {
 });
 
 // Law text for a citation chip (law is public; any signed-in user may read it).
+// Find law to link to an element: a citation ("Penal Code 459") or words.
+app.get("/api/cases/:id/law-search", wrap((req, res) => {
+  const c = need("cases", req.params.id);
+  const q = String(req.query.q ?? "").trim().slice(0, 200);
+  if (!q) return res.json([]);
+  res.json(law.resolveCitation(q, [...new Set([c.lawState || "CA", "US"])].filter((j) => law.library(j))));
+}));
+
 app.get("/api/law/:id", wrap((req, res) => {
   const ref = law.lawRefs([req.params.id])[req.params.id] ?? store.all("lawCache").flatMap((x) => x.passages ?? []).find((p) => p.id === req.params.id);
   if (!ref) throw Object.assign(new Error("No such law passage."), { status: 404 });
@@ -230,6 +240,17 @@ function live(collection, caseId) {
 }
 function removedItems(caseId) {
   return Object.fromEntries(Object.keys(actions.REMOVABLE).map((col) => [col, store.all(col, { caseId }).filter((x) => !actions.isLive(x))]));
+}
+
+// The statute text behind an element of a charge: set when an attorney adds a
+// charge's elements to the matrix, or linked by hand. Elements added before
+// links were kept get theirs from the checklist the analysis used.
+function issueLaw(i) {
+  if (Array.isArray(i.lawIds)) return i;
+  if (i.origin?.via !== "possible_charges") return { ...i, lawIds: [] };
+  const state = store.get("chargeAnalyses", i.origin.analysisId)?.state ?? "CA";
+  const el = law.checklists(state)?.offenses.find((o) => o.id === i.origin.offenseId)?.elements.find((e) => e.id === i.origin.elementId);
+  return { ...i, lawIds: (el?.law ?? []).filter((id) => law.lawPassage(id)) };
 }
 
 function caseData(caseId) {
@@ -316,7 +337,7 @@ app.get("/api/cases/:id", wrap((req, res) => {
     sources: store.all("sources", { caseId }).map((s) => ({ ...s, conversion: conversionFor(s) })),
     assertions: live("assertions", caseId),
     events: live("events", caseId),
-    issues: store.all("issues", { caseId }),
+    issues: store.all("issues", { caseId }).map(issueLaw),
     contradictions: live("contradictions", caseId),
     removed: removedItems(caseId),
     disclosures: store.all("disclosures", { caseId }),
@@ -768,6 +789,9 @@ app.patch("/api/admin/users/:id", wrap((req, res) => {
   for (const k of ["name", "role"]) if (req.body[k] != null) patch[k] = String(req.body[k]).trim().slice(0, 80) || u[k];
   if (req.body.admin != null) patch.admin = !!req.body.admin;
   if (req.body.active != null) patch.active = !!req.body.active;
+  // Re-enabled after being switched off (for inactivity or by hand): start the
+  // inactivity clock again, or the hourly check would switch it off at once.
+  if (patch.active === true && !u.active) Object.assign(patch, { reactivatedAt: new Date().toISOString(), disabledReason: null, disabledAt: null });
   // A new identity, or unlinking, means the next single sign-on links afresh.
   if (req.body.ssoId !== undefined && (req.body.ssoId || null) !== (u.ssoId ?? null)) Object.assign(patch, { ssoId: cleanSsoId(req.body.ssoId), ssoSubject: null });
   if (req.body.unlinkSso) patch.ssoSubject = null;
@@ -1137,22 +1161,33 @@ app.post("/api/sources/:id/analyze", wrap(async (req, res) => {
   const { sources, passages } = liveData(c.id);
   const spend = newSpend();
   const result = await metered(c.id, "extraction", actor(req), () => ai.extractFromSource({ caseRec: c, sources, source: s, passages }), spend);
-  const existingText = new Set(store.all("assertions", { caseId: c.id }).map((a) => a.text.toLowerCase()));
+  const priorA = store.all("assertions", { caseId: c.id });
+  const existingText = new Set(priorA.map((a) => a.text.toLowerCase()));
+  const rejectedText = new Set(priorA.filter((a) => a.status === "rejected" || !actions.isLive(a)).map((a) => a.text.toLowerCase()));
+  // Events already in the case (same title, date and time) are not added again;
+  // one a person rejected or removed stays rejected.
+  const priorE = store.all("events", { caseId: c.id });
+  const eventKeys = new Set(priorE.map(rejected.eventKey));
+  const rejectedEvents = new Set(priorE.filter((e) => e.state === "rejected" || !actions.isLive(e)).map(rejected.eventKey));
   const method = result.mode === "claude" ? "ai" : "heuristic";
   let nA = 0;
   let nE = 0;
+  let skippedRejected = 0;
   for (const a of result.assertions) {
-    if (existingText.has(a.text.toLowerCase())) continue;
+    if (existingText.has(a.text.toLowerCase())) { if (rejectedText.has(a.text.toLowerCase())) skippedRejected++; continue; }
     store.insert("assertions", { caseId: c.id, text: a.text, attributedTo: a.attributed_to, kind: a.kind, method, model: result.model, confidence: a.confidence, support: a.passage_ids, conflicts: [], status: "unreviewed", history: [], createdAt: new Date().toISOString(), createdBy: actor(req).name, fromSource: s.id }, { persist: false });
     nA++;
   }
   for (const e of result.events) {
+    const k = rejected.eventKey(e);
+    if (eventKeys.has(k)) { if (rejectedEvents.has(k)) skippedRejected++; continue; }
+    eventKeys.add(k);
     store.insert("events", { caseId: c.id, title: e.title, date: e.date, time: e.time, supports: e.passage_ids.map((id) => ({ passageId: id, claimedTime: e.time_text })), state: "unreviewed", location: e.location, actors: e.actors, note: "", method, model: result.model, createdAt: new Date().toISOString(), createdBy: actor(req).name, fromSource: s.id }, { persist: false });
     nE++;
   }
-  store.audit(c.id, actor(req), "source.analyzed", s.id, { mode: result.mode, model: result.model, assertions: nA, events: nE }, { persist: false });
+  store.audit(c.id, actor(req), "source.analyzed", s.id, { mode: result.mode, model: result.model, assertions: nA, events: nE, skippedRejected }, { persist: false });
   store.save();
-  res.json({ mode: result.mode, model: result.model, assertions: nA, events: nE, cost: spendOut(spend) });
+  res.json({ mode: result.mode, model: result.model, assertions: nA, events: nE, skippedRejected, cost: spendOut(spend) });
 }));
 
 // ---------------------------------------------------------------------------
@@ -1258,17 +1293,28 @@ app.post("/api/cases/:id/contradictions/scan", wrap(async (req, res) => {
   const existing = store.all("contradictions", { caseId: c.id });
   const key = (a, b) => [a, b].sort().join("|");
   const seen = new Set(existing.map((x) => key(x.a, x.b)));
+  // The same two statements under new passage ids (a replaced document) are
+  // the same contradiction: one a person reviewed or removed stays decided.
+  const ptext = (id) => store.get("passages", id)?.text ?? "";
+  const fpOf = (x) => x.fp ?? rejected.pairKey(ptext(x.a), ptext(x.b));
+  const decided = new Set(existing.filter((x) => x.disposition !== "open" || !actions.isLive(x)).map(fpOf));
+  const pending = new Set(existing.filter((x) => x.disposition === "open" && actions.isLive(x)).map(fpOf));
   let added = 0;
+  let alreadyReviewed = 0;
   for (const x of result.contradictions) {
     if (seen.has(key(x.passage_a, x.passage_b))) continue;
     seen.add(key(x.passage_a, x.passage_b));
-    store.insert("contradictions", { caseId: c.id, a: x.passage_a, b: x.passage_b, category: x.category, description: x.description, minor: Boolean(x.minor), disposition: "open", rationale: "", reviewer: null, reviewedAt: null, method: result.mode === "claude" ? "ai" : "heuristic", model: result.model, createdAt: new Date().toISOString(), createdBy: actor(req).name }, { persist: false });
+    const fp = rejected.pairKey(ptext(x.passage_a), ptext(x.passage_b));
+    if (decided.has(fp)) { alreadyReviewed++; continue; }
+    if (pending.has(fp)) continue;
+    pending.add(fp);
+    store.insert("contradictions", { caseId: c.id, a: x.passage_a, b: x.passage_b, fp, category: x.category, description: x.description, minor: Boolean(x.minor), disposition: "open", rationale: "", reviewer: null, reviewedAt: null, method: result.mode === "claude" ? "ai" : "heuristic", model: result.model, createdAt: new Date().toISOString(), createdBy: actor(req).name }, { persist: false });
     added++;
   }
   const scope = incremental ? "incremental" : "full";
-  store.audit(c.id, actor(req), "contradictions.scanned", c.id, { mode: result.mode, model: result.model, found: result.contradictions.length, added, scope, sourcesChecked: incremental ? changed.length : processed.length, minor: result.minor ?? 0 }, { persist: false });
+  store.audit(c.id, actor(req), "contradictions.scanned", c.id, { mode: result.mode, model: result.model, found: result.contradictions.length, added, alreadyReviewed, scope, sourcesChecked: incremental ? changed.length : processed.length, minor: result.minor ?? 0 }, { persist: false });
   store.save();
-  res.json({ mode: result.mode, model: result.model, found: result.contradictions.length, added, scope, sourcesChecked: incremental ? changed.length : processed.length, minor: result.minor ?? 0, note: result.note ?? null, cost: spendOut(spend) });
+  res.json({ mode: result.mode, model: result.model, found: result.contradictions.length, added, alreadyReviewed, scope, sourcesChecked: incremental ? changed.length : processed.length, minor: result.minor ?? 0, note: result.note ?? null, cost: spendOut(spend) });
 }));
 
 app.post("/api/cases/:id/challenge", wrap(async (req, res) => {
@@ -1427,10 +1473,47 @@ app.patch("/api/issues/:id", wrap((req, res) => {
   if (req.body.removeMissing != null) patch.missing = i.missing.filter((_, idx) => idx !== req.body.removeMissing);
   if (req.body.removeQuestion != null) patch.questions = i.questions.filter((_, idx) => idx !== req.body.removeQuestion);
   for (const k of ["label", "description", "authority"]) if (req.body[k] != null) patch[k] = req.body[k];
-  const before = Object.fromEntries(Object.keys(patch).map((k) => [k, i[k]]));
+  // Statute text for the element: only passages in Nyaya's law library.
+  if (req.body.addLaw != null || req.body.removeLaw != null) {
+    const current = issueLaw(i).lawIds;
+    if (req.body.addLaw != null) {
+      const id = String(req.body.addLaw);
+      if (!law.lawPassage(id)) throw bad("That law passage is not in Nyaya's law library.");
+      patch.lawIds = current.includes(id) ? current : [...current, id];
+    } else patch.lawIds = current.filter((id) => id !== String(req.body.removeLaw));
+  }
+  const before = Object.fromEntries(Object.keys(patch).map((k) => [k, k === "lawIds" ? issueLaw(i).lawIds : i[k]]));
   store.update("issues", i.id, patch);
   store.audit(i.caseId, actor(req), "issue.updated", i.id, { before, after: patch });
   res.json(i);
+}));
+
+// ---------------------------------------------------------------------------
+// Suppression checklist: stops, arrests, searches, statements and
+// identifications the record shows, with the facts to confirm. Offline and
+// free; a person's decision on each item is kept on the case.
+
+app.get("/api/cases/:id/suppression", wrap((req, res) => {
+  const c = need("cases", req.params.id);
+  res.json({ ...suppression.review({ caseRec: c, passages: liveData(c.id).passages }), decisions: suppression.DECISIONS });
+}));
+
+app.patch("/api/cases/:id/suppression/:item", wrap((req, res) => {
+  const c = need("cases", req.params.id);
+  const itemId = req.params.item;
+  if (!suppression.itemExists(c.lawState, itemId)) throw bad("No such checklist item.");
+  const status = String(req.body?.status ?? "");
+  if (!suppression.DECISIONS[status]) throw bad(`status must be one of: ${Object.keys(suppression.DECISIONS).join(", ")}`);
+  const note = String(req.body?.note ?? "").trim().slice(0, 2000);
+  if (status !== "open" && status !== "checked" && !note) throw bad("Add a short note saying why.");
+  const who = actor(req);
+  const before = c.suppression?.[itemId] ?? null;
+  const next = { ...(c.suppression ?? {}) };
+  if (status === "open") delete next[itemId];
+  else next[itemId] = { status, note, by: who.name, role: who.role, at: new Date().toISOString(), passageIds: suppression.raisingPassages({ caseRec: c, passages: liveData(c.id).passages }, itemId) };
+  store.update("cases", c.id, { suppression: next });
+  store.audit(c.id, who, "suppression.reviewed", itemId, { before: before ? { status: before.status, note: before.note } : null, after: { status, note } });
+  res.json({ ...suppression.review({ caseRec: store.get("cases", c.id), passages: liveData(c.id).passages }), decisions: suppression.DECISIONS });
 }));
 
 // ---------------------------------------------------------------------------
@@ -1473,6 +1556,7 @@ app.post("/api/charge-analyses/:id/adopt", wrap((req, res) => {
     const links = rel ? el.passageIds.filter((id) => live.has(id)).map((passageId) => ({ passageId, relation: rel })) : [];
     const issue = store.insert("issues", {
       caseId: c.id, kind: "element", label: `${ch.name}: element ${i + 1}`, description: el.text, authority, links,
+      lawIds: (law.checklists(a.state)?.offenses.find((o) => o.id === ch.offenseId)?.elements.find((e) => e.id === el.id)?.law ?? []).filter((id) => law.lawPassage(id)),
       missing: el.status === "missing" ? [el.note || "The record does not address this element."] : [],
       questions: el.status === "disputed" ? [`Disputed: ${el.note}`] : [],
       origin: { via: "possible_charges", analysisId: a.id, offenseId: ch.offenseId, elementId: el.id, status: el.status, mode: a.mode, model: a.model },
@@ -2386,7 +2470,7 @@ app.get("/api/cases/:id/passages/search", wrap((req, res) => {
 
 app.get("/api/cases/:id/export/report", wrap((req, res) => {
   const c = need("cases", req.params.id);
-  const bundle = { case: c, ...caseData(c.id), assertions: live("assertions", c.id), events: live("events", c.id), issues: store.all("issues", { caseId: c.id }), contradictions: live("contradictions", c.id), disclosures: store.all("disclosures", { caseId: c.id }) };
+  const bundle = { case: c, ...caseData(c.id), assertions: live("assertions", c.id), events: live("events", c.id), issues: store.all("issues", { caseId: c.id }).map(issueLaw), contradictions: live("contradictions", c.id), disclosures: store.all("disclosures", { caseId: c.id }) };
   store.audit(c.id, actor(req), "export.report", c.id, {});
   // The report is a standalone page built from case text: styles only, no scripts.
   res.set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; sandbox allow-modals allow-popups allow-popups-to-escape-sandbox").type("html").send(renderReport(bundle));

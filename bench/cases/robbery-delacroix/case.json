@@ -794,5 +794,19 @@
         "answer": "Taking personal property from another person or their immediate presence, against their will, by means of force or fear (Pen. Code 211)."
       }
     ]
+  },
+  "suppression": {
+    "note": "Suppression areas the record raises (expected) and areas it does not (absent). Others are neutral: reasonable either way.",
+    "expected": [
+      "SUP-ID",
+      "SUP-ARREST",
+      "SUP-HOME",
+      "SUP-SEARCH",
+      "SUP-WARRANT"
+    ],
+    "absent": [
+      "SUP-CHEMICAL",
+      "SUP-STOP"
+    ]
   }
 }

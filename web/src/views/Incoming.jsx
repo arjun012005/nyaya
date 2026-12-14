@@ -6,6 +6,23 @@ import { ArrowLeft, Archive, FilePen, RotateCcw, Upload } from "lucide-react";
 import { api } from "../api.js";
 import { AiBadge, Cite, Empty, ErrorNote, Modal, Notice, PageHead, Pill, Seg, fmtDate, useAction, useCase } from "../ui.jsx";
 
+// How much a cited authority counts in this case's courts (server/authority.js).
+const WEIGHT_TONE = { binding: "ok", persuasive: "info", not_citable: "bad", depends: "amber", guidance: "muted", unclear: "muted" };
+
+function Authorities({ list }) {
+  if (!list?.length) return null;
+  return (
+    <div className="authority-list small">
+      <ul>
+        {list.map((a, i) => (
+          <li key={i}><Pill tone={WEIGHT_TONE[a.weight]} nodot>{a.label}</Pill> <strong>{a.raw}</strong> <span className="muted">{a.court}. {a.reason}</span></li>
+        ))}
+      </ul>
+      {list.some((a) => a.goodLaw) && <div className="faint tiny">{list.find((a) => a.goodLaw).goodLaw}</div>}
+    </div>
+  );
+}
+
 const ST = {
   supported: ["Supported", "ok"],
   partly_supported: ["Partly supported", "amber"],
@@ -172,6 +189,7 @@ function Detail({ id }) {
             </div>
             <blockquote className="serif in-text">“{c.text}”</blockquote>
             <div className="small muted">{c.explanation}</div>
+            <Authorities list={c.lawCheck?.authorities} />
             {c.review?.note && <div className="small">Note: {c.review.note}</div>}
             {c.reviewHistory?.length > 0 && (
               <details className="small muted">

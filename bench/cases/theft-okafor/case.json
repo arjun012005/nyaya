@@ -410,10 +410,14 @@
         "times": {
           "keywords": [
             [
-              "1626"
+              "1626",
+              "16:26",
+              "4:26"
             ],
             [
-              "1634"
+              "1634",
+              "16:34",
+              "4:34"
             ]
           ],
           "quotes": [
@@ -1021,6 +1025,22 @@
         ],
         "answer": "No. A principal in the theft may be convicted of receiving stolen property under Pen. Code 496(a), but no person may be convicted both of receiving and of the theft of the same property."
       }
+    ]
+  },
+  "suppression": {
+    "note": "Suppression areas the record raises (expected) and areas it does not (absent). Others are neutral: reasonable either way.",
+    "expected": [
+      "SUP-ID",
+      "SUP-MIRANDA",
+      "SUP-PRIVATE",
+      "SUP-ARREST",
+      "SUP-HOME",
+      "SUP-SEARCH"
+    ],
+    "absent": [
+      "SUP-CHEMICAL",
+      "SUP-STOP",
+      "SUP-WARRANT"
     ]
   }
 }

@@ -2,8 +2,9 @@ import React, { useState } from "react";
 import { Plus, X } from "lucide-react";
 import { api } from "../api.js";
 import { HistoryButton } from "../History.jsx";
-import { Cite, ErrorNote, Modal, PageHead, Pill, Quote, useAction, useCase } from "../ui.jsx";
+import { Cite, DraftLawCite, ErrorNote, Modal, PageHead, Pill, Quote, useAction, useCase } from "../ui.jsx";
 import PossibleCharges from "./Charges.jsx";
+import Suppression from "./Suppression.jsx";
 
 function Column({ title, tone, children, count }) {
   return (
@@ -26,6 +27,41 @@ function TextList({ items, onRemove, onAdd, placeholder, busy }) {
         <button className="btn xs" disabled={busy || !v.trim()} onClick={() => { onAdd(v.trim()); setV(""); }}>Add</button>
       </div>
     </>
+  );
+}
+
+// The statute text behind an element, from Nyaya's law library: set when a
+// charge's elements are added, or linked here by citation or words.
+function LawLinks({ i, patch, busy }) {
+  const ctx = useCase();
+  const [q, setQ] = useState("");
+  const [found, setFound] = useState(null);
+  const ids = i.lawIds ?? [];
+  const find = async () => { if (q.trim()) setFound(await api.get(`/api/cases/${ctx.c.id}/law-search?q=${encodeURIComponent(q.trim())}`)); };
+  return (
+    <div className="issue-law">
+      <div className="row wrap">
+        <span className="eyebrow">The law</span>
+        {ids.map((id) => (
+          <span key={id} className="law-chip"><DraftLawCite id={id} /><button className="icon-btn sm" aria-label="Unlink law" title="Unlink law" onClick={() => patch({ removeLaw: id })}><X /></button></span>
+        ))}
+        {!ids.length && <span className="muted small">No statute linked.</span>}
+        <span className="inline-add law-find">
+          <input value={q} placeholder="Link a statute, e.g. Penal Code 459" onChange={(e) => { setQ(e.target.value); setFound(null); }} onKeyDown={(e) => { if (e.key === "Enter") find(); }} />
+          <button className="btn xs" disabled={!q.trim()} onClick={find}>Find</button>
+        </span>
+      </div>
+      {found && (
+        <ul className="law-found small">
+          {found.length ? found.map((f) => (
+            <li key={f.id}>
+              <button className="btn xs" disabled={busy || ids.includes(f.id)} onClick={() => { patch({ addLaw: f.id }); setFound(null); setQ(""); }}>{ids.includes(f.id) ? "Linked" : "Link"}</button>{" "}
+              <strong>{f.citation}</strong>{f.heading ? ` (${f.heading})` : ""}: <span className="muted">{f.text.length >= 300 ? `${f.text}…` : f.text}</span>
+            </li>
+          )) : <li className="muted">Nothing found in Nyaya's law library.</li>}
+        </ul>
+      )}
+    </div>
   );
 }
 
@@ -52,6 +88,7 @@ function IssueBlock({ i }) {
         </div>
         <HistoryButton id={i.id} title={`History: ${i.label}`} />
       </div>
+      <LawLinks i={i} patch={patch} busy={busy} />
       <div className="matrix">
         <Column title="Supporting / relevant" tone="ok" count={sup.length}>{sup.map((l) => <LinkItem key={l.passageId} l={l} />)}{!sup.length && <p className="muted small">None linked.</p>}</Column>
         <Column title="Contrary" tone="bad" count={con.length}>{con.map((l) => <LinkItem key={l.passageId} l={l} />)}{!con.length && <p className="muted small">None linked.</p>}</Column>
@@ -83,6 +120,7 @@ export default function Issues() {
         <button className="btn primary" onClick={() => setOpen(true)}><Plus />Add {pros ? "element / issue" : "issue"}</button>
       </PageHead>
       {pros && ctx.office?.possibleCharges !== false && <PossibleCharges />}
+      <Suppression />
       <p className="muted small">To link evidence, open a source passage and choose “Link to {pros ? "element" : "issue"}”. Statute and element text should be verified against an official source.</p>
       {ctx.issues.map((i) => <IssueBlock key={i.id} i={i} />)}
       {!ctx.issues.length && <p className="muted">Nothing mapped yet.</p>}

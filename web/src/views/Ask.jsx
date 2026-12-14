@@ -239,6 +239,7 @@ function AssistantTurn({ m, onDecided }) {
         </div>
       )}
       {m.proposals?.length > 0 && <div className="proposals">{m.proposals.map((p) => <ProposalCard key={p.id} m={m} p={p} onDecided={onDecided} />)}</div>}
+      {m.alreadyDecidedProposals > 0 && <p className="faint tiny">{m.alreadyDecidedProposals} suggestion{m.alreadyDecidedProposals === 1 ? " was" : "s were"} left out because someone on the case already dismissed, rejected or reviewed {m.alreadyDecidedProposals === 1 ? "it" : "them"}.</p>}
     </div>
   );
 }

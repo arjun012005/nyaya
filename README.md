@@ -99,6 +99,10 @@ The app needs HTTPS (or `localhost`). It never stores case material on the compu
 | Law library | California Penal, Vehicle and Evidence codes (10,116 sections) and federal Title 18 (1,249 sections), from the official sources, with must-prove checklists for 15 common California offenses. When a question in **Ask Nyaya** is about the law, Nyaya adds the matching statutes and cites them as **law chips** you can open to read the text, its source and how current it is. General legal knowledge Nyaya cannot check is labelled **Unverified**. States Nyaya does not store are looked up live from that state's official site and quoted word for word, or not at all. |
 | Law settings | The office sets a **home state** (administrators, from Home); every new case starts with it, and an attorney can change a case's state on its Overview. Each person records their **bar licences**. The Overview warns when the documents point to another state, when nobody on the team is licensed in the case's state, or when that state's law is not stored. |
 | Possible charges (attorneys only) | On the **Elements** screen an attorney can ask for possible charges: Nyaya checks the record against each offense's must-prove list and shows, element by element, what supports it, what cuts against it and what is missing, with strengths, weaknesses, defenses and enhancements. It is a list for review: nothing joins the case until the attorney adds a charge's elements to the matrix. Every request and every adopted charge is in the audit log. An administrator can turn the feature off for the office. |
+| Suppression issues to check | On the **Elements** screen (California cases): a worklist of the stops, arrests, searches, statements, identification procedures and chemical tests the record mentions that the defense may move to suppress, each with the passages that raise it, the facts to confirm (found in the record or not), and the statute text. People mark each area checked, a concern or not an issue (a note is required for the last two); decisions are kept and audited, and new documents that raise an area after its decision are pointed out. Built from the case's own documents, without Claude. It never says whether evidence would be suppressed. |
+| Law to evidence | Each element shows **the statute text behind it**: set automatically when a charge's elements are added, or linked by typing a citation ("Penal Code 459") or words. Only law in Nyaya's library can be linked. The case report prints the law under each element. |
+| Binding vs persuasive authority | In **Incoming documents**, each case, statute or jury instruction the other side cites is labelled with its weight in the case's own courts: binding, persuasive only, may not be citable (unpublished California opinions), depends, guidance, or unclear. Worked out from the citation alone; Nyaya never claims a case is still good law. |
+| Remembers what was turned down | A contradiction someone reviewed is not flagged again when documents are re-scanned or replaced; re-analysing a source adds no duplicate events and leaves out events and assertions someone rejected; Ask Nyaya does not re-suggest a card someone dismissed. Each tells you how many it left out. |
 
 Click any **¶ citation chip** anywhere to open the source viewer at that passage. From a passage you can create an assertion, link it to an element, attach it to a timeline event, or queue it for disclosure review.
 
@@ -137,6 +141,11 @@ server/
   ai.js       Claude (structured output, citation validation) + offline fallbacks
   export.js   case report HTML and CSV
   seed.js     fictional demo cases
+  law.js      law library, checklists, citation lookup
+  suppression.js  suppression issues checklist (offline)
+  authority.js    binding vs persuasive weight of cited authority
+  rejected.js     fingerprints for remembering turned-down items
+  compliance.js   retention, SIEM forwarding, inactive accounts, compliance report
 web/src/
   App.jsx, SourceDrawer.jsx, ui.jsx, views/*.jsx, styles.css
   install.js          installing as an app (service worker, install offer)

@@ -316,5 +316,492 @@
     { "id": "EV-DV-STATEMENT", "name": "Statements describing infliction or threat of injury (unavailable declarant)", "law": ["EVID-1370.p1", "EVID-1370.p2", "EVID-1370.p3", "EVID-1370.p4", "EVID-1370.p5", "EVID-1370.p6"] },
     { "id": "EV-DV-PRIOR", "name": "Prior domestic violence evidence", "law": ["EVID-1109.p1"] },
     { "id": "EV-CHARACTER", "name": "Character evidence", "law": ["EVID-1101.p1", "EVID-1101.p2"] }
+  ],
+  "suppressionAbout": "Suppression issues to check: where the record shows a stop, an arrest, a search, a statement by the defendant or an identification procedure, the defense may move to suppress. In California, evidence is excluded only where the United States Constitution requires it (Cal. Const., art. I, § 28, subd. (f)(2)); the motion procedure is Penal Code § 1538.5. Each item lists the facts to confirm. It is a worklist, not a finding that anything would or would not be suppressed. Written by the Nyaya team in plain words; not yet reviewed by a California prosecutor.",
+  "suppression": [
+    {
+      "id": "SUP-STOP",
+      "name": "Stop or detention",
+      "basis": "Fourth Amendment",
+      "why": "A stop or detention needs specific facts suggesting a crime or traffic violation, and it may last only as long as its purpose needs.",
+      "match": [
+        "\\btraffic stop",
+        "\\bpulled (?:him|her|them|the (?:car|vehicle|driver)) over",
+        "\\bstopped the (?:car|vehicle|driver)",
+        "\\bdetain(?:ed|ing)?\\b",
+        "\\bdetention\\b",
+        "\\b(?:activated|turned on) (?:my|the|his|her) (?:emergency )?lights",
+        "\\bpat[- ]?(?:down|searched)",
+        "\\bfrisk"
+      ],
+      "facts": [
+        {
+          "text": "What the officer saw before the stop or detention (the specific reason).",
+          "look": [
+            "crossed|weaving|speeding|ran (?:a|the) red|matched|description|because|no headlights|expired"
+          ]
+        },
+        {
+          "text": "When the stop began and how long it lasted before an arrest or release.",
+          "look": [
+            "\\b\\d{4} hours|\\b\\d{1,2}:\\d{2}"
+          ]
+        },
+        {
+          "text": "Body-worn or dash camera recording of the stop.",
+          "look": [
+            "body-worn|bodycam|dash ?cam|\\bBWC\\b"
+          ]
+        }
+      ],
+      "law": [
+        "PEN-1538.5.p1"
+      ]
+    },
+    {
+      "id": "SUP-ARREST",
+      "name": "Probable cause to arrest",
+      "basis": "Fourth Amendment",
+      "why": "An arrest without a warrant needs probable cause, judged on what the officers knew at the moment of arrest.",
+      "match": [
+        "\\barrest(?:ed|ing)\\b",
+        "\\bunder arrest\\b",
+        "\\btaken into custody\\b",
+        "\\bhandcuff"
+      ],
+      "facts": [
+        {
+          "text": "What the officers knew at the moment of arrest (not facts learned afterwards).",
+          "look": []
+        },
+        {
+          "text": "Whether there was an arrest warrant.",
+          "look": [
+            "\\bwarrant\\b"
+          ]
+        },
+        {
+          "text": "The time and place of the arrest.",
+          "look": [
+            "\\barrested (?:him|her|them|\\w+) at\\b|\\bunder arrest\\b|\\barrested at\\b"
+          ]
+        }
+      ],
+      "law": [
+        "PEN-836.p1"
+      ]
+    },
+    {
+      "id": "SUP-HOME",
+      "name": "Arrest or entry at a home",
+      "basis": "Fourth Amendment",
+      "why": "Entering a home to arrest or search needs a warrant, valid consent or an emergency; officers must also knock and announce before forcing entry.",
+      "match": [
+        "\\b(?:arrested|contacted|detained|located|apprehended)\\b[^.]{0,60}\\b(?:at|in|inside) (?:his|her|their|the) (?:home|house|residence|apartment|bedroom|front door|doorway)",
+        "\\barrested at \\d+[^.]{0,40}\\b(?:Apt|apartment|Court|Lane|Street|Avenue|Road|Drive)\\b",
+        "\\b(?:I|we|officers?|deputies|deputy|detectives?|police) (?:then )?(?:entered|went into|forced|kicked)[^.]{0,40}\\b(?:home|house|residence|apartment|room|door)\\b",
+        "\\bfound in (?:his|her|their|the) (?:bedroom|apartment|home|house|residence)\\b"
+      ],
+      "facts": [
+        {
+          "text": "Where the defendant was when contacted or arrested: inside the home, at the doorway, or outside.",
+          "look": [
+            "front door|doorway|porch|driveway|inside|outside|bedroom"
+          ]
+        },
+        {
+          "text": "Whether officers had a warrant, consent to enter, or an emergency.",
+          "look": [
+            "\\bwarrant\\b|consent|permission|emergency|exigen"
+          ]
+        },
+        {
+          "text": "Whether officers knocked and announced before any forced entry.",
+          "look": [
+            "knock|announce"
+          ]
+        }
+      ],
+      "law": [
+        "PEN-844.p1"
+      ]
+    },
+    {
+      "id": "SUP-SEARCH",
+      "name": "Search without a warrant",
+      "basis": "Fourth Amendment",
+      "why": "A search without a warrant must fit an exception: consent, search incident to arrest, probable cause for a vehicle, an inventory, plain view or an emergency.",
+      "match": [
+        "\\bsearch(?:ed|ing)? (?:him|her|them|the (?:car|vehicle|bag|backpack|trunk|apartment|house|home|room|bedroom|purse|wallet|person))\\b",
+        "\\bsearch of (?:the|his|her|their)\\b",
+        "\\b(?:bag|backpack|purse|pocket|trunk|glove box|car|vehicle)\\b[^.]{0,30}\\bcontained\\b",
+        "\\bfound in (?:his|her|their|the) (?:pocket|bag|backpack|car|vehicle|trunk|bedroom|apartment|home|house|residence|purse)\\b",
+        "\\bpat[- ]?(?:down|searched)",
+        "\\bfrisk",
+        "\\binventory search"
+      ],
+      "facts": [
+        {
+          "text": "What was searched, by whom and when.",
+          "look": [
+            "\\bsearch|\\bfound in\\b|\\bcontained\\b"
+          ]
+        },
+        {
+          "text": "The legal basis: consent, search incident to arrest, probable cause for a vehicle, inventory, plain view or a warrant.",
+          "look": [
+            "consent|incident to|inventory|plain view|\\bwarrant\\b|probable cause"
+          ]
+        },
+        {
+          "text": "Whether the search came before or after the arrest.",
+          "look": [
+            "\\barrest"
+          ]
+        }
+      ],
+      "law": [
+        "PEN-833.p1",
+        "PEN-1538.5.p1"
+      ]
+    },
+    {
+      "id": "SUP-WARRANT",
+      "name": "Search or arrest warrant",
+      "basis": "Fourth Amendment; Penal Code §§ 1523-1534",
+      "why": "A warrant needs probable cause shown in a sworn affidavit and a particular description of what may be searched or seized; officers must stay within it and serve it properly.",
+      "match": [
+        "\\bsearch warrant",
+        "\\barrest warrant",
+        "\\bunder a warrant",
+        "\\bwith a warrant",
+        "\\bwarrant was (?:issued|signed|served|executed)",
+        "\\baffidavit\\b",
+        "\\bexecuted the warrant"
+      ],
+      "facts": [
+        {
+          "text": "The warrant itself, the affidavit, and the judge's signature and date.",
+          "look": [
+            "affidavit|signed|issued"
+          ]
+        },
+        {
+          "text": "What the warrant allowed, compared with what officers actually searched and took.",
+          "look": [
+            "return|inventory|described|scope"
+          ]
+        },
+        {
+          "text": "When and how it was served (time, knock and announce).",
+          "look": [
+            "served|executed|knock"
+          ]
+        }
+      ],
+      "law": [
+        "PEN-1525.p1",
+        "PEN-1531.p1",
+        "PEN-1534.p1"
+      ]
+    },
+    {
+      "id": "SUP-CONSENT",
+      "name": "Consent",
+      "basis": "Fourth Amendment",
+      "why": "Consent must be voluntary, given by someone with authority over the place or item, and the search must stay within what was agreed.",
+      "match": [
+        "\\bconsent(?:ed|s)? to (?:a |the )?search",
+        "\\bgave (?:us |me |officers? )?(?:verbal |written )?(?:consent|permission) to (?:search|enter|look)",
+        "\\b(?:allowed|let) (?:us|me|officers?|the officers?|deputies) (?:to )?(?:search|enter|look|come in)",
+        "\\bconsent form",
+        "\\bconsented\\b"
+      ],
+      "facts": [
+        {
+          "text": "Who consented, and whether that person had authority over the place or item.",
+          "look": [
+            "consent|permission"
+          ]
+        },
+        {
+          "text": "Whether the consent was voluntary and what it covered.",
+          "look": []
+        },
+        {
+          "text": "Whether the consent is recorded (signed form, body-worn camera).",
+          "look": [
+            "consent form|body-worn|recorded|recording"
+          ]
+        }
+      ],
+      "law": [
+        "PEN-1538.5.p1"
+      ]
+    },
+    {
+      "id": "SUP-PHONE",
+      "name": "Phone and electronic data",
+      "basis": "Fourth Amendment; California Electronic Communications Privacy Act",
+      "why": "Getting data from the defendant's phone or accounts normally needs a warrant or another basis allowed by Penal Code § 1546.1; a witness who hands over their own messages is a different situation.",
+      "match": [
+        "\\bphone extraction",
+        "\\bextraction\\b",
+        "\\bcell(?:ular)? phone (?:records|search|download)",
+        "\\btext messages\\b",
+        "\\bscreenshots?\\b",
+        "\\bsocial media\\b",
+        "\\blocation data\\b",
+        "\\bcell site\\b",
+        "\\bgeofence\\b"
+      ],
+      "facts": [
+        {
+          "text": "Whose device or account it is, and how police got the data (given by its owner, consent or warrant).",
+          "look": [
+            "provided by|produced by|consent|\\bwarrant\\b|device"
+          ]
+        },
+        {
+          "text": "For the defendant's own device or accounts: a warrant or another basis under Penal Code § 1546.1.",
+          "look": [
+            "\\bwarrant\\b"
+          ]
+        }
+      ],
+      "law": [
+        "PEN-1546.1.p1"
+      ]
+    },
+    {
+      "id": "SUP-MIRANDA",
+      "name": "Statements by the defendant: Miranda",
+      "basis": "Fifth Amendment",
+      "why": "Statements made in answer to police questioning while in custody can be used in the prosecution's case only after Miranda warnings and a valid waiver; questioning must stop if the person asks for a lawyer or to stay silent.",
+      "match": [
+        "\\bmiranda\\b",
+        "\\badvised (?:him|her|them) of (?:his|her|their) rights",
+        "\\bwaived\\b",
+        "\\binterview room\\b",
+        "\\brecorded interview\\b",
+        "\\binterrogat",
+        "{D}\\b[^.]{0,30}\\b(?:stated|said|told|admitted|denied|declined to make a statement|explained)\\b"
+      ],
+      "facts": [
+        {
+          "text": "Whether the defendant was in custody when questioned (under arrest, handcuffed, in a patrol car or an interview room).",
+          "look": [
+            "\\barrest|custody|handcuff|patrol car|interview room"
+          ]
+        },
+        {
+          "text": "Whether the statement answered police questions or was volunteered.",
+          "look": [
+            "\\basked\\b|question|^Q\\."
+          ]
+        },
+        {
+          "text": "Whether Miranda warnings came before the questioning, and whether there was a waiver.",
+          "look": [
+            "miranda|advis|waiv"
+          ]
+        },
+        {
+          "text": "Whether the defendant asked for a lawyer or to stay silent, and whether questioning stopped.",
+          "look": [
+            "lawyer|attorney|declined to make a statement|remain silent|invok"
+          ]
+        }
+      ],
+      "law": []
+    },
+    {
+      "id": "SUP-VOLUNTARY",
+      "name": "Statements by the defendant: voluntariness",
+      "basis": "Fourteenth Amendment (due process)",
+      "why": "A statement must be voluntary. Intoxication, injury, promises, threats or very long questioning do not by themselves make it involuntary, but they are what the defense will point to.",
+      "requires": [
+        "SUP-MIRANDA"
+      ],
+      "withDefendant": true,
+      "match": [
+        "\\bodor of (?:an )?alcohol",
+        "\\bslurred\\b",
+        "\\bintoxicated\\b",
+        "\\bunder the influence\\b",
+        "\\bpromised\\b",
+        "\\bthreatened (?:him|her|them) with\\b",
+        "\\bin pain\\b",
+        "\\bhospital\\b",
+        "\\bmedication\\b"
+      ],
+      "facts": [
+        {
+          "text": "The defendant's condition (intoxication, injury, medication) when the statement was made.",
+          "look": [
+            "odor|slurred|intoxicated|injur|hospital|medication"
+          ]
+        },
+        {
+          "text": "Any promises, threats or pressure, and how long the questioning lasted.",
+          "look": [
+            "promise|threat|\\bhours? of questioning"
+          ]
+        }
+      ],
+      "law": []
+    },
+    {
+      "id": "SUP-ID",
+      "name": "Eyewitness identification procedure",
+      "basis": "Fourteenth Amendment (due process); Penal Code § 859.7",
+      "why": "An identification from an unnecessarily suggestive procedure can be challenged. California requires blind administration, standard instructions and a confidence statement recorded in the witness's own words for photo and live lineups.",
+      "match": [
+        "\\blineup\\b",
+        "\\bline-up\\b",
+        "\\bphoto array\\b",
+        "\\bsix-pack\\b",
+        "\\bsix photo(?:graph)?s\\b",
+        "\\bsix-photo\\b",
+        "\\bshow-?up\\b",
+        "\\bsingle photo\\b",
+        "\\bfield identification\\b",
+        "\\bphotographs were shown\\b"
+      ],
+      "facts": [
+        {
+          "text": "The type of procedure (photo lineup, live lineup, show-up) and why it was used.",
+          "look": [
+            "lineup|show-?up|photo"
+          ]
+        },
+        {
+          "text": "Whether the person running it did not know who the suspect was (blind administration).",
+          "look": [
+            "double-blind|blind|did not know which|didn't know which"
+          ]
+        },
+        {
+          "text": "The instructions given (the person may or may not be there).",
+          "look": [
+            "may or may not"
+          ]
+        },
+        {
+          "text": "The witness's confidence, recorded in the witness's own words at the time.",
+          "look": [
+            "\\bsure\\b|certain|confiden|positive|looks like"
+          ]
+        },
+        {
+          "text": "Whether the procedure was recorded.",
+          "look": [
+            "\\brecorded\\b|video|audio"
+          ]
+        }
+      ],
+      "law": [
+        "PEN-859.7.p1"
+      ]
+    },
+    {
+      "id": "SUP-CHEMICAL",
+      "name": "Chemical test (DUI)",
+      "basis": "Fourth Amendment; Vehicle Code § 23612",
+      "why": "The evidential test must follow a lawful arrest and the implied-consent advisement; a blood draw needs consent, a warrant or an emergency.",
+      "match": [
+        "\\bblood draw",
+        "\\bblood (?:sample|test|was drawn)",
+        "\\bbreath test",
+        "\\bpreliminary alcohol screening",
+        "\\bPAS\\b",
+        "\\bintoxilyzer",
+        "\\bbreathalyzer",
+        "\\bBAC\\b",
+        "\\bchemical test",
+        "\\bimplied consent"
+      ],
+      "facts": [
+        {
+          "text": "The basis for the arrest before the evidential test.",
+          "look": [
+            "\\barrest"
+          ]
+        },
+        {
+          "text": "The implied-consent advisement and, for blood, consent or a warrant.",
+          "look": [
+            "advis|admonition|consent|\\bwarrant\\b"
+          ]
+        },
+        {
+          "text": "The preliminary screening (PAS) advisement and the timing of each test.",
+          "look": [
+            "\\bPAS\\b|preliminary"
+          ]
+        }
+      ],
+      "law": [
+        "VEH-23612.p1"
+      ]
+    },
+    {
+      "id": "SUP-PRIVATE",
+      "name": "Detention or search by a private person",
+      "basis": "Fourth Amendment (state action)",
+      "why": "A store employee or other private person is not bound by the Fourth Amendment unless acting for the police; the question is what they did and when the police became involved.",
+      "match": [
+        "\\bloss prevention\\b",
+        "\\bsecurity (?:guard|officer)\\b",
+        "\\bstore security\\b",
+        "\\bcitizen'?s arrest\\b",
+        "\\bprivate person\\b",
+        "\\bbouncer\\b"
+      ],
+      "facts": [
+        {
+          "text": "What the private person did (detained, searched, took property) and when the police became involved.",
+          "look": [
+            "grabbed|detained|searched|held|followed"
+          ]
+        },
+        {
+          "text": "Whether the private person acted at police direction.",
+          "look": [
+            "at the direction|asked by (?:the )?police|at the request"
+          ]
+        }
+      ],
+      "law": []
+    },
+    {
+      "id": "SUP-COUNSEL",
+      "name": "Right to counsel",
+      "basis": "Sixth Amendment; Fifth Amendment",
+      "why": "After charges are filed, or after the defendant asks for a lawyer, police questioning about the charged offense is restricted.",
+      "match": [
+        "\\b(?:asked|requested|wants?|wanted) (?:for )?(?:a |an |his |her )?(?:lawyer|attorney)\\b",
+        "\\bpublic defender\\b",
+        "\\barraign",
+        "\\brepresented by\\b",
+        "\\bdefense counsel\\b",
+        "\\binvoked\\b"
+      ],
+      "facts": [
+        {
+          "text": "When charges were filed or the defendant was arraigned, compared with any later questioning.",
+          "look": [
+            "arraign|charged|complaint"
+          ]
+        },
+        {
+          "text": "Whether the defendant asked for a lawyer, and what happened next.",
+          "look": [
+            "lawyer|attorney"
+          ]
+        }
+      ],
+      "law": []
+    }
   ]
 }

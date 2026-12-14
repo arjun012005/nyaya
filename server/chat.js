@@ -5,6 +5,7 @@ import * as ai from "./ai.js";
 import * as actions from "./actions.js";
 import { usageCost } from "./pricing.js";
 import { bad } from "./actions.js";
+import { pairKey } from "./rejected.js";
 
 export function workProduct(caseId) {
   const c = store.get("cases", caseId);
@@ -18,6 +19,25 @@ export function workProduct(caseId) {
 }
 
 const short = (s, n = 90) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
+const lower = (s) => String(s ?? "").trim().toLowerCase();
+
+// What people on the case already turned down: rejected or removed events
+// and assertions, reviewed or removed contradictions, and dismissed cards.
+// Nyaya does not suggest them again.
+function decidedMemory(caseId) {
+  const ptext = (id) => store.get("passages", id)?.text ?? "";
+  const ev = store.all("events", { caseId }).filter((e) => e.state === "rejected" || !actions.isLive(e));
+  const as = store.all("assertions", { caseId }).filter((a) => a.status === "rejected" || !actions.isLive(a));
+  const cx = store.all("contradictions", { caseId }).filter((x) => x.disposition !== "open" || !actions.isLive(x));
+  const dismissed = store.all("messages", { caseId }).flatMap((m) => m.proposals ?? []).filter((p) => p.status === "dismissed");
+  return {
+    eventTitles: new Set(ev.map((e) => lower(e.title))),
+    assertionTexts: new Set(as.map((a) => lower(a.text))),
+    cxPairs: new Set(cx.map((x) => x.fp ?? pairKey(ptext(x.a), ptext(x.b)))),
+    summaries: new Set(dismissed.map((p) => lower(p.summary))),
+    ptext,
+  };
+}
 
 // Validate what the model (or the offline rules) proposed against the live
 // case. Anything that does not resolve to real passages, tables or allowed
@@ -26,6 +46,8 @@ export function normalizeProposals(raw, caseId, wp) {
   const inCase = (id) => store.get("passages", id)?.caseId === caseId;
   const out = [];
   let dropped = 0;
+  let alreadyDecided = 0;
+  const decided = decidedMemory(caseId);
   for (const p of raw ?? []) {
     let payload = null;
     let before = null;
@@ -37,6 +59,7 @@ export function normalizeProposals(raw, caseId, wp) {
       const time = /^([01]\d|2[0-3]):[0-5]\d$/.test(p.time ?? "") ? p.time : "";
       const date = /^\d{4}-\d{2}-\d{2}$/.test(p.date ?? "") ? p.date : "";
       if (wp.events.some((e) => e.title.toLowerCase() === p.title.trim().toLowerCase())) { dropped++; continue; }
+      if (decided.eventTitles.has(lower(p.title))) { alreadyDecided++; continue; }
       payload = { title: p.title.trim().slice(0, 200), date, time, passageId: ids[0], claimedTime: p.time_text ?? "" };
       passageIds = [ids[0]];
       summary = `Add to timeline: ${short(payload.title)}${time ? ` (${time})` : ""}`;
@@ -44,6 +67,7 @@ export function normalizeProposals(raw, caseId, wp) {
       const ids = (p.passage_ids ?? []).filter(inCase);
       if (!p.text?.trim() || !ids.length) { dropped++; continue; }
       if (wp.assertions.some((a) => a.text.toLowerCase() === p.text.trim().toLowerCase())) { dropped++; continue; }
+      if (decided.assertionTexts.has(lower(p.text))) { alreadyDecided++; continue; }
       payload = { text: p.text.trim(), attributedTo: p.attributed_to ?? "", support: ids, kind: "fact" };
       passageIds = ids;
       summary = `Add to assertion ledger: ${short(payload.text)}`;
@@ -51,6 +75,7 @@ export function normalizeProposals(raw, caseId, wp) {
       if (!inCase(p.passage_a) || !inCase(p.passage_b) || p.passage_a === p.passage_b || !ai.CX_CATEGORIES.includes(p.category) || !p.description?.trim()) { dropped++; continue; }
       const key = [p.passage_a, p.passage_b].sort().join("|");
       if (wp.contradictions.some((x) => [x.a, x.b].sort().join("|") === key)) { dropped++; continue; }
+      if (decided.cxPairs.has(pairKey(decided.ptext(p.passage_a), decided.ptext(p.passage_b)))) { alreadyDecided++; continue; }
       payload = { a: p.passage_a, b: p.passage_b, category: p.category, description: p.description.trim() };
       passageIds = [p.passage_a, p.passage_b];
       summary = `Flag contradiction: ${short(payload.description)}`;
@@ -110,9 +135,10 @@ export function normalizeProposals(raw, caseId, wp) {
       dropped++;
       continue;
     }
+    if (decided.summaries.has(lower(summary))) { alreadyDecided++; continue; }
     out.push({ id: `PR${out.length + 1}`, type: p.type, reason: String(p.reason ?? "").trim(), summary, payload, ...(before ? { before } : {}), passageIds, status: "pending", decidedBy: null, decidedAt: null, note: "", result: null });
   }
-  return { proposals: out, dropped };
+  return { proposals: out, dropped, alreadyDecided };
 }
 
 const EXECUTE = {
@@ -231,8 +257,8 @@ export async function sendMessage({ thread, text, who }) {
   const now = new Date().toISOString();
   const result = await ai.chatTurn({ caseRec: c, sources, passages, workProduct: wp, history, question: text });
   const userMsg = store.insert("messages", { threadId: thread.id, caseId: c.id, role: "user", text, author: who.name, at: now }, { persist: false });
-  const { proposals, dropped } = normalizeProposals(result.proposals, c.id, wp);
-  const reply = { threadId: thread.id, caseId: c.id, role: "assistant", mode: result.mode, model: result.model, usage: result.usage ?? null, cost: usageCost(result.model, result.usage), abstained: result.abstained, sentences: result.sentences, gaps: result.gaps, proposals, droppedProposals: dropped, contextSize: result.contextSize, law: result.law ?? {}, citationsRemoved: result.citationsRemoved ?? [], lawState: result.lawState ?? null, at: new Date().toISOString() };
+  const { proposals, dropped, alreadyDecided } = normalizeProposals(result.proposals, c.id, wp);
+  const reply = { threadId: thread.id, caseId: c.id, role: "assistant", mode: result.mode, model: result.model, usage: result.usage ?? null, cost: usageCost(result.model, result.usage), abstained: result.abstained, sentences: result.sentences, gaps: result.gaps, proposals, droppedProposals: dropped, alreadyDecidedProposals: alreadyDecided, contextSize: result.contextSize, law: result.law ?? {}, citationsRemoved: result.citationsRemoved ?? [], lawState: result.lawState ?? null, at: new Date().toISOString() };
   reply.sourceShas = sourceShas(reply);
   const asst = store.insert("messages", reply, { persist: false });
   const patch = { updatedAt: asst.at };

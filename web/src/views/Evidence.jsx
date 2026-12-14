@@ -167,7 +167,7 @@ export default function Evidence() {
     setMsg(null);
     try {
       const r = await tracked.post(`/api/sources/${s.id}/analyze`);
-      setMsg(`${s.name}: ${r.assertions} assertion and ${r.events} event candidates added for review (${r.mode === "claude" ? `Claude · ${r.model}` : "offline heuristic"}).${costNote(r.cost)}`);
+      setMsg(`${s.name}: ${r.assertions} assertion and ${r.events} event candidates added for review (${r.mode === "claude" ? `Claude · ${r.model}` : "offline heuristic"}).${r.skippedRejected ? ` ${r.skippedRejected} item(s) rejected or removed earlier were not added again.` : ""}${costNote(r.cost)}`);
       await ctx.reload();
     } finally {
       setAnalyzing(null);

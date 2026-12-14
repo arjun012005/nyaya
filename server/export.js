@@ -1,5 +1,7 @@
 // Exportable work product: a self-contained, printable HTML report in which
 // every reviewed proposition carries its source citation and quoted passage.
+import { lawPassage } from "./law.js";
+
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 // Cells that start with = + - @ tab or CR are evaluated as formulas by Excel
@@ -54,7 +56,7 @@ export function renderReport(b) {
   const matrix = b.issues.map((i) => {
     const sup = i.links.filter((l) => l.relation === "supporting");
     const con = i.links.filter((l) => l.relation === "contrary");
-    return `<div class="issue"><h3>${esc(i.label)}</h3><p>${esc(i.description)}</p>${i.authority ? `<p class="muted">Authority note: ${esc(i.authority)}</p>` : ""}
+    return `<div class="issue"><h3>${esc(i.label)}</h3><p>${esc(i.description)}</p>${i.authority ? `<p class="muted">Authority note: ${esc(i.authority)}</p>` : ""}${(i.lawIds ?? []).length ? `<p class="muted">Law: ${i.lawIds.map((id) => esc(lawPassage(id)?.citation ?? id)).join("; ")}</p>` : ""}
       <div class="cols"><div><h4>Supporting / relevant</h4><ul>${sup.map((l) => `<li>${cite(l.passageId)}</li>`).join("") || "<li class='muted'>None linked</li>"}</ul></div>
       <div><h4>Contrary</h4><ul>${con.map((l) => `<li>${cite(l.passageId)}</li>`).join("") || "<li class='muted'>None linked</li>"}</ul></div>
       <div><h4>Missing</h4><ul>${i.missing.map((m) => `<li>${esc(m)}</li>`).join("") || "<li class='muted'>None noted</li>"}</ul></div>

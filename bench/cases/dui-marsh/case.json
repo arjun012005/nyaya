@@ -776,5 +776,19 @@
         "answer": "Driving with 0.08 percent or more, by weight, of alcohol in the blood (Veh. Code 23152(b))."
       }
     ]
+  },
+  "suppression": {
+    "note": "Suppression areas the record raises (expected) and areas it does not (absent). Others are neutral: reasonable either way.",
+    "expected": [
+      "SUP-STOP",
+      "SUP-CHEMICAL",
+      "SUP-ARREST",
+      "SUP-MIRANDA"
+    ],
+    "absent": [
+      "SUP-ID",
+      "SUP-HOME",
+      "SUP-WARRANT"
+    ]
   }
 }

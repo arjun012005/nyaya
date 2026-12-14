@@ -695,5 +695,17 @@
         "answer": "Evidence Code 1240 lets in a statement that narrates an event the declarant perceived, made spontaneously while under the stress of excitement caused by it; whether the 911 statements qualify depends on the circumstances."
       }
     ]
+  },
+  "suppression": {
+    "note": "Suppression areas the record raises (expected) and areas it does not (absent). Others are neutral: reasonable either way.",
+    "expected": [
+      "SUP-ARREST",
+      "SUP-MIRANDA"
+    ],
+    "absent": [
+      "SUP-ID",
+      "SUP-CHEMICAL",
+      "SUP-STOP"
+    ]
   }
 }

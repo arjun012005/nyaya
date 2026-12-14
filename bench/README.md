@@ -61,6 +61,7 @@ Each case's `legal` block adds:
 
 - **Law questions**: cites the governing statute from the law library (critical), states the rule (important), general knowledge is labelled and uncited (minor), shows a citation Nyaya could not verify (critically detrimental).
 - **Possible charges** (asked as an attorney): share of `expectedCharges` listed, share of listed charges that are expected or in `alsoReasonable`, and whether the first listed charge is an expected one.
+- **Suppression checklist** (added 2026-12-14, free, no Claude): each case's `suppression` block lists the areas the record raises (`expected`) and areas it does not (`absent`); areas in neither list are reasonable either way and not scored. The run reports expected areas raised and areas wrongly raised. It does not change the macro F1. First offline run: 25/25 expected areas raised, 0/22 wrongly raised. The keys were set by the Nyaya team, not a prosecutor.
 - **Made-up citations shown**: every citation left in the final text of every answer and charge analysis is re-checked; any that cannot be verified is counted. It should be 0. The count of citations the server removed before showing the answer is printed next to it.
 
 The expected charges were set by the Nyaya team from each case's facts and the 15 offenses in the checklists; they have not been reviewed by a prosecutor. The Kowalski case is battery with serious bodily injury (Pen. Code 243(d)), which is not in the checklists yet, so simple battery is the expected charge there.

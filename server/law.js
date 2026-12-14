@@ -204,6 +204,8 @@ export function checklists(code) {
     offenses: raw.offenses.map((o) => ({ ...o, elements: o.elements.map((e) => ({ ...e, law: resolve(e.law) })), degrees: (o.degrees ?? []).map((d) => ({ ...d, law: resolve(d.law) })), notes: (o.notes ?? []).map((n) => ({ ...n, law: resolve(n.law) })) })),
     enhancements: (raw.enhancements ?? []).map((e) => ({ ...e, law: resolve(e.law) })),
     evidenceRules: (raw.evidenceRules ?? []).map((e) => ({ ...e, law: resolve(e.law) })),
+    suppressionAbout: raw.suppressionAbout ?? "",
+    suppression: (raw.suppression ?? []).map((x) => ({ ...x, law: resolve(x.law) })),
   };
   checklistCache.set(code, list);
   return list;
@@ -222,6 +224,7 @@ export function checklistProblems(code) {
   }
   list.enhancements.forEach((e) => each(e.id, e.law));
   list.evidenceRules.forEach((e) => each(e.id, e.law));
+  list.suppression.forEach((x) => each(x.id, x.law));
   return bad;
 }
 
@@ -320,6 +323,35 @@ export function renderLawLibrary(passages, jurisdiction) {
   });
   const lines = passages.map((p) => `<law id="${esc(p.id)}" citation="${esc(p.citation)}" heading="${esc(p.heading)}">${esc(p.text)}</law>`);
   return `<law_library case_jurisdiction="${esc(jurisdictionName(jurisdiction))}" currency="${esc(srcs.join("; "))}">\n${lines.join("\n")}\n</law_library>`;
+}
+
+// A citation typed by a person ("Penal Code 459", "PC 245(a)(1)", "Veh. Code
+// § 23152(b)") -> law passages in the stored libraries. A subdivision picks
+// the paragraph that starts with it; otherwise the section's first paragraph.
+// Text that is not a citation falls back to a search of the law text.
+export function resolveCitation(text, codes, k = 6) {
+  const out = [];
+  const add = (p) => { if (p && !out.some((x) => x.id === p.id)) out.push(p); };
+  for (const c of findCitations(text)) {
+    if (c.kind !== "statute" || c.other) continue;
+    const sub = (c.raw.match(/\(([a-z0-9]{1,4})\)/i) ?? [])[1];
+    for (const cand of c.candidates) {
+      const jurs = cand.jur ? [cand.jur] : codes;
+      for (const j of jurs) {
+        const lib = library(j);
+        if (!lib) continue;
+        const keys = cand.jur ? [cand.key] : [...lib.sections.keys()].filter((key) => key.endsWith(`-${cand.key}`));
+        for (const key of keys) {
+          const sec = lib.sections.get(key);
+          if (!sec) continue;
+          const paras = sec.passageIds.map((id) => lib.byId.get(id));
+          add((sub && paras.find((p) => p.text.trim().toLowerCase().startsWith(`(${sub.toLowerCase()})`))) || paras[0]);
+        }
+      }
+    }
+  }
+  if (!out.length) for (const r of searchLaw(codes, text, k)) add(r.passage);
+  return out.slice(0, k).map((p) => ({ id: p.id, citation: p.citation, heading: p.heading, text: p.text.slice(0, 300) }));
 }
 
 export function lawRefs(ids) {

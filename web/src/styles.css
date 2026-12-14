@@ -1116,6 +1116,16 @@ input[type="checkbox"], input[type="radio"] { width: auto; flex: none; }
 .check-label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
 .office-settings .kv select { max-width: 200px; }
 .cx-minor { margin-top: 18px; }
+.issue-law { margin: 4px 0 10px; }
+.issue-law .row { gap: 8px; align-items: center; }
+.law-chip { display: inline-flex; align-items: center; gap: 2px; }
+.law-find { margin-left: auto; }
+.law-find input { min-width: 240px; }
+.law-found { margin: 6px 0 0 0; padding-left: 0; list-style: none; }
+.law-found li { margin-bottom: 6px; }
+.authority-list { margin: 6px 0; }
+.authority-list ul { list-style: none; padding: 0; margin: 0; }
+.authority-list li { margin-bottom: 4px; }
 
 /* System use notification on the sign-in card */
 .signin-notice { font-size: 12px; line-height: 1.5; color: var(--ink-2, var(--muted)); background: var(--paper-2, rgba(0,0,0,.03)); border: 1px solid var(--line, rgba(0,0,0,.1)); border-radius: 8px; padding: 10px 12px; margin: 4px 0 0; }

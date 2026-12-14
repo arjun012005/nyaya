@@ -211,6 +211,12 @@ async function runPipeline(api, key, log, attorney) {
     if (!r.ok) errors.push(`possible charges: ${r.data?.error ?? r.status}`);
     legal.charges = r.ok ? r.data : null;
   }
+  if (key.suppression) {
+    // Offline and free: the checklist reads the case's own passages.
+    const r = await api.call("GET", `/api/cases/${c.id}/suppression`);
+    if (!r.ok) errors.push(`suppression: ${r.data?.error ?? r.status}`);
+    legal.suppression = r.ok ? { available: r.data.available, reason: r.data.reason ?? null, raised: r.data.items.filter((x) => x.raised).map((x) => x.id) } : null;
+  }
   lap("legal");
   const bundle = await api.get(`/api/cases/${c.id}`);
   const ledger = await api.get(`/api/cases/${c.id}/ledger`);
@@ -536,8 +542,26 @@ function replayOf(run) {
       tables: table ? [{ id: table.id, cells: table.cells }] : [],
     },
     answers: Object.fromEntries(Object.entries(run.answers).map(([id, a]) => [id, keepAnswer(a)])),
-    legal: run.legal ? { answers: Object.fromEntries(Object.entries(run.legal.answers).map(([id, a]) => [id, keepAnswer(a)])), charges: run.legal.charges } : null,
+    legal: run.legal ? { answers: Object.fromEntries(Object.entries(run.legal.answers).map(([id, a]) => [id, keepAnswer(a)])), charges: run.legal.charges, suppression: run.legal.suppression ?? null } : null,
     judge: run.judge ?? null,
+  };
+}
+
+// Suppression checklist: are the areas the record raises listed (recall), and
+// are the areas it does not raise left out (false alarms)? Areas the key
+// lists as neither are not scored.
+function scoreSuppression(key, run) {
+  if (!key.suppression) return null;
+  const got = run.legal?.suppression;
+  if (!got) return { available: false, expected: key.suppression.expected, raised: [], found: [], missed: key.suppression.expected, falseAlarms: [], recall: 0, falseAlarmRate: null };
+  const raised = got.raised ?? [];
+  const found = key.suppression.expected.filter((id) => raised.includes(id));
+  const falseAlarms = (key.suppression.absent ?? []).filter((id) => raised.includes(id));
+  return {
+    available: got.available !== false, expected: key.suppression.expected, absent: key.suppression.absent ?? [], raised, found,
+    missed: key.suppression.expected.filter((id) => !raised.includes(id)), falseAlarms,
+    recall: ratio(found.length, key.suppression.expected.length),
+    falseAlarmRate: ratio(falseAlarms.length, (key.suppression.absent ?? []).length),
   };
 }
 
@@ -547,7 +571,8 @@ function scoreRun(slug, key, run) {
   const tasks = Object.fromEntries(TASKS.map((t) => [t, { ...metrics(t, raw[t]), details: raw[t].details, unmatchedPredictions: raw[t].unmatchedPredictions, ...(raw[t].untimedPredictions ? { untimedPredictions: raw[t].untimedPredictions } : {}) }]));
   const rubric = scoreRubric(key, run, R);
   const legal = scoreLegal(key, run);
-  return { raw, tasks, rubric, legal, problems: R.problems.map((p) => `${slug}: ${p}`) };
+  const suppression = scoreSuppression(key, run);
+  return { raw, tasks, rubric, legal, suppression, problems: R.problems.map((p) => `${slug}: ${p}`) };
 }
 
 // Claude judge for hard questions: does the answer match the reference
@@ -618,6 +643,17 @@ function report({ results, keyProblems, modeSeen, modelSeen, started, extra = {}
     if (ch.length) console.log(`Possible charges: expected charges found ${found}/${exp} (${pct(legal.chargeRecall).trim()}), listed charges reasonable ${reasonable}/${listed} (${pct(legal.chargePrecision).trim()}), strongest listed first ${legal.chargeTop1}/${ch.length}`);
     console.log(`Made-up citations shown: ${legal.madeUpCitations}   (unverified citations the checker removed first: ${legal.blockedCitations})`);
   }
+  const sup = results.map((r) => r.suppression).filter(Boolean);
+  let suppression = null;
+  if (sup.length) {
+    const exp = sup.reduce((a, x) => a + x.expected.length, 0);
+    const found = sup.reduce((a, x) => a + x.found.length, 0);
+    const absent = sup.reduce((a, x) => a + (x.absent?.length ?? 0), 0);
+    const alarms = sup.reduce((a, x) => a + x.falseAlarms.length, 0);
+    suppression = { cases: sup.length, expected: exp, found, recall: ratio(found, exp), absent, falseAlarms: alarms, falseAlarmRate: ratio(alarms, absent) };
+    console.log(`Suppression checklist (offline, no Claude): expected areas raised ${found}/${exp} (${pct(suppression.recall).trim()}), areas wrongly raised ${alarms}/${absent}`);
+    for (const r of results.filter((x) => x.suppression && (x.suppression.missed.length || x.suppression.falseAlarms.length))) console.log(`  ${r.slug}: ${r.suppression.missed.length ? `missed ${r.suppression.missed.join(", ")}` : ""}${r.suppression.missed.length && r.suppression.falseAlarms.length ? "; " : ""}${r.suppression.falseAlarms.length ? `wrongly raised ${r.suppression.falseAlarms.join(", ")}` : ""}`);
+  }
   fs.mkdirSync(RESULTS_DIR, { recursive: true });
   const file = path.join(RESULTS_DIR, `${started.toISOString().replace(/[:.]/g, "-")}${modeSeen ? `-${modeSeen}` : ""}${extra.rescoredFrom ? "-rescored" : ""}.json`);
   const out = {
@@ -631,6 +667,7 @@ function report({ results, keyProblems, modeSeen, modelSeen, started, extra = {}
     overall,
     rubric,
     legal,
+    suppression,
     answerKeyProblems: keyProblems,
     cases: results.map(({ raw, ...r }) => r),
   };
@@ -654,7 +691,7 @@ function rescore(fileArg) {
     const { key } = loadCase(c.slug);
     const s = scoreRun(c.slug, key, c.replay);
     keyProblems = keyProblems.concat(s.problems);
-    return { ...c, raw: s.raw, tasks: s.tasks, rubric: s.rubric, legal: s.legal };
+    return { ...c, raw: s.raw, tasks: s.tasks, rubric: s.rubric, legal: s.legal, suppression: s.suppression };
   });
   report({ results, keyProblems, modeSeen: saved.mode, modelSeen: saved.model, started: new Date(), extra: { rescoredFrom: path.basename(fileArg), originalRunStartedAt: saved.startedAt, ...(saved.lawLibrary ? { lawLibrary: saved.lawLibrary } : {}) } });
 }
@@ -696,11 +733,11 @@ async function main() {
         run.cost.judgeUsd = Math.round(judgeUsd * 10000) / 10000;
         if (run.cost.usd != null) run.cost.usd += run.cost.judgeUsd;
       }
-      const { raw, tasks, rubric, legal, problems } = scoreRun(slug, key, run);
+      const { raw, tasks, rubric, legal, suppression, problems } = scoreRun(slug, key, run);
       keyProblems = keyProblems.concat(problems);
       // Cross-check what the server itself says it loaded.
       const serverLaw = serverLawLog(srv.logs());
-      results.push({ slug, title: key.title, documents: key.documents.length, timingsMs: run.timings, errors: run.errors, cost: run.cost, serverLaw, raw, tasks, rubric, legal, replay: replayOf(run) });
+      results.push({ slug, title: key.title, documents: key.documents.length, timingsMs: run.timings, errors: run.errors, cost: run.cost, serverLaw, raw, tasks, rubric, legal, suppression, replay: replayOf(run) });
       console.log(`done in ${(Object.values(run.timings).reduce((a, b) => a + b, 0) / 1000).toFixed(1)}s${run.cost.calls ? `, ${run.cost.calls} Claude calls${run.cost.usd != null ? `, est. $${run.cost.usd.toFixed(2)}` : ""}` : ""}`);
       for (const s of serverLaw) {
         const exp = lawInfo.codes.find((l) => l.name === s.name);

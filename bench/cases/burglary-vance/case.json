@@ -925,5 +925,19 @@
         "answer": "Entry into a listed structure with intent to commit theft or a felony, and the intent must exist at the time of entry (Pen. Code 459)."
       }
     ]
+  },
+  "suppression": {
+    "note": "Suppression areas the record raises (expected) and areas it does not (absent). Others are neutral: reasonable either way.",
+    "expected": [
+      "SUP-STOP",
+      "SUP-ID",
+      "SUP-SEARCH",
+      "SUP-MIRANDA"
+    ],
+    "absent": [
+      "SUP-CHEMICAL",
+      "SUP-HOME",
+      "SUP-WARRANT"
+    ]
   }
 }

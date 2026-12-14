@@ -69,7 +69,7 @@ export default function Contradictions() {
   const scan = (full = false) => run(async () => {
     const r = await tracked.post(`/api/cases/${ctx.c.id}/contradictions/scan`, { full });
     if (r.upToDate) setMsg(r.note);
-    else setMsg(`Scan complete (${r.mode === "claude" ? `Claude · ${r.model}` : "offline"}, ${r.scope === "incremental" ? `checked ${r.sourcesChecked} new or changed source${r.sourcesChecked === 1 ? "" : "s"} against the rest` : `compared all ${r.sourcesChecked} sources`}): ${r.found} candidate(s), ${r.added} new.${r.minor ? ` ${r.minor} of them ${r.minor === 1 ? "is a minor difference" : "are minor differences"} (a minute between clocks, extra detail in one account), listed separately below.` : ""}${r.note ? ` ${r.note}` : ""}${costNote(r.cost)}`);
+    else setMsg(`Scan complete (${r.mode === "claude" ? `Claude · ${r.model}` : "offline"}, ${r.scope === "incremental" ? `checked ${r.sourcesChecked} new or changed source${r.sourcesChecked === 1 ? "" : "s"} against the rest` : `compared all ${r.sourcesChecked} sources`}): ${r.found} candidate(s), ${r.added} new.${r.alreadyReviewed ? ` ${r.alreadyReviewed} already reviewed or removed earlier (the same statements), not added again.` : ""}${r.minor ? ` ${r.minor} of them ${r.minor === 1 ? "is a minor difference" : "are minor differences"} (a minute between clocks, extra detail in one account), listed separately below.` : ""}${r.note ? ` ${r.note}` : ""}${costNote(r.cost)}`);
     await ctx.reload();
   });
   return (

@@ -913,5 +913,17 @@
         "answer": "Any willful and unlawful use of force or violence upon the person of another (Pen. Code 242)."
       }
     ]
+  },
+  "suppression": {
+    "note": "Suppression areas the record raises (expected) and areas it does not (absent). Others are neutral: reasonable either way.",
+    "expected": [
+      "SUP-MIRANDA"
+    ],
+    "absent": [
+      "SUP-ID",
+      "SUP-CHEMICAL",
+      "SUP-STOP",
+      "SUP-HOME"
+    ]
   }
 }

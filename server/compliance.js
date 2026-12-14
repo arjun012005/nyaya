@@ -33,7 +33,9 @@ import * as sso from "./sso.js";
 
 export const PROFILE = process.env.NYAYA_COMPLIANCE === "cjis" ? "cjis" : null;
 const SYSTEM = { name: "Nyaya", role: "system" };
-const within = (file, dir) => path.resolve(file).startsWith(path.resolve(dir) + path.sep);
+// Windows paths are case-insensitive, so C:\Data and c:\data are the same folder.
+const fold = (p) => (process.platform === "win32" ? path.resolve(p).toLowerCase() : path.resolve(p));
+const within = (file, dir) => fold(file).startsWith(fold(dir) + path.sep);
 
 // ---------------------------------------------------------------------------
 // HTTPS
@@ -80,7 +82,7 @@ export function startupProblems() {
   if (file && within(file, store.DATA_DIR)) p.push("NYAYA_AUDIT_EXPORT_FILE must be outside the data folder.");
   const backups = process.env.NYAYA_BACKUP_DIR;
   if (!backups) p.push("Backups are not set up. Set NYAYA_BACKUP_DIR to a folder outside the data folder (ideally another disk or site).");
-  else if (within(backups, store.DATA_DIR) || path.resolve(backups) === path.resolve(store.DATA_DIR)) p.push("NYAYA_BACKUP_DIR must be outside the data folder.");
+  else if (within(backups, store.DATA_DIR) || fold(backups) === fold(store.DATA_DIR)) p.push("NYAYA_BACKUP_DIR must be outside the data folder.");
   if (process.env.NYAYA_REQUIRE_MFA !== "1") p.push("Two-step sign-in must be required (NYAYA_REQUIRE_MFA=1).");
   if (!scan.scanner()) p.push("Virus scanning of uploads is not set up. Set NYAYA_CLAMAV (a ClamAV daemon) or NYAYA_SCAN_COMMAND.");
   const idle = Number(process.env.NYAYA_IDLE_MINUTES || 30);
@@ -136,8 +138,17 @@ function syslogLine(e) {
   const warn = /failed|locked|alert|disabled|reset|disposed|broken/.test(e.action) || e.detail?.twoStepReset;
   const pri = 13 * 8 + (warn ? 4 : 6);
   const json = JSON.stringify({ seq: e.seq, id: e.id, at: e.at, scope: e.caseId, actor: e.actor, role: e.role, action: e.action, target: e.target, detail: e.detail, hash: e.hash });
-  return `<${pri}>1 ${e.at} ${os.hostname()} nyaya ${process.pid} ${e.action.replace(/[^\w.-]/g, "_").slice(0, 32)} - ${json}`;
+  const line = `<${pri}>1 ${e.at} ${os.hostname()} nyaya ${process.pid} ${e.action.replace(/[^\w.-]/g, "_").slice(0, 32)} - `;
+  // A UDP datagram cannot carry more than about 64 KB; an entry with a very
+  // large detail would fail forever and hold up everything after it. Such
+  // entries are sent without the detail (the full entry stays in Nyaya and
+  // is found by its id and hash).
+  if (Buffer.byteLength(line + json) > SYSLOG_MAX) {
+    return line + JSON.stringify({ seq: e.seq, id: e.id, at: e.at, scope: e.caseId, actor: e.actor, role: e.role, action: e.action, target: e.target, detail: { truncated: true, note: "Detail too large for syslog; see the entry in Nyaya." }, hash: e.hash });
+  }
+  return line + json;
 }
+const SYSLOG_MAX = 60000;
 
 let syslogSocket = null;
 function syslogSend(t, lines) {
@@ -156,7 +167,7 @@ function syslogSend(t, lines) {
     const onError = (err) => { syslogSocket?.destroy(); syslogSocket = null; reject(err); };
     const opts = { host: t.host, port: t.port, timeout: 10000 };
     syslogSocket = t.proto === "tls"
-      ? tls.connect({ ...opts, servername: t.host, minVersion: "TLSv1.2", ...(process.env.NYAYA_SYSLOG_CA ? { ca: fs.readFileSync(path.resolve(process.env.NYAYA_SYSLOG_CA)) } : {}) }, write)
+      ? tls.connect({ ...opts, servername: net.isIP(t.host) ? undefined : t.host, minVersion: "TLSv1.2", ...(process.env.NYAYA_SYSLOG_CA ? { ca: fs.readFileSync(path.resolve(process.env.NYAYA_SYSLOG_CA)) } : {}) }, write)
       : net.connect(opts, write);
     syslogSocket.once("error", onError);
     syslogSocket.once("timeout", () => onError(new Error("syslog connection timed out")));
@@ -274,7 +285,9 @@ export function disableInactive(now = Date.now()) {
     const users = store.all("users").filter((u) => u.officeId === office.id && u.active);
     let admins = users.filter((u) => u.admin).length;
     for (const u of users) {
-      const last = Date.parse(u.lastLoginAt ?? u.createdAt ?? "");
+      // The most recent of: last sign-in, re-enabled by an administrator, created.
+      const times = [u.lastLoginAt, u.reactivatedAt, u.createdAt].map((t) => Date.parse(t ?? "")).filter(Number.isFinite);
+      const last = times.length ? Math.max(...times) : NaN;
       if (!Number.isFinite(last)) { store.update("users", u.id, { createdAt: new Date(now).toISOString() }); continue; }
       if (now - last < INACTIVE_DAYS * 86400e3) continue;
       if (u.admin && admins <= 1) { out.kept.push(u.id); continue; }
@@ -295,7 +308,7 @@ export function disableInactive(now = Date.now()) {
 const csvCell = (v) => {
   let s = String(v ?? "");
   if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`; // no formulas in spreadsheets
-  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 
 export function accessReviewCsv(officeId) {
@@ -385,8 +398,10 @@ export function report(officeId) {
   add("IA-2(1)(2)", "Sign-in", "Two-step sign-in", mfaReq ? (noMfa ? "warn" : "ok") : "fail",
     mfaReq ? (noMfa ? `Required. ${noMfa} active account${noMfa === 1 ? " has" : "s have"} not set it up yet (they must at next sign-in).` : `Required${mfa.forcedByServer() ? " by the server" : ""}; every active account uses it.`) : "Not required for this office. Turn it on under Office rules.");
   const ssoConf = sso.config();
-  add("IA-2, IA-8", "Sign-in", "Single sign-on with the organisation's identity provider", ssoConf ? "ok" : "warn",
-    ssoConf ? `${ssoConf.name} (${new URL(ssoConf.issuer).host}).${office?.settings?.ssoOnly ? " Password sign-in is off except for administrators." : " Password sign-in is still allowed; Office rules can turn it off."}` : "Not set up. Connect the agency's identity provider (NYAYA_OIDC_ISSUER, NYAYA_OIDC_CLIENT_ID) for central accounts and phishing-resistant sign-in.");
+  let ssoHost = null;
+  try { ssoHost = ssoConf ? new URL(ssoConf.issuer).host : null; } catch { /* reported below */ }
+  add("IA-2, IA-8", "Sign-in", "Single sign-on with the organisation's identity provider", ssoConf ? (ssoHost ? "ok" : "fail") : "warn",
+    ssoConf && !ssoHost ? "NYAYA_OIDC_ISSUER is not a valid URL (it should look like https://login.example.gov/realm)." : ssoConf ? `${ssoConf.name} (${ssoHost}).${office?.settings?.ssoOnly ? " Password sign-in is off except for administrators." : " Password sign-in is still allowed; Office rules can turn it off."}` : "Not set up. Connect the agency's identity provider (NYAYA_OIDC_ISSUER, NYAYA_OIDC_CLIENT_ID) for central accounts and phishing-resistant sign-in.");
   add("AC-7", "Sign-in", "Lockout after failed attempts", "ok", "5 failed passwords or codes lock an account for 15 minutes.");
   add("AC-11, AC-12", "Sign-in", "Session lock and end", auth.IDLE_MS <= 30 * 60e3 ? "ok" : "fail", `Signed out after ${auth.IDLE_MS / 60e3} minutes idle; 12 hours at most.`);
   add("AC-10", "Sign-in", "Concurrent session limit", auth.MAX_SESSIONS ? "ok" : "warn", auth.MAX_SESSIONS ? `At most ${auth.MAX_SESSIONS} sessions per person; a new sign-in ends the oldest.` : "No limit. Set NYAYA_MAX_SESSIONS (the CJIS profile uses 3). Administrators can still see and end sessions.");

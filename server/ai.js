@@ -13,6 +13,7 @@ import { draftSentences } from "./progress.js";
 import Anthropic from "@anthropic-ai/sdk";
 import { search, tokenize } from "./search.js";
 import * as law from "./law.js";
+import { weighText } from "./authority.js";
 import { caseState } from "./office.js";
 import * as store from "./store.js";
 import crypto from "node:crypto";
@@ -1498,7 +1499,11 @@ export function annotateLawClaim(claim, state) {
   if (found.length) parts.push(`In Nyaya's law library: ${found.join(", ")} (open the statute and compare the wording).`);
   if (notFound.length) parts.push(`Not found in Nyaya's law library: ${notFound.join(", ")}.`);
   parts.push(other.length ? `Not checked (case law or other authority): ${other.join(", ")}. Check in your research service.` : "Check every authority in your research service before relying on it.");
-  return { ...claim, lawCheck: { found, notFound, other }, explanation: [claim.explanation, ...parts].filter(Boolean).join(" ") };
+  // Weight in the case's own courts: binding, persuasive only, and so on.
+  const authorities = weighText(claim.text, state);
+  const weighed = authorities.filter((a) => a.weight !== "binding" || a.kind === "case");
+  if (weighed.length) parts.push(`Weight in a ${law.jurisdictionName(state) || state} court: ${weighed.map((a) => `${a.raw}: ${a.label.toLowerCase()} (${a.court})`).join("; ")}.`);
+  return { ...claim, lawCheck: { found, notFound, other, authorities }, explanation: [claim.explanation, ...parts].filter(Boolean).join(" ") };
 }
 
 export async function reviewIncoming({ caseRec, sources, passages, name, text, sentences: splitter, legalRe }) {

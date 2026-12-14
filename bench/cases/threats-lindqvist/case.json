@@ -451,14 +451,22 @@
         "times": {
           "keywords": [
             [
-              "2349"
+              "2349",
+              "23:49",
+              "11:49"
             ],
             [
-              "2356"
+              "2356",
+              "23:56",
+              "11:56"
             ],
             [
               "0007",
-              "0017"
+              "0017",
+              "00:07",
+              "12:07",
+              "00:17",
+              "12:17"
             ]
           ],
           "quotes": [
@@ -1062,6 +1070,20 @@
         ],
         "answer": "Yes. Penal Code 136.1 makes it a crime to knowingly and maliciously prevent or dissuade, or attempt to prevent or dissuade, a witness or victim from attending or testifying, reporting the crime or assisting the prosecution; an attempt is enough, and it is a felony when accompanied by force or an express or implied threat of force."
       }
+    ]
+  },
+  "suppression": {
+    "note": "Suppression areas the record raises (expected) and areas it does not (absent). Others are neutral: reasonable either way.",
+    "expected": [
+      "SUP-HOME",
+      "SUP-ARREST",
+      "SUP-MIRANDA"
+    ],
+    "absent": [
+      "SUP-ID",
+      "SUP-CHEMICAL",
+      "SUP-STOP",
+      "SUP-WARRANT"
     ]
   }
 }
