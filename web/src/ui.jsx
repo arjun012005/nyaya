@@ -68,6 +68,49 @@ export function Cite({ id, compact }) {
   );
 }
 
+// A statute from the law library (or looked up live), with its text and
+// where it came from.
+const officialUrl = (u) => (/^https:\/\/[^\s"'<>]+$/i.test(String(u ?? "")) ? u : null);
+
+export function LawCite({ id, info, n }) {
+  const [open, setOpen] = useState(false);
+  const link = officialUrl(info?.url);
+  const label = info?.citation ?? id;
+  return (
+    <>
+      <button className={`law-cite ${info?.live ? "live" : ""}`} onClick={() => setOpen(true)} title={info?.text}>
+        <Landmark aria-hidden />
+        <span>{n != null ? `${n}. ` : ""}{label}</span>
+      </button>
+      {open && (
+        <Modal title={label} onClose={() => setOpen(false)}>
+          {info?.heading && <div className="law-heading">{info.heading}</div>}
+          <blockquote className="quote law-text">{info?.text ?? "This law passage is no longer in the library."}</blockquote>
+          <div className="law-meta faint tiny">
+            {info?.live ? "Looked up live from the official site and checked word for word." : "From Nyaya's law library."}
+            {info?.currentThrough ? ` Source: ${info.currentThrough}.` : ""}
+            {link && <> <a href={link} target="_blank" rel="noreferrer">Official text</a></>}
+          </div>
+          <div className="law-meta faint tiny">Check the official code before relying on it in a filing.</div>
+        </Modal>
+      )}
+    </>
+  );
+}
+
+// A law-library citation in a draft ([[LAW-...]]): fetches its text once.
+const lawInfo = new Map();
+export function DraftLawCite({ id }) {
+  const [info, setInfo] = useState(lawInfo.get(id) ?? null);
+  useEffect(() => {
+    if (info) return;
+    let live = true;
+    api.get(`/api/law/${encodeURIComponent(id)}`).then((x) => { lawInfo.set(id, x); if (live) setInfo(x); }).catch(() => {});
+    return () => { live = false; };
+  }, [id, info]);
+  return <LawCite id={id} info={info ?? { citation: id }} />;
+}
+
 export function Quote({ id }) {
   const { byPassage } = useCase();
   const p = byPassage[id];
@@ -165,8 +208,8 @@ export function Seg({ value, onChange, options }) {
   );
 }
 
-export function AiBadge({ mode, model }) {
-  if (mode === "claude") return <Pill tone="ai">Claude · {model}</Pill>;
+export function AiBadge({ mode, model, only }) {
+  if (mode === "claude") return <Pill tone="ai" title={only ? `Claude is used only for: ${only}. Everything else runs offline.` : undefined}>Claude · {model}{only ? ` · ${only} only` : ""}</Pill>;
   return <Pill tone="muted" title="No Anthropic credentials. Deterministic retrieval and heuristics only.">Offline mode</Pill>;
 }
 

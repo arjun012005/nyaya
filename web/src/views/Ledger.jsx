@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { api } from "../api.js";
+import { HistoryButton } from "../History.jsx";
 import { Download } from "lucide-react";
 import { Byline, Cite, ErrorNote, PageHead, Pill, RemoveControl, RemovedButton, Seg, StaleNote, fmtDate, label, useAction, useCase } from "../ui.jsx";
 
@@ -70,6 +71,7 @@ function Row({ a }) {
           {a.status !== "flagged" && <button className="btn sm" onClick={() => setMode("flag")}>Flag</button>}
           {a.status !== "rejected" && <button className="btn sm danger" onClick={() => setMode("reject")}>Reject</button>}
           {a.status !== "unreviewed" && <button className="btn sm ghost" disabled={busy} onClick={() => act("reopen")}>Reopen</button>}
+          <HistoryButton id={a.id} className="btn sm ghost" title="Assertion history" />
           <RemoveControl collection="assertions" item={a} small={false} />
         </div>
       )}

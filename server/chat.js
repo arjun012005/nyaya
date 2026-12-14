@@ -178,7 +178,7 @@ export function decideProposal({ message, proposalId, action, edits = {}, note =
 // source was retracted, or the source's content changed since the answer.
 export function staleness(message) {
   if (message.role !== "assistant") return null;
-  const ids = new Set([...(message.sentences ?? []).flatMap((s) => s.passageIds ?? []), ...(message.proposals ?? []).flatMap((p) => p.passageIds ?? [])]);
+  const ids = new Set([...(message.sentences ?? []).flatMap((s) => s.passageIds ?? []), ...(message.proposals ?? []).flatMap((p) => p.passageIds ?? [])].filter((id) => !String(id).startsWith("LAW-")));
   const reasons = new Set();
   for (const id of ids) {
     const p = store.get("passages", id);
@@ -232,13 +232,13 @@ export async function sendMessage({ thread, text, who }) {
   const result = await ai.chatTurn({ caseRec: c, sources, passages, workProduct: wp, history, question: text });
   const userMsg = store.insert("messages", { threadId: thread.id, caseId: c.id, role: "user", text, author: who.name, at: now }, { persist: false });
   const { proposals, dropped } = normalizeProposals(result.proposals, c.id, wp);
-  const reply = { threadId: thread.id, caseId: c.id, role: "assistant", mode: result.mode, model: result.model, usage: result.usage ?? null, cost: usageCost(result.model, result.usage), abstained: result.abstained, sentences: result.sentences, gaps: result.gaps, proposals, droppedProposals: dropped, contextSize: result.contextSize, at: new Date().toISOString() };
+  const reply = { threadId: thread.id, caseId: c.id, role: "assistant", mode: result.mode, model: result.model, usage: result.usage ?? null, cost: usageCost(result.model, result.usage), abstained: result.abstained, sentences: result.sentences, gaps: result.gaps, proposals, droppedProposals: dropped, contextSize: result.contextSize, law: result.law ?? {}, citationsRemoved: result.citationsRemoved ?? [], lawState: result.lawState ?? null, at: new Date().toISOString() };
   reply.sourceShas = sourceShas(reply);
   const asst = store.insert("messages", reply, { persist: false });
   const patch = { updatedAt: asst.at };
   if (!history.length && (!thread.title || thread.title === "New chat")) patch.title = short(text.replace(/\s+/g, " "), 60);
   Object.assign(thread, patch);
-  store.audit(c.id, who, "nyaya.chat", thread.id, { message: userMsg.id, reply: asst.id, text, mode: result.mode, model: result.model, abstained: result.abstained, proposals: proposals.map((p) => p.type), usage: result.usage ?? null }, { persist: false });
+  store.audit(c.id, who, "nyaya.chat", thread.id, { message: userMsg.id, reply: asst.id, text, mode: result.mode, model: result.model, abstained: result.abstained, proposals: proposals.map((p) => p.type), usage: result.usage ?? null, lawCited: Object.keys(result.law ?? {}).length, citationsRemoved: result.citationsRemoved ?? [] }, { persist: false });
   store.save();
   return { user: userMsg, assistant: { ...asst, stale: staleness(asst) }, thread };
 }

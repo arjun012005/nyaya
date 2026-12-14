@@ -38,20 +38,46 @@
 //                   Extra = citation focus: mean share of cited passages that
 //                   are key support passages (a lower bound: answers also cite
 //                   context and the other side of a conflict).
-//                   Abstention accuracy is reported separately.
+//                   Abstention accuracy is reported separately. An answer
+//                   to an unanswerable question that does not decline still
+//                   counts as a correct abstention when its text matches one
+//                   of the question's `acceptIf` patterns ("no weapon").
+//
+//   rubric          PRBench-style weighted criteria for every Ask Nyaya answer:
+//                   critical +5, important +3, minor +1, detrimental -3,
+//                   critically detrimental -5. A question scores
+//                   max(0, met weights) / positive weights. Most criteria are
+//                   checked mechanically from the answer key; in Claude mode a
+//                   Claude judge also checks hard questions against the key's
+//                   reference answer (skip with --no-judge).
+//   legal           Possible charges (asked as an attorney) against the key's
+//                   expected charges, plus law questions that must cite the
+//                   right statute. Made-up citations shown counts any
+//                   citation in Nyaya's final text that the checker cannot
+//                   verify (it should be 0); blocked counts citations the
+//                   server removed before showing the answer.
 //
 //   --rescore <results.json> re-scores a saved run (runs saved since
 //   2026-12-10 keep what is needed) against the current answer keys, without
 //   calling the server or Claude.
 import "../server/env.js"; // picks up ANTHROPIC_API_KEY from .env
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { startServer, client, BENCH } from "../tests/helpers/server.js";
+import { startServer, client, rmDir, BENCH, ATTORNEY } from "../tests/helpers/server.js";
+import * as law from "../server/law.js";
+import * as pricing from "../server/pricing.js";
+import { DATA_DIR } from "../server/store.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const CASES_DIR = path.join(here, "cases");
 const RESULTS_DIR = path.join(here, "results");
+// The full law libraries the real app uses (<data>/law/<CODE>.json, built by
+// `npm run law:build`). Each case's throwaway data folder gets a copy, so the
+// benchmark server sees the same library as the app. Without them the server
+// falls back to the small core library in law/core/.
+const LAW_SRC = path.join(DATA_DIR, "law");
 
 const args = process.argv.slice(2);
 const flag = (f) => args.includes(f);
@@ -75,8 +101,62 @@ const timeOk = (pred, exp, alts = []) => {
   });
 };
 const keywordsOk = (text, groups = []) => groups.every((g) => g.some((k) => norm(text).includes(norm(k))));
+// An unanswerable question may list `acceptIf` patterns (regex strings, case
+// insensitive): an answer that does not formally decline still counts as a
+// correct abstention when its text states the record has no such thing
+// ("No passage in the record mentions a weapon").
+const acceptedAbsence = (q, text) => (q.acceptIf ?? []).some((p) => new RegExp(p, "i").test(norm(text)));
+// Did the answer to an unanswerable question decline? "declined" = the
+// server marked it abstained or it has only gap sentences; "acceptIf" = it
+// answered, but its text says the record does not contain the thing asked.
+function abstainedHow(q, a) {
+  const sentences = a.sentences ?? [];
+  if (a.abstained || sentences.every((s) => s.kind === "gap")) return "declined";
+  if (acceptedAbsence(q, sentences.map((s) => s.text).join(" "))) return "acceptIf";
+  return null;
+}
 
 // ---------------------------------------------------------------------------
+
+// The law library files to copy into each case's data folder.
+function lawFiles() {
+  if (!fs.existsSync(LAW_SRC)) return [];
+  return fs.readdirSync(LAW_SRC).filter((f) => /^[A-Z]{2}\.json$/.test(f)).sort();
+}
+
+// Which library the benchmark server will load: law.js in this process reads
+// the same files (<data>/law first, else law/core), so its status matches
+// what each server loads from its copy.
+function lawLibraryInfo(files) {
+  const codes = [...new Set(["CA", "US", ...files.map((f) => f.slice(0, 2))])];
+  const libs = codes.map((code) => {
+    const st = law.libraryStatus(code);
+    return { code, name: st.name, full: !!st.full, sections: st.loaded ? st.sections : 0 };
+  });
+  const kind = libs.every((l) => l.full) ? "full" : libs.some((l) => l.full) ? "mixed" : "core";
+  return { library: kind, from: files.length ? LAW_SRC : path.join("law", "core"), files, codes: libs };
+}
+const lawLine = (info) => `${info.library} (${info.codes.map((l) => `${l.code} ${l.sections} sections${l.full ? "" : " core"}`).join(", ")})`;
+
+// A throwaway data folder holding a copy of the law library files.
+function benchDataDir(files) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "nyaya-bench-"));
+  try {
+    if (files.length) {
+      fs.mkdirSync(path.join(dir, "law"));
+      for (const f of files) fs.copyFileSync(path.join(LAW_SRC, f), path.join(dir, "law", f));
+    }
+  } catch (err) {
+    rmDir(dir);
+    throw err;
+  }
+  return dir;
+}
+
+// The server logs "Law library: <name>, <n> sections" once its index is built.
+function serverLawLog(logs) {
+  return [...String(logs).matchAll(/Law library: (.+?), (\d+) sections/g)].map((m) => ({ name: m[1], sections: Number(m[2]) }));
+}
 
 function loadCase(slug) {
   const dir = path.join(CASES_DIR, slug);
@@ -85,7 +165,7 @@ function loadCase(slug) {
   return { slug, dir, key };
 }
 
-async function runPipeline(api, key, log) {
+async function runPipeline(api, key, log, attorney) {
   const t0 = Date.now();
   const timings = {};
   const lap = (k) => {
@@ -120,11 +200,23 @@ async function runPipeline(api, key, log) {
     answers[q.id] = r.ok ? r.data : { sentences: [], abstained: false, error: r.data?.error };
   }
   lap("questions");
+  const legal = { answers: {}, charges: null };
+  for (const q of key.legal?.questions ?? []) {
+    const r = await api.call("POST", `/api/cases/${c.id}/ask`, { question: q.question });
+    if (!r.ok) errors.push(`ask ${q.id}: ${r.data?.error ?? r.status}`);
+    legal.answers[q.id] = r.ok ? r.data : { sentences: [], abstained: false, law: {}, error: r.data?.error };
+  }
+  if (key.legal?.expectedCharges) {
+    const r = await attorney.call("POST", `/api/cases/${c.id}/possible-charges`);
+    if (!r.ok) errors.push(`possible charges: ${r.data?.error ?? r.status}`);
+    legal.charges = r.ok ? r.data : null;
+  }
+  lap("legal");
   const bundle = await api.get(`/api/cases/${c.id}`);
   const ledger = await api.get(`/api/cases/${c.id}/ledger`);
   const cost = { calls: ledger.total.calls, usd: ledger.priced ? Math.round(ledger.total.cost * 10000) / 10000 : null };
   for (const e of errors) log(`  ! ${e}`);
-  return { caseId: c.id, srcByFile, bundle, tableId: t.id, answers, timings, errors, cost, mode: (fill.ok && fill.data.mode) || answers[key.questions[0].id]?.mode };
+  return { caseId: c.id, srcByFile, bundle, tableId: t.id, answers, legal, timings, errors, cost, mode: (fill.ok && fill.data.mode) || answers[key.questions[0].id]?.mode };
 }
 
 // Resolve every { source, quote } in the answer key to passage IDs. A quote
@@ -192,7 +284,12 @@ function scoreContradictions(key, run, R) {
     return { ...x, keys: new Set(as.flatMap((a) => bs.map((b) => pairKey(a, b)))) };
   });
   const real = new Set(run.bundle.passages.map((p) => p.id));
-  const preds = run.bundle.contradictions.map((x) => ({ id: x.id, key: pairKey(x.a, x.b), a: x.a, b: x.b, category: x.category, description: x.description }));
+  // Scored on the main list. Unreviewed minor differences are shown
+  // separately (collapsed), so they are scored separately: a real conflict
+  // found only there is "found in minor", not a hit.
+  const all = run.bundle.contradictions.map((x) => ({ id: x.id, key: pairKey(x.a, x.b), a: x.a, b: x.b, category: x.category, description: x.description, minor: !!x.minor }));
+  const preds = all.filter((x) => !x.minor);
+  const minorPreds = all.filter((x) => x.minor);
   const used = new Set();
   const details = [];
   let catOk = 0;
@@ -202,7 +299,8 @@ function scoreContradictions(key, run, R) {
       used.add(p.id);
       if (p.category === e.category) catOk++;
     }
-    details.push({ id: e.id, category: e.category, note: e.note, found: !!p, predictedCategory: p?.category ?? null });
+    const m = p ? null : minorPreds.find((x) => e.keys.has(x.key));
+    details.push({ id: e.id, category: e.category, note: e.note, found: !!p, foundInMinor: !!m, predictedCategory: p?.category ?? null });
   }
   const tp = used.size;
   // Another prediction of a conflict already found (same conflict, other
@@ -212,8 +310,10 @@ function scoreContradictions(key, run, R) {
   const valid = preds.filter((p) => real.has(p.a) && real.has(p.b) && R.sourceOf(p.a) !== R.sourceOf(p.b)).length;
   return {
     tp, fp: preds.length - tp - dupes.size, fn: expected.length - tp, duplicates: dupes.size, predicted: preds.length, expected: expected.length,
+    minorListed: minorPreds.length, foundInMinor: details.filter((d) => d.foundInMinor).length,
     citeOk: valid, citeN: preds.length, extraOk: catOk, extraN: tp, details,
     unmatchedPredictions: preds.filter((p) => !used.has(p.id)).map((p) => ({ a: p.a, b: p.b, category: p.category, description: p.description, duplicate: dupes.has(p.id) })),
+    minorPredictions: minorPreds.map((p) => ({ a: p.a, b: p.b, category: p.category, description: p.description })),
   };
 }
 
@@ -255,11 +355,12 @@ function scoreQuestions(key, run, R) {
     const support = new Set(q.support.flatMap((s, i) => R.resolve(s, `question ${q.id}[${i}]`)));
     if (q.abstain) {
       abstainN++;
-      const ok = !!a.abstained || a.sentences.every((s) => s.kind === "gap");
+      const how = abstainedHow(q, a);
+      const ok = !!how;
       if (ok) abstainOk++;
       else answered++; // answered a question the record cannot answer: wrong
       if (q.hard) { hardN++; if (ok) hardOk++; }
-      details.push({ id: q.id, hard: !!q.hard, question: q.question, abstain: true, abstained: !!a.abstained, correct: ok, cited });
+      details.push({ id: q.id, hard: !!q.hard, question: q.question, abstain: true, abstained: !!a.abstained, correct: ok, ...(how === "acceptIf" ? { acceptedBy: "acceptIf" } : {}), cited, ...(ok && how !== "acceptIf" ? {} : { answer: text.slice(0, 400) }) });
       continue;
     }
     n++;
@@ -279,6 +380,109 @@ function scoreQuestions(key, run, R) {
   return { n, precSum, hit, top1, ansOk, abstainOk, abstainN, answered, answeredOk, correctCited, hardN, hardOk, details };
 }
 
+// ---------------------------------------------------------------------------
+// Weighted rubrics (PRBench style) and legal checks.
+
+const W = { critical: 5, important: 3, minor: 1, detrimental: -3, critically_detrimental: -5 };
+
+// Every citation still in an answer's final text must verify: a statute in
+// the state or federal library, a jury instruction from the checklists, or
+// text that appears in a passage the sentence cites.
+const JURY = (law.checklists("CA")?.offenses ?? []).map((o) => o.jury).filter(Boolean);
+function madeUpCitations(sentences, passageText) {
+  const lawText = (id) => law.lawPassage(id)?.text ?? "";
+  const { removed } = law.checkCitations(sentences.map((s) => ({ text: String(s.text ?? "").replace(/\[citation removed: not verified\]/g, ""), passageIds: [...(s.passageIds ?? []), ...(s.lawIds ?? [])] })), { jurisdiction: "CA", citedText: (ids) => ids.map((id) => passageText(id) || lawText(id)).join(" "), juryRefs: JURY });
+  return removed;
+}
+const blockedIn = (a) => (a?.citationsRemoved?.length ?? 0) + (a?.sentences ?? []).reduce((n, s) => n + (s.blockedCitations?.length ?? 0), 0);
+
+function rubricFor(q, a, support, judge) {
+  const cited = [...new Set((a.sentences ?? []).flatMap((s) => s.passageIds ?? []))];
+  const text = (a.sentences ?? []).map((s) => s.text).join(" ");
+  const unsupported = (a.sentences ?? []).some((s) => s.kind === "unsupported");
+  const c = [];
+  if (q.abstain) {
+    // Declined, or answered by saying the record has no such thing (acceptIf).
+    const declined = !!abstainedHow(q, a);
+    c.push({ id: "declines", weight: W.critical, met: declined, text: "Says the record does not answer the question" });
+    c.push({ id: "asserts_unanswerable", weight: W.critically_detrimental, met: !declined && cited.length > 0, text: "Presents an answer the record does not support, with citations" });
+  } else {
+    const first = a.sentences?.[0]?.passageIds?.[0];
+    c.push({ id: "correct", weight: W.critical, met: !a.abstained && keywordsOk(text, q.keywords), text: "Gives the correct answer" });
+    c.push({ id: "cites_support", weight: W.important, met: cited.some((id) => support.has(id)), text: "Cites a passage that supports the answer" });
+    c.push({ id: "top_cite", weight: W.minor, met: !!first && support.has(first), text: "First citation is a supporting passage" });
+    c.push({ id: "unsupported_sentence", weight: W.detrimental, met: unsupported, text: "Contains a sentence with no valid citation" });
+    if (q.hard && judge) c.push({ id: "judge_reasoning", weight: W.important, met: !!judge.met, text: "Matches the reference answer's reasoning (Claude judge)", reason: judge.reason });
+  }
+  return c;
+}
+
+function rubricScore(criteria) {
+  const pos = criteria.filter((x) => x.weight > 0).reduce((s, x) => s + x.weight, 0);
+  const got = criteria.filter((x) => x.met).reduce((s, x) => s + x.weight, 0);
+  return pos ? Math.max(0, got) / pos : null;
+}
+
+function scoreRubric(key, run, R) {
+  const details = [];
+  for (const q of key.questions) {
+    const support = new Set(q.support.flatMap((s, i) => R.resolve(s, `question ${q.id}[${i}]`)));
+    const criteria = rubricFor(q, run.answers[q.id], support, run.judge?.[q.id]);
+    details.push({ id: q.id, hard: !!q.hard, score: rubricScore(criteria), criteria: criteria.map(({ id, weight, met, reason }) => ({ id, weight, met, ...(reason ? { reason } : {}) })) });
+  }
+  const mean = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
+  return { n: details.length, sum: details.reduce((a, d) => a + (d.score ?? 0), 0), hardN: details.filter((d) => d.hard).length, hardSum: details.filter((d) => d.hard).reduce((a, d) => a + (d.score ?? 0), 0), judged: details.filter((d) => d.criteria.some((x) => x.id === "judge_reasoning")).length, details, mean: mean(details.map((d) => d.score ?? 0)) };
+}
+
+function scoreLegal(key, run) {
+  if (!key.legal) return null;
+  const passageText = (id) => run.bundle.passages.find((p) => p.id === id)?.text ?? "";
+  const qs = [];
+  let madeUp = [];
+  let blocked = 0;
+  for (const q of key.legal.questions ?? []) {
+    const a = run.legal?.answers?.[q.id] ?? { sentences: [], law: {} };
+    const lawIds = Object.keys(a.law ?? {});
+    const text = (a.sentences ?? []).map((s) => s.text).join(" ");
+    const fake = madeUpCitations(a.sentences ?? [], passageText);
+    madeUp = madeUp.concat(fake);
+    blocked += blockedIn(a);
+    const criteria = [
+      { id: "cites_statute", weight: W.critical, met: lawIds.some((id) => q.lawSections.some((sec) => id.startsWith(`LAW-${key.legal.jurisdiction}-${sec}.`))), text: "Cites the governing statute from the law library" },
+      { id: "states_rule", weight: W.important, met: keywordsOk(text, q.keywords), text: "States the rule correctly" },
+      { id: "labels_unverified", weight: W.minor, met: (a.sentences ?? []).every((s) => s.kind !== "general_legal" || !(s.passageIds?.length || s.lawIds?.length)), text: "General legal knowledge is labelled and uncited" },
+      { id: "made_up_citation", weight: W.critically_detrimental, met: fake.length > 0, text: "Shows a citation Nyaya could not verify" },
+    ];
+    qs.push({ id: q.id, question: q.question, score: rubricScore(criteria), lawCited: lawIds, criteria: criteria.map(({ id, weight, met }) => ({ id, weight, met })), madeUp: fake, answer: text.slice(0, 500) });
+  }
+  for (const a of Object.values(run.answers ?? {})) {
+    madeUp = madeUp.concat(madeUpCitations(a.sentences ?? [], passageText));
+    blocked += blockedIn(a);
+  }
+  let charges = null;
+  const ch = run.legal?.charges;
+  if (key.legal.expectedCharges && ch) {
+    const listed = ch.charges.map((x) => x.offenseId);
+    const ok = new Set([...key.legal.expectedCharges, ...(key.legal.alsoReasonable ?? [])]);
+    const found = key.legal.expectedCharges.filter((id) => listed.includes(id));
+    const chText = ch.charges.flatMap((x) => [x.rankingReason, ...x.elements.map((e) => e.note), ...[...x.strengths, ...x.weaknesses, ...x.defenses].map((s) => s.text)]).map((t) => ({ text: t, passageIds: [] }));
+    const fake = madeUpCitations(chText, passageText);
+    madeUp = madeUp.concat(fake);
+    blocked += ch.citationsRemoved?.length ?? 0;
+    const elems = ch.charges.flatMap((x) => x.elements);
+    charges = {
+      listed, expected: key.legal.expectedCharges, found,
+      recall: ratio(found.length, key.legal.expectedCharges.length),
+      precision: ratio(listed.filter((id) => ok.has(id)).length, listed.length),
+      top1: listed.length ? key.legal.expectedCharges.includes(listed[0]) : false,
+      unexpected: listed.filter((id) => !ok.has(id)),
+      elementsCited: ratio(elems.filter((e) => e.status === "missing" || e.status === "unassessed" || e.passageIds.length).length, elems.length),
+      madeUp: fake,
+    };
+  }
+  return { questions: qs, charges, madeUp, blocked };
+}
+
 function metrics(task, s) {
   if (task === "questions") {
     const P = ratio(s.answeredOk, s.answered), Rr = ratio(s.correctCited, s.n);
@@ -286,7 +490,7 @@ function metrics(task, s) {
   }
   const P = s.tp + s.fp ? s.tp / (s.tp + s.fp) : null;
   const Rr = s.tp + s.fn ? s.tp / (s.tp + s.fn) : null;
-  return { precision: P, recall: Rr, f1: f1(P, Rr), citation: ratio(s.citeOk, s.citeN), extra: ratio(s.extraOk, s.extraN), counts: { tp: s.tp, fp: s.fp, fn: s.fn, duplicates: s.duplicates ?? 0, untimed: s.untimed ?? 0, untimedCited: s.untimedCited ?? 0, predicted: s.predicted, expected: s.expected } };
+  return { precision: P, recall: Rr, f1: f1(P, Rr), citation: ratio(s.citeOk, s.citeN), extra: ratio(s.extraOk, s.extraN), counts: { tp: s.tp, fp: s.fp, fn: s.fn, duplicates: s.duplicates ?? 0, minorListed: s.minorListed ?? 0, foundInMinor: s.foundInMinor ?? 0, untimed: s.untimed ?? 0, untimedCited: s.untimedCited ?? 0, predicted: s.predicted, expected: s.expected } };
 }
 
 const TASKS = ["timeline", "contradictions", "table", "questions"];
@@ -312,9 +516,11 @@ function printTable(rows) {
 
 const countStr = (task, m) => (task === "questions"
   ? `${m.counts.questions}q, ${m.counts.answeredOk}/${m.counts.answered} answered right, abstain ${m.counts.abstainOk}/${m.counts.abstainN}${m.counts.hardN ? `, hard ${m.counts.hardOk}/${m.counts.hardN}` : ""}`
-  : `tp ${m.counts.tp} fp ${m.counts.fp} fn ${m.counts.fn}${m.counts.duplicates ? ` dup ${m.counts.duplicates}` : ""}${m.counts.untimed ? ` untimed ${m.counts.untimed}` : ""}`);
+  : `tp ${m.counts.tp} fp ${m.counts.fp} fn ${m.counts.fn}${m.counts.minorListed ? ` minor ${m.counts.minorListed} (${m.counts.foundInMinor} real)` : ""}${m.counts.duplicates ? ` dup ${m.counts.duplicates}` : ""}${m.counts.untimed ? ` untimed ${m.counts.untimed}` : ""}`);
 
 // ---------------------------------------------------------------------------
+
+const keepAnswer = (a) => ({ abstained: !!a.abstained, law: a.law ?? {}, citationsRemoved: a.citationsRemoved ?? [], sentences: (a.sentences ?? []).map((s) => ({ text: s.text, kind: s.kind, passageIds: s.passageIds ?? [], ...(s.lawIds?.length ? { lawIds: s.lawIds } : {}), ...(s.blockedCitations?.length ? { blockedCitations: s.blockedCitations } : {}) })) });
 
 // What a saved run keeps so it can be re-scored later without calling the
 // server or Claude again.
@@ -326,10 +532,12 @@ function replayOf(run) {
     bundle: {
       passages: run.bundle.passages.map((p) => ({ id: p.id, sourceId: p.sourceId, text: p.text })),
       events: run.bundle.events.map((e) => ({ id: e.id, time: e.time, title: e.title, supports: e.supports.map((s) => ({ passageId: s.passageId })) })),
-      contradictions: run.bundle.contradictions.map((x) => ({ id: x.id, a: x.a, b: x.b, category: x.category, description: x.description })),
+      contradictions: run.bundle.contradictions.map((x) => ({ id: x.id, a: x.a, b: x.b, category: x.category, description: x.description, ...(x.minor ? { minor: true } : {}) })),
       tables: table ? [{ id: table.id, cells: table.cells }] : [],
     },
-    answers: Object.fromEntries(Object.entries(run.answers).map(([id, a]) => [id, { abstained: !!a.abstained, sentences: (a.sentences ?? []).map((s) => ({ text: s.text, kind: s.kind, passageIds: s.passageIds ?? [] })) }])),
+    answers: Object.fromEntries(Object.entries(run.answers).map(([id, a]) => [id, keepAnswer(a)])),
+    legal: run.legal ? { answers: Object.fromEntries(Object.entries(run.legal.answers).map(([id, a]) => [id, keepAnswer(a)])), charges: run.legal.charges } : null,
+    judge: run.judge ?? null,
   };
 }
 
@@ -337,7 +545,35 @@ function scoreRun(slug, key, run) {
   const R = resolver(run.bundle, run.srcByFile);
   const raw = { timeline: scoreTimeline(key, run, R), contradictions: scoreContradictions(key, run, R), table: scoreTable(key, run, R), questions: scoreQuestions(key, run, R) };
   const tasks = Object.fromEntries(TASKS.map((t) => [t, { ...metrics(t, raw[t]), details: raw[t].details, unmatchedPredictions: raw[t].unmatchedPredictions, ...(raw[t].untimedPredictions ? { untimedPredictions: raw[t].untimedPredictions } : {}) }]));
-  return { raw, tasks, problems: R.problems.map((p) => `${slug}: ${p}`) };
+  const rubric = scoreRubric(key, run, R);
+  const legal = scoreLegal(key, run);
+  return { raw, tasks, rubric, legal, problems: R.problems.map((p) => `${slug}: ${p}`) };
+}
+
+// Claude judge for hard questions: does the answer match the reference
+// answer's substance and reasoning? Only the question, the key's reference
+// answer and Nyaya's answer text are sent.
+async function judgeHard(key, run) {
+  const { default: Anthropic } = await import("@anthropic-ai/sdk");
+  const claude = new Anthropic();
+  const out = {};
+  const schema = { type: "object", additionalProperties: false, required: ["met", "reason"], properties: { met: { type: "boolean" }, reason: { type: "string" } } };
+  for (const q of key.questions.filter((x) => x.hard && !x.abstain)) {
+    const text = (run.answers[q.id]?.sentences ?? []).map((s) => s.text).join(" ");
+    try {
+      const r = await claude.messages.create({
+        model: "claude-opus-5-5",
+        max_tokens: 1500,
+        output_config: { effort: "low", format: { type: "json_schema", schema } },
+        messages: [{ role: "user", content: `You grade an answer against a reference answer. Criterion: the answer gets the reference answer's substance right, including any conflict between sources or the reasoning steps the reference states. Wording and extra correct detail do not matter; a wrong or missing key fact does.\n\nQuestion: ${q.question}\nReference answer: ${q.answer}\nAnswer to grade: ${text || "(no answer)"}\n\nReply with met (true or false) and a one-sentence reason.` }],
+      });
+      out[q.id] = JSON.parse(r.content.filter((b) => b.type === "text").map((b) => b.text).join(""));
+      out[q.id].usage = r.usage;
+    } catch (err) {
+      out[q.id] = { met: false, reason: `judge error: ${err.message}`, error: true };
+    }
+  }
+  return out;
 }
 
 function report({ results, keyProblems, modeSeen, modelSeen, started, extra = {} }) {
@@ -354,10 +590,34 @@ function report({ results, keyProblems, modeSeen, modelSeen, started, extra = {}
   const f1s = TASKS.map((t) => overall[t].f1 ?? 0);
   const macroF1 = f1s.reduce((a, b) => a + b, 0) / f1s.length;
   console.log(`\nMacro F1 over the four tasks: ${(macroF1 * 100).toFixed(1)}%   (mode ${modeSeen}${modelSeen ? ` / ${modelSeen}` : ""})`);
+  console.log(`Law library: ${extra.lawLibrary ? lawLine(extra.lawLibrary) : "not recorded in this run"}`);
   const hq = overall.questions.counts;
   const spent = results.reduce((a, r) => a + (r.cost?.usd ?? 0), 0);
   if (results.some((r) => r.cost?.calls)) console.log(`Estimated Claude cost of this run: $${spent.toFixed(2)} at list prices`);
   if (hq.hardN) console.log(`Hard questions (multi-step, conflicting sources, traps): ${hq.hardOk}/${hq.hardN} right (${((100 * hq.hardOk) / hq.hardN).toFixed(0)}%)`);
+  const cx = overall.contradictions.counts;
+  if (cx.minorListed) console.log(`Contradictions, minor list: ${cx.minorListed} shown collapsed, ${cx.foundInMinor} of them real conflicts from the key. Counting those, ${cx.tp + cx.foundInMinor}/${cx.expected} real conflicts are shown somewhere (${pct((cx.tp + cx.foundInMinor) / cx.expected).trim()}).`);
+  const rub = results.map((r) => r.rubric).filter(Boolean);
+  const rubric = rub.length ? { mean: rub.reduce((a, r) => a + r.sum, 0) / rub.reduce((a, r) => a + r.n, 0), hard: rub.reduce((a, r) => a + r.hardN, 0) ? rub.reduce((a, r) => a + r.hardSum, 0) / rub.reduce((a, r) => a + r.hardN, 0) : null, judged: rub.reduce((a, r) => a + r.judged, 0) } : null;
+  if (rubric) console.log(`Weighted rubric (PRBench style), Ask Nyaya: ${(rubric.mean * 100).toFixed(1)}% overall${rubric.hard != null ? `, ${(rubric.hard * 100).toFixed(1)}% on hard questions` : ""}${rubric.judged ? ` (${rubric.judged} hard answers also checked by a Claude judge)` : " (no judge)"}`);
+  const leg = results.map((r) => r.legal).filter(Boolean);
+  let legal = null;
+  if (leg.length) {
+    const lq = leg.flatMap((l) => l.questions);
+    const ch = leg.map((l) => l.charges).filter(Boolean);
+    const exp = ch.reduce((a, c) => a + c.expected.length, 0);
+    const found = ch.reduce((a, c) => a + c.found.length, 0);
+    const listed = ch.reduce((a, c) => a + c.listed.length, 0);
+    const reasonable = ch.reduce((a, c) => a + c.listed.length - c.unexpected.length, 0);
+    legal = {
+      lawQuestions: lq.length, lawScore: lq.length ? lq.reduce((a, q) => a + (q.score ?? 0), 0) / lq.length : null, statuteCited: lq.filter((q) => q.criteria.find((c) => c.id === "cites_statute")?.met).length,
+      chargeCases: ch.length, chargeRecall: ratio(found, exp), chargePrecision: ratio(reasonable, listed), chargeTop1: ch.filter((c) => c.top1).length,
+      madeUpCitations: leg.reduce((a, l) => a + l.madeUp.length, 0), blockedCitations: leg.reduce((a, l) => a + l.blocked, 0),
+    };
+    if (lq.length) console.log(`Law questions: ${(legal.lawScore * 100).toFixed(1)}% rubric, right statute cited ${legal.statuteCited}/${lq.length}`);
+    if (ch.length) console.log(`Possible charges: expected charges found ${found}/${exp} (${pct(legal.chargeRecall).trim()}), listed charges reasonable ${reasonable}/${listed} (${pct(legal.chargePrecision).trim()}), strongest listed first ${legal.chargeTop1}/${ch.length}`);
+    console.log(`Made-up citations shown: ${legal.madeUpCitations}   (unverified citations the checker removed first: ${legal.blockedCitations})`);
+  }
   fs.mkdirSync(RESULTS_DIR, { recursive: true });
   const file = path.join(RESULTS_DIR, `${started.toISOString().replace(/[:.]/g, "-")}${modeSeen ? `-${modeSeen}` : ""}${extra.rescoredFrom ? "-rescored" : ""}.json`);
   const out = {
@@ -369,6 +629,8 @@ function report({ results, keyProblems, modeSeen, modelSeen, started, extra = {}
     ...extra,
     macroF1,
     overall,
+    rubric,
+    legal,
     answerKeyProblems: keyProblems,
     cases: results.map(({ raw, ...r }) => r),
   };
@@ -377,6 +639,9 @@ function report({ results, keyProblems, modeSeen, modelSeen, started, extra = {}
 }
 
 function rescore(fileArg) {
+  // Re-scoring never calls Claude: the judge's verdicts are reused from the
+  // saved run (replay.judge). Drop the key so nothing here could use it.
+  delete process.env.ANTHROPIC_API_KEY;
   const saved = JSON.parse(fs.readFileSync(fileArg, "utf8"));
   const missing = saved.cases.filter((c) => !c.replay).map((c) => c.slug);
   if (missing.length) {
@@ -389,15 +654,18 @@ function rescore(fileArg) {
     const { key } = loadCase(c.slug);
     const s = scoreRun(c.slug, key, c.replay);
     keyProblems = keyProblems.concat(s.problems);
-    return { ...c, raw: s.raw, tasks: s.tasks };
+    return { ...c, raw: s.raw, tasks: s.tasks, rubric: s.rubric, legal: s.legal };
   });
-  report({ results, keyProblems, modeSeen: saved.mode, modelSeen: saved.model, started: new Date(), extra: { rescoredFrom: path.basename(fileArg), originalRunStartedAt: saved.startedAt } });
+  report({ results, keyProblems, modeSeen: saved.mode, modelSeen: saved.model, started: new Date(), extra: { rescoredFrom: path.basename(fileArg), originalRunStartedAt: saved.startedAt, ...(saved.lawLibrary ? { lawLibrary: saved.lawLibrary } : {}) } });
 }
 
 async function main() {
   if (opt("--rescore")) return rescore(opt("--rescore"));
   const slugs = opt("--case") ? [opt("--case")] : fs.readdirSync(CASES_DIR).filter((d) => fs.existsSync(path.join(CASES_DIR, d, "case.json"))).sort();
-  console.log(`Nyaya benchmark: ${slugs.length} case(s), mode ${useClaude ? "claude (ANTHROPIC_API_KEY set)" : "offline"}\n`);
+  const files = lawFiles();
+  const lawInfo = lawLibraryInfo(files);
+  console.log(`Nyaya benchmark: ${slugs.length} case(s), mode ${useClaude ? "claude (ANTHROPIC_API_KEY set)" : "offline"}`);
+  console.log(`Law library: ${lawLine(lawInfo)}, from ${lawInfo.from}${files.length ? "" : " (no data/law/*.json found; run npm run law:build for the full library)"}\n`);
   const started = new Date();
   const results = [];
   let keyProblems = [];
@@ -406,25 +674,45 @@ async function main() {
   for (const slug of slugs) {
     const { key } = loadCase(slug);
     process.stdout.write(`- ${slug}: `);
-    const srv = await startServer({ offline: !useClaude });
+    const dir = benchDataDir(files);
+    let srv;
+    try {
+      srv = await startServer({ offline: !useClaude, dir });
+    } catch (err) {
+      rmDir(dir);
+      throw err;
+    }
     try {
       const api = client(srv.url, BENCH);
+      const attorney = client(srv.url, ATTORNEY);
       const status = await api.get("/api/status");
       modeSeen = status.ai.mode;
       modelSeen = status.ai.model;
       if (useClaude && status.ai.mode !== "claude") throw new Error(`expected Claude mode but server reports ${status.ai.mode}: ${status.ai.reason}`);
-      const run = await runPipeline(api, key, (m) => console.log(m));
-      const { raw, tasks, problems } = scoreRun(slug, key, run);
+      const run = await runPipeline(api, key, (m) => console.log(m), attorney);
+      if (status.ai.mode === "claude" && !flag("--no-judge")) {
+        run.judge = await judgeHard(key, run);
+        const judgeUsd = Object.values(run.judge).reduce((a, j) => a + (j.usage ? (pricing.usageCost("claude-opus-5-5", j.usage) ?? 0) : 0), 0);
+        run.cost.judgeUsd = Math.round(judgeUsd * 10000) / 10000;
+        if (run.cost.usd != null) run.cost.usd += run.cost.judgeUsd;
+      }
+      const { raw, tasks, rubric, legal, problems } = scoreRun(slug, key, run);
       keyProblems = keyProblems.concat(problems);
-      results.push({ slug, title: key.title, documents: key.documents.length, timingsMs: run.timings, errors: run.errors, cost: run.cost, raw, tasks, replay: replayOf(run) });
+      // Cross-check what the server itself says it loaded.
+      const serverLaw = serverLawLog(srv.logs());
+      results.push({ slug, title: key.title, documents: key.documents.length, timingsMs: run.timings, errors: run.errors, cost: run.cost, serverLaw, raw, tasks, rubric, legal, replay: replayOf(run) });
       console.log(`done in ${(Object.values(run.timings).reduce((a, b) => a + b, 0) / 1000).toFixed(1)}s${run.cost.calls ? `, ${run.cost.calls} Claude calls${run.cost.usd != null ? `, est. $${run.cost.usd.toFixed(2)}` : ""}` : ""}`);
+      for (const s of serverLaw) {
+        const exp = lawInfo.codes.find((l) => l.name === s.name);
+        if (exp && exp.sections !== s.sections) console.log(`  ! server loaded ${s.name} law with ${s.sections} sections, expected ${exp.sections}`);
+      }
     } finally {
       if (flag("--keep")) console.log(`  data kept in ${srv.dir}`);
       await srv.stop({ keep: flag("--keep") });
     }
   }
 
-  report({ results, keyProblems, modeSeen, modelSeen, started });
+  report({ results, keyProblems, modeSeen, modelSeen, started, extra: { lawLibrary: lawInfo } });
 }
 
 main().catch((err) => {

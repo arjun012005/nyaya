@@ -30,7 +30,7 @@ test("lists the seeded demo cases with counts", async () => {
   const cases = await api.get("/api/cases");
   const ids = cases.map((c) => c.id);
   assert.ok(ids.includes("CASE-hale"));
-  assert.ok(ids.includes("CASE-ramirez"));
+  assert.ok(!ids.includes("CASE-ramirez"), "another office's case is not listed, even to an administrator");
   const hale = cases.find((c) => c.id === "CASE-hale");
   for (const k of ["sources", "failed", "unreviewed", "openContradictions", "pendingDisclosures"]) assert.equal(typeof hale.counts[k], "number", k);
   assert.ok(hale.counts.failed >= 2, "seed includes unsupported/failed sources");
@@ -269,5 +269,7 @@ test("audit log is newest-first and attributes the acting user", async () => {
   assert.equal(log[0].actor, "Test Paralegal");
   assert.equal(log[0].role, "Paralegal");
   assert.equal(log.at(-1).action, "case.created");
-  assert.deepEqual(log[0].detail.after, { status: "Closed" });
+  // Closing a case also records when, since retention runs from that date.
+  assert.equal(log[0].detail.after.status, "Closed");
+  assert.ok(!Number.isNaN(Date.parse(log[0].detail.after.closedAt)), "closedAt recorded");
 });

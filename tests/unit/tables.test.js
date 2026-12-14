@@ -6,7 +6,7 @@ const dir = tempDir("nyaya-unit-tables-");
 process.env.NYAYA_DATA_DIR = dir;
 const store = await import("../../server/store.js");
 const { TEMPLATES, cellKey, rowsFor, needsFill, slug } = await import("../../server/tables.js");
-after(() => rmDir(dir));
+after(() => { store.close(); rmDir(dir); });
 
 let src;
 let col;

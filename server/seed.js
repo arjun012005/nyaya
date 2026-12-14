@@ -3,6 +3,7 @@
 import * as store from "./store.js";
 import { ingestFile } from "./ingest.js";
 import { TEMPLATES, cellKey } from "./tables.js";
+import { hashPassword } from "./auth.js";
 
 const SYS = { name: "Demo seed", role: "system" };
 const T = (s) => s.replace(/^\n/, "").replace(/^ {2}/gm, "");
@@ -350,6 +351,7 @@ async function seedHale() {
     title: "People v. Marcus Hale",
     caseNumber: "26-CR-04417",
     jurisdiction: "California (fictional Riverbend County)",
+    lawState: "CA",
     matterType: "Residential burglary - PC 459",
     status: "Pre-preliminary hearing",
     createdAt: "2026-03-16T15:00:00Z",
@@ -575,6 +577,7 @@ async function seedRamirez() {
     title: "Ramirez v. Northfield Logistics, Inc.",
     caseNumber: "2:26-cv-01873 (fictional)",
     jurisdiction: "U.S. District Court (fictional) - Title VII",
+    lawState: "US",
     matterType: "Employment - retaliation",
     status: "Fact discovery",
     createdAt: "2026-05-02T15:00:00Z",
@@ -677,4 +680,79 @@ export async function seed() {
   store.reset();
   await seedHale();
   await seedRamirez();
+  store.sealDemoLog();
+  ensureTenancy();
+}
+
+// Test harness accounts (NYAYA_BOOTSTRAP_USERS, a JSON list of
+// { username, name, role, admin, password }), added to the demo prosecution
+// office. Only honoured while no real office exists, so it can never add an
+// account to a live deployment.
+export function bootstrapUsers() {
+  const raw = process.env.NYAYA_BOOTSTRAP_USERS;
+  if (!raw) return 0;
+  if (store.all("offices").some((o) => !o.demo)) { console.warn("NYAYA_BOOTSTRAP_USERS ignored: a real office exists."); return 0; }
+  const office = store.get("offices", "OFF-demo-da");
+  if (!office) return 0;
+  let n = 0;
+  for (const u of JSON.parse(raw)) {
+    if (!u?.username || !u.password || store.all("users").some((x) => x.username === u.username)) continue;
+    store.insert("users", { id: `USR-${u.username}`, officeId: office.id, username: u.username, name: u.name ?? u.username, role: u.role ?? "Paralegal", admin: !!u.admin, active: true, licenses: Array.isArray(u.licenses) ? u.licenses : [], passwordHash: hashPassword(u.password), mustChangePassword: false, createdAt: new Date().toISOString(), createdBy: "Test harness" }, { persist: false });
+    n += 1;
+  }
+  if (n) store.save();
+  return n;
+}
+
+// ---------------------------------------------------------------------------
+// Demo offices and accounts. These are local test accounts for the fictional
+// demo cases only; the shared password is documented in the README. Real
+// offices are set up by an administrator with their own accounts.
+
+export const DEMO_PASSWORD = "nyaya-demo-2026";
+
+const DEMO_OFFICES = [
+  {
+    id: "OFF-demo-da", name: "Riverbend County District Attorney (demo)", mode: "prosecution", legacyAudit: true,
+    users: [
+      ["jwhitfield", "J. Whitfield", "Supervising DDA", true, "edit", ["CA"]],
+      ["amendoza", "A. Mendoza", "Deputy District Attorney", false, "edit", ["CA"]],
+      ["sliu", "S. Liu", "DA Investigator"],
+      ["tbrooks", "T. Brooks", "Paralegal"],
+      ["kdavis", "K. Davis", "Deputy District Attorney", false, "none", ["CA"]],
+    ],
+  },
+  {
+    id: "OFF-demo-firm", name: "Okonkwo & Chen LLP (demo)", mode: "professional",
+    users: [
+      ["rokonkwo", "R. Okonkwo", "Partner", true, "edit", ["CA", "NY"]],
+      ["mchen", "M. Chen", "Associate", false, "edit", ["CA"]],
+      ["dpatel", "D. Patel", "Paralegal", false, "view"],
+    ],
+  },
+];
+
+// Creates the demo offices and accounts when there are none, and gives every
+// case, template and precedent without an office to the demo office for its
+// kind of work. Returns true when anything was added.
+export function ensureTenancy() {
+  if (store.all("offices").length) return false;
+  const hash = hashPassword(DEMO_PASSWORD);
+  const at = new Date().toISOString();
+  for (const o of DEMO_OFFICES) {
+    store.insert("offices", { id: o.id, name: o.name, demo: true, legacyAudit: !!o.legacyAudit, createdAt: at, settings: { requireDraftApproval: true, retention: { closedCaseYears: 7 }, homeState: "CA", possibleCharges: true } }, { persist: false });
+    const members = [];
+    for (const [username, name, role, admin = false, access = "edit", licenses = []] of o.users) {
+      const u = store.insert("users", { id: `USR-${username}`, officeId: o.id, username, name, role, admin, active: true, licenses, passwordHash: hash, mustChangePassword: false, createdAt: at, createdBy: "Demo seed" }, { persist: false });
+      if (access !== "none") members.push({ userId: u.id, access });
+    }
+    for (const c of store.all("cases").filter((x) => !x.officeId && x.mode === o.mode)) {
+      Object.assign(c, { officeId: o.id, members: members.map((m) => ({ ...m })) });
+    }
+    for (const col of ["office_templates", "precedents"]) {
+      for (const x of store.all(col).filter((r) => !r.officeId && (!r.mode || r.mode === o.mode || o.mode === "prosecution"))) x.officeId = o.id;
+    }
+  }
+  store.save();
+  return true;
 }

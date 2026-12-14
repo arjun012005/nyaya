@@ -1,0 +1,320 @@
+{
+  "jurisdiction": "CA",
+  "about": "What the prosecution must prove for common California offenses. Elements are written in Nyaya's own plain words from the current statute text (the cited subdivision), checked 2026-12-13 against the Legislature's database as updated 2026-12-05. The CALCRIM number points to the official jury instruction; its text is not reproduced here. A lawyer should review this list before it is relied on in a pilot.",
+  "reviewed": { "by": "Nyaya team (not yet reviewed by a California prosecutor)", "on": "2026-12-13" },
+  "offenses": [
+    {
+      "id": "CA-BURGLARY",
+      "name": "Burglary",
+      "cite": "Penal Code § 459",
+      "jury": "CALCRIM No. 1700",
+      "keywords": ["burglary", "burglarize", "broke in", "break-in", "entered the residence", "entered the house", "459"],
+      "elements": [
+        { "id": "E1", "text": "The defendant entered a building, house, room, apartment, store or other structure listed in section 459 (a vehicle counts only when its doors were locked).", "law": ["PEN-459.p1"] },
+        { "id": "E2", "text": "At the moment of entry, the defendant intended to commit theft (grand or petty larceny) or a felony inside.", "law": ["PEN-459.p1", "PEN-20.p1"] }
+      ],
+      "degrees": [
+        { "label": "First degree", "text": "Burglary of an inhabited dwelling house (currently used for living, whether or not anyone was home) or the inhabited part of another building.", "keywords": ["residential", "residence", "inhabited", "dwelling", "home", "house", "apartment", "bedroom"], "law": ["PEN-460.p1", "PEN-459.p1"] },
+        { "label": "Second degree", "text": "All other burglaries, such as a commercial building or a locked car.", "keywords": ["commercial", "store", "business", "warehouse", "office", "shop", "locked car", "locked vehicle", "car burglary", "vehicle burglary", "auto burglary"], "law": ["PEN-460.p2"] }
+      ],
+      "notes": [
+        { "text": "Entering an open commercial business during business hours intending to steal property worth $950 or less is shoplifting (§ 459.5), and must be charged as shoplifting rather than burglary or theft of the same property.", "law": ["PEN-459.5.p1", "PEN-459.5.p2"] }
+      ],
+      "lesserIncluded": [],
+      "related": ["CA-THEFT", "CA-RSP"],
+      "enhancements": ["ENH-WEAPON"],
+      "defenses": ["The intent to steal was formed only after entering, or there was no intent to steal at all.", "Mistaken identity: the evidence does not place the defendant inside.", "Consent or a right to enter the structure."]
+    },
+    {
+      "id": "CA-ROBBERY",
+      "name": "Robbery",
+      "cite": "Penal Code § 211",
+      "jury": "CALCRIM No. 1600",
+      "keywords": ["robbery", "robbed", "rob", "hold-up", "holdup", "took", "211"],
+      "elements": [
+        { "id": "E1", "text": "The defendant took personal property that was not their own.", "law": ["PEN-211.p1"] },
+        { "id": "E2", "text": "The property was in the possession of another person.", "law": ["PEN-211.p1"] },
+        { "id": "E3", "text": "The property was taken from that person or from their immediate presence.", "law": ["PEN-211.p1"] },
+        { "id": "E4", "text": "The property was taken against that person's will.", "law": ["PEN-211.p1"] },
+        { "id": "E5", "text": "The defendant used force or fear to take the property or to keep the person from resisting.", "law": ["PEN-211.p1"] },
+        { "id": "E6", "text": "When using force or fear, the defendant intended to deprive the owner of the property permanently (the \"felonious\" taking).", "law": ["PEN-211.p1", "PEN-20.p1"] }
+      ],
+      "degrees": [
+        { "label": "First degree", "text": "Robbery in an inhabited dwelling, of a bus, taxi or similar transit operator or passenger, or of a person at or just after using an ATM.", "keywords": ["inhabited", "residence", "residential", "dwelling", "home invasion", "bus", "taxi", "taxicab", "cable car", "streetcar", "atm", "automated teller"], "law": ["PEN-212.5.p1", "PEN-212.5.p2"] },
+        { "label": "Second degree", "text": "All other robberies, such as at a store or gas station.", "keywords": ["store", "gas station", "convenience", "street", "sidewalk", "parking lot"], "law": ["PEN-212.5.p3"] }
+      ],
+      "notes": [],
+      "lesserIncluded": ["CA-THEFT"],
+      "related": ["CA-ADW", "CA-THREATS"],
+      "enhancements": ["ENH-WEAPON", "ENH-GBI"],
+      "defenses": ["Mistaken identity.", "No force or fear: a taking without force or fear is theft, not robbery.", "Claim of right: the defendant believed in good faith the property was theirs."]
+    },
+    {
+      "id": "CA-THEFT",
+      "name": "Theft (petty or grand)",
+      "cite": "Penal Code §§ 484, 487, 488",
+      "jury": "CALCRIM No. 1800",
+      "keywords": ["theft", "stole", "stolen", "steal", "took", "missing", "larceny", "shoplift", "484", "487", "488"],
+      "elements": [
+        { "id": "E1", "text": "The defendant took possession of property owned by someone else.", "law": ["PEN-484.p1"] },
+        { "id": "E2", "text": "The defendant took it without the owner's consent.", "law": ["PEN-484.p1"] },
+        { "id": "E3", "text": "When taking it, the defendant intended to deprive the owner of it permanently.", "law": ["PEN-484.p1", "PEN-20.p1"] },
+        { "id": "E4", "text": "The defendant moved the property and kept it for some period of time, however short.", "law": ["PEN-484.p1"] }
+      ],
+      "degrees": [
+        { "label": "Grand theft", "text": "Property worth more than $950 (or certain listed property).", "keywords": ["worth", "valued", "value of", "appraised"], "law": ["PEN-487.p1", "PEN-487.p2"] },
+        { "label": "Grand theft by manner of taking or kind of property", "text": "Theft is also grand theft, whatever the value, when the property is taken from the person of another, or the property is an automobile or a firearm (§ 487(c), (d)).", "keywords": ["from the person", "from her person", "from his person", "pickpocket", "pickpocketed", "purse snatching", "snatched", "automobile", "stolen car", "stolen vehicle", "car theft", "vehicle theft", "firearm", "gun"], "law": ["PEN-487.p8", "PEN-487.p9", "PEN-487.p10", "PEN-487.p11"] },
+        { "label": "Petty theft", "text": "All other theft; property worth $950 or less is petty theft and generally a misdemeanor.", "keywords": ["worth", "valued", "value of", "appraised"], "law": ["PEN-488.p1", "PEN-490.2.p1"] }
+      ],
+      "notes": [{ "text": "Value is the reasonable and fair market value of the property.", "law": ["PEN-484.p1"] }],
+      "lesserIncluded": [],
+      "related": ["CA-RSP", "CA-BURGLARY"],
+      "enhancements": [],
+      "defenses": ["Claim of right.", "The owner consented.", "Value: the evidence does not show the property was worth more than $950."]
+    },
+    {
+      "id": "CA-RSP",
+      "name": "Receiving stolen property",
+      "cite": "Penal Code § 496(a)",
+      "jury": "CALCRIM No. 1750",
+      "keywords": ["stolen property", "receiving", "possession of stolen", "pawn", "fence", "496"],
+      "elements": [
+        { "id": "E1", "text": "The defendant bought, received, concealed, sold or withheld property from its owner, or helped someone conceal, sell or withhold it.", "law": ["PEN-496.p1"] },
+        { "id": "E2", "text": "The property had been stolen, or obtained by theft or extortion.", "law": ["PEN-496.p1"] },
+        { "id": "E3", "text": "When doing so, the defendant knew the property had been stolen or obtained that way.", "law": ["PEN-496.p1"] }
+      ],
+      "degrees": [{ "label": "Misdemeanor or felony", "text": "If the property is worth $950 or less it is a misdemeanor, unless the defendant has certain prior convictions.", "law": ["PEN-496.p1"] }],
+      "notes": [{ "text": "A person who took part in the theft may be convicted under this section, but not of both theft and receiving the same property.", "law": ["PEN-496.p2"] }],
+      "lesserIncluded": [],
+      "related": ["CA-THEFT", "CA-BURGLARY"],
+      "enhancements": [],
+      "defenses": ["The defendant did not know the property was stolen.", "The defendant did not possess or control the property."]
+    },
+    {
+      "id": "CA-ASSAULT",
+      "name": "Simple assault",
+      "cite": "Penal Code §§ 240, 241",
+      "jury": "CALCRIM No. 915",
+      "keywords": ["assault", "swung", "attacked", "lunged", "240"],
+      "elements": [
+        { "id": "E1", "text": "The defendant did an act that by its nature would directly and probably result in force being applied to another person.", "law": ["PEN-240.p1"] },
+        { "id": "E2", "text": "The defendant did that act willfully.", "law": ["PEN-240.p1"] },
+        { "id": "E3", "text": "The defendant was aware of facts that would lead a reasonable person to realize the act would directly and probably result in force being applied.", "law": ["PEN-240.p1"] },
+        { "id": "E4", "text": "When acting, the defendant had the present ability to apply force to the person.", "law": ["PEN-240.p1"] }
+      ],
+      "degrees": [],
+      "notes": [],
+      "lesserIncluded": [],
+      "related": ["CA-BATTERY"],
+      "enhancements": [],
+      "defenses": ["Self-defense or defense of another.", "No present ability to apply force."]
+    },
+    {
+      "id": "CA-ADW",
+      "name": "Assault with a deadly weapon or by force likely to produce great bodily injury",
+      "cite": "Penal Code § 245(a)(1), (a)(4)",
+      "jury": "CALCRIM No. 875",
+      "keywords": ["deadly weapon", "knife", "bat", "bottle", "weapon", "stabbed", "great bodily injury", "245"],
+      "elements": [
+        { "id": "E1", "text": "The defendant did an act with a deadly weapon other than a firearm, or an act that by its nature would directly and probably result in force likely to produce great bodily injury.", "law": ["PEN-245.p1", "PEN-245.p4"] },
+        { "id": "E2", "text": "The defendant did that act willfully.", "law": ["PEN-240.p1", "PEN-245.p1"] },
+        { "id": "E3", "text": "The defendant was aware of facts that would lead a reasonable person to realize the act would directly and probably result in force being applied to someone.", "law": ["PEN-240.p1"] },
+        { "id": "E4", "text": "When acting, the defendant had the present ability to apply that force.", "law": ["PEN-240.p1"] }
+      ],
+      "degrees": [
+        { "label": "Firearm", "text": "An assault with a firearm is charged separately under § 245(a)(2), with a different sentencing range.", "keywords": ["firearm", "gun", "handgun", "pistol", "revolver", "rifle", "shotgun"], "law": ["PEN-245.p2"] },
+        { "label": "Semiautomatic firearm", "text": "An assault with a semiautomatic firearm is punished more severely under § 245(b): three, six or nine years in state prison.", "keywords": ["semiautomatic", "semi-automatic"], "law": ["PEN-245.p5"] },
+        { "label": "Peace officer or firefighter", "text": "An assault with a deadly weapon (not a firearm) or by force likely to produce great bodily injury on a peace officer or firefighter engaged in their duties, when the defendant knew or reasonably should have known it, is punished under § 245(c): three, four or five years in state prison.", "keywords": ["peace officer", "firefighter", "on an officer", "on the officer", "at the officer", "at an officer", "assaulted the officer", "assaulted an officer"], "law": ["PEN-245.p6"] }
+      ],
+      "notes": [{ "text": "Great bodily injury means a significant or substantial physical injury.", "law": ["PEN-12022.7.p6"] }],
+      "lesserIncluded": ["CA-ASSAULT"],
+      "related": ["CA-BATTERY"],
+      "enhancements": ["ENH-GBI"],
+      "defenses": ["Self-defense or defense of another.", "The object was not used as a deadly weapon, or the force was not likely to cause great bodily injury."]
+    },
+    {
+      "id": "CA-BATTERY",
+      "name": "Battery",
+      "cite": "Penal Code §§ 242, 243(a)",
+      "jury": "CALCRIM No. 960",
+      "keywords": ["battery", "hit", "punched", "pushed", "shoved", "struck", "slapped", "242"],
+      "elements": [
+        { "id": "E1", "text": "The defendant willfully touched another person in a harmful or offensive manner (any use of force or violence, even slight).", "law": ["PEN-242.p1"] },
+        { "id": "E2", "text": "The touching was unlawful.", "law": ["PEN-242.p1"] }
+      ],
+      "degrees": [
+        { "label": "Simple battery", "text": "A misdemeanor punishable by a fine of up to $2,000, up to six months in county jail, or both (§ 243(a)).", "keywords": ["battery"], "law": ["PEN-243.p1"] },
+        { "label": "Battery with serious bodily injury", "text": "When serious bodily injury is inflicted, the battery is a wobbler: up to one year in county jail, or two, three or four years under § 1170(h) (§ 243(d)). Serious bodily injury means a serious impairment of physical condition, such as loss of consciousness, concussion, bone fracture, a wound needing extensive suturing, or serious disfigurement (§ 243(f)(4)).", "keywords": ["serious bodily injury", "sbi", "great bodily injury", "gbi", "serious injury", "fracture", "fractured", "broken jaw", "broken nose", "concussion", "unconscious", "loss of consciousness", "knocked out", "stitches", "sutures"], "law": ["PEN-243.p5", "PEN-243.p18"] },
+        { "label": "Battery on a peace officer or other listed worker", "text": "Battery on a peace officer, custodial officer, firefighter, EMT, lifeguard, security officer or other worker listed in § 243(b) engaged in their duties, when the defendant knew or reasonably should have known their role, carries up to one year in county jail; if injury is inflicted, § 243(c) raises the punishment.", "keywords": ["peace officer", "firefighter", "paramedic", "emergency medical technician", "on an officer", "on the officer", "at the officer", "struck the officer", "hit the officer", "punched the officer", "kicked the officer", "battery on an officer"], "law": ["PEN-243.p2", "PEN-243.p3", "PEN-243.p4"] }
+      ],
+      "notes": [],
+      "lesserIncluded": [],
+      "related": ["CA-ASSAULT"],
+      "enhancements": [],
+      "defenses": ["Self-defense or defense of another.", "The touching was accidental."]
+    },
+    {
+      "id": "CA-DV-INJURY",
+      "name": "Inflicting corporal injury on a spouse, cohabitant or dating partner",
+      "cite": "Penal Code § 273.5(a)",
+      "jury": "CALCRIM No. 840",
+      "keywords": ["domestic", "boyfriend", "girlfriend", "spouse", "husband", "wife", "choked", "strangled", "injury", "273.5"],
+      "elements": [
+        { "id": "E1", "text": "The defendant willfully inflicted a physical injury on the victim.", "law": ["PEN-273.5.p1"] },
+        { "id": "E2", "text": "The injury resulted in a traumatic condition: a wound or injury of any severity caused by physical force, including from strangulation or suffocation.", "law": ["PEN-273.5.p1", "PEN-273.5.p8"] },
+        { "id": "E3", "text": "The victim is or was the defendant's spouse, cohabitant, fiancé(e), current or former dating or engagement partner, or the other parent of the defendant's child.", "law": ["PEN-273.5.p2", "PEN-273.5.p3", "PEN-273.5.p4", "PEN-273.5.p5", "PEN-273.5.p6"] }
+      ],
+      "degrees": [
+        { "label": "Prior conviction within seven years", "text": "A higher sentencing range applies when the acts occurred within seven years of a prior conviction under § 273.5(a), § 243(d), § 243.4, § 244, § 244.5 or § 245 (§ 273.5(f)(1)), or of a prior domestic battery conviction under § 243(e) (§ 273.5(f)(2)).", "keywords": ["prior conviction", "prior convictions", "previous conviction", "previously convicted", "prior domestic", "within seven years", "priors"], "law": ["PEN-273.5.p10", "PEN-273.5.p11"] }
+      ],
+      "notes": [{ "text": "A dating relationship means frequent, intimate associations primarily characterized by the expectation of affection or sexual involvement.", "law": ["PEN-243.p24"] }],
+      "lesserIncluded": ["CA-DV-BATTERY"],
+      "related": ["CA-DISSUADE", "CA-THREATS"],
+      "enhancements": ["ENH-GBI-DV"],
+      "defenses": ["Self-defense.", "The injury was accidental (for example a fall), or the victim's account has changed.", "No qualifying relationship."]
+    },
+    {
+      "id": "CA-DV-BATTERY",
+      "name": "Domestic battery",
+      "cite": "Penal Code § 243(e)(1)",
+      "jury": "CALCRIM No. 841",
+      "keywords": ["domestic", "boyfriend", "girlfriend", "spouse", "pushed", "grabbed", "hit", "243"],
+      "elements": [
+        { "id": "E1", "text": "The defendant willfully and unlawfully touched the victim in a harmful or offensive manner.", "law": ["PEN-242.p1"] },
+        { "id": "E2", "text": "The victim is the defendant's spouse, cohabitant, former spouse, fiancé(e), current or former dating or engagement partner, or the other parent of the defendant's child.", "law": ["PEN-243.p6"] }
+      ],
+      "degrees": [],
+      "notes": [],
+      "lesserIncluded": [],
+      "related": ["CA-DV-INJURY"],
+      "enhancements": [],
+      "defenses": ["Self-defense.", "No qualifying relationship.", "The touching was accidental."]
+    },
+    {
+      "id": "CA-DUI-A",
+      "name": "Driving under the influence of alcohol",
+      "cite": "Vehicle Code § 23152(a)",
+      "jury": "CALCRIM No. 2110",
+      "keywords": ["dui", "drunk", "under the influence", "intoxicated", "field sobriety", "breath test", "23152"],
+      "elements": [
+        { "id": "E1", "text": "The defendant drove a vehicle.", "law": ["VEH-23152.p1"] },
+        { "id": "E2", "text": "When driving, the defendant was under the influence of an alcoholic beverage.", "law": ["VEH-23152.p1"] }
+      ],
+      "degrees": [],
+      "notes": [{ "text": "A blood alcohol of 0.15% or more, or refusing a breath or urine test, is a special factor the court may use to increase the penalty.", "law": ["VEH-23578.p1"] }],
+      "lesserIncluded": [],
+      "related": ["CA-DUI-B"],
+      "enhancements": ["ENH-DUI-HIGH"],
+      "defenses": ["The defendant was not the driver.", "Impairment had another cause (fatigue, illness, nerves).", "Field sobriety tests were not administered or recorded properly."]
+    },
+    {
+      "id": "CA-DUI-B",
+      "name": "Driving with 0.08% blood alcohol or more",
+      "cite": "Vehicle Code § 23152(b)",
+      "jury": "CALCRIM No. 2111",
+      "keywords": ["dui", "0.08", "blood alcohol", "bac", "breath test", "chemical test", "23152"],
+      "elements": [
+        { "id": "E1", "text": "The defendant drove a vehicle.", "law": ["VEH-23152.p2"] },
+        { "id": "E2", "text": "When driving, the defendant's blood alcohol was 0.08% or more by weight. It is presumed if a chemical test within three hours of driving showed 0.08% or more (the defense can rebut this).", "law": ["VEH-23152.p2", "VEH-23152.p3", "VEH-23152.p4"] }
+      ],
+      "degrees": [],
+      "notes": [{ "text": "A blood alcohol of 0.15% or more, or refusing a breath or urine test, is a special factor the court may use to increase the penalty.", "law": ["VEH-23578.p1"] }],
+      "lesserIncluded": [],
+      "related": ["CA-DUI-A"],
+      "enhancements": ["ENH-DUI-HIGH"],
+      "defenses": ["The test was more than three hours after driving, so the presumption does not apply.", "Rising blood alcohol: the level at the time of driving was below 0.08%.", "Testing device, calibration or observation-period problems."]
+    },
+    {
+      "id": "CA-DUI-INJURY",
+      "name": "DUI causing injury",
+      "cite": "Vehicle Code § 23153",
+      "jury": "CALCRIM No. 2100",
+      "keywords": ["dui", "collision", "crash", "injured", "injury", "23153"],
+      "elements": [
+        { "id": "E1", "text": "The defendant drove a vehicle.", "law": ["VEH-23153.p1", "VEH-23153.p2"] },
+        { "id": "E2", "text": "When driving, the defendant was under the influence of alcohol, or had 0.08% or more blood alcohol.", "law": ["VEH-23153.p1", "VEH-23153.p2"] },
+        { "id": "E3", "text": "While driving, the defendant did an act forbidden by law, or neglected a duty the law imposes on drivers.", "law": ["VEH-23153.p1"] },
+        { "id": "E4", "text": "That act or neglect caused bodily injury to someone other than the driver.", "law": ["VEH-23153.p1"] }
+      ],
+      "degrees": [],
+      "notes": [],
+      "lesserIncluded": ["CA-DUI-A", "CA-DUI-B"],
+      "related": [],
+      "enhancements": ["ENH-GBI", "ENH-DUI-HIGH"],
+      "defenses": ["The injury was not caused by the defendant's driving.", "No separate unlawful act or neglect of duty."]
+    },
+    {
+      "id": "CA-DISSUADE",
+      "name": "Dissuading a witness or victim",
+      "cite": "Penal Code § 136.1",
+      "jury": "CALCRIM No. 2622",
+      "keywords": ["dissuade", "don't tell", "don't talk", "drop the charges", "recant", "witness", "jail call", "136.1"],
+      "elements": [
+        { "id": "E1", "text": "The defendant tried to prevent or discourage a witness or crime victim from testifying, from reporting the crime, from helping the prosecution, or from seeking an arrest.", "law": ["PEN-136.1.p2", "PEN-136.1.p3", "PEN-136.1.p5", "PEN-136.1.p6", "PEN-136.1.p7", "PEN-136.1.p8"] },
+        { "id": "E2", "text": "The person was a witness to, or victim of, a crime.", "law": ["PEN-136.1.p5"] },
+        { "id": "E3", "text": "The defendant knew they were trying to prevent or discourage the witness or victim, and intended to (for testimony under subdivision (a), knowingly and maliciously).", "law": ["PEN-136.1.p2", "PEN-136.1.p3"] }
+      ],
+      "degrees": [{ "label": "Felony", "text": "A felony if done knowingly and maliciously with force or an express or implied threat of force, as part of a conspiracy, for pay, or with a prior conviction for this offense.", "law": ["PEN-136.1.p9", "PEN-136.1.p10", "PEN-136.1.p11", "PEN-136.1.p12", "PEN-136.1.p13"] }],
+      "notes": [{ "text": "An attempt is enough: it does not matter whether the witness was actually dissuaded or intimidated.", "law": ["PEN-136.1.p14"] }, { "text": "A family member who intervened to protect the witness is presumed to have acted without malice.", "law": ["PEN-136.1.p4"] }],
+      "lesserIncluded": [],
+      "related": ["CA-THREATS"],
+      "enhancements": [],
+      "defenses": ["The words were not an attempt to dissuade (for example, asking about the case without pressure).", "The defendant was a family member protecting the witness (presumed without malice)."]
+    },
+    {
+      "id": "CA-THREATS",
+      "name": "Criminal threats",
+      "cite": "Penal Code § 422",
+      "jury": "CALCRIM No. 1300",
+      "keywords": ["threat", "threatened", "kill you", "i will hurt", "422"],
+      "elements": [
+        { "id": "E1", "text": "The defendant willfully threatened to commit a crime that would result in death or great bodily injury to the person or their immediate family.", "law": ["PEN-422.p1", "PEN-422.p3"] },
+        { "id": "E2", "text": "The threat was spoken, written, or sent electronically.", "law": ["PEN-422.p1", "PEN-422.p4"] },
+        { "id": "E3", "text": "The defendant intended the statement to be understood as a threat, whether or not they meant to carry it out.", "law": ["PEN-422.p1"] },
+        { "id": "E4", "text": "On its face and in the circumstances, the threat was so unequivocal, unconditional, immediate and specific that it conveyed a gravity of purpose and an immediate prospect of being carried out.", "law": ["PEN-422.p1"] },
+        { "id": "E5", "text": "The threat actually caused the person to be in sustained fear for their own or their immediate family's safety.", "law": ["PEN-422.p1"] },
+        { "id": "E6", "text": "That fear was reasonable under the circumstances.", "law": ["PEN-422.p1"] }
+      ],
+      "degrees": [],
+      "notes": [],
+      "lesserIncluded": [],
+      "related": ["CA-DISSUADE"],
+      "enhancements": [],
+      "defenses": ["The statement was conditional, vague or said in anger without a real prospect of being carried out.", "The person was not in sustained fear."]
+    },
+    {
+      "id": "CA-RESIST",
+      "name": "Resisting, delaying or obstructing an officer",
+      "cite": "Penal Code § 148(a)(1)",
+      "jury": "CALCRIM No. 2656",
+      "keywords": ["resist", "resisted", "resisting", "obstruct", "obstructed", "obstructing", "fled", "ran from", "148"],
+      "elements": [
+        { "id": "E1", "text": "A peace officer (or other public officer or EMT) was performing or trying to perform a duty of their office. Courts require the officer to have been acting lawfully.", "law": ["PEN-148.p1"] },
+        { "id": "E2", "text": "The defendant willfully resisted, delayed or obstructed the officer in that duty.", "law": ["PEN-148.p1"] },
+        { "id": "E3", "text": "The defendant knew, or reasonably should have known, that the person was an officer performing their duties.", "law": ["PEN-148.p1"] }
+      ],
+      "degrees": [
+        { "label": "Taking an officer's weapon", "text": "Removing or taking a weapon from an officer's person or immediate presence while resisting is punished more severely: a non-firearm weapon under § 148(b), a firearm under § 148(c), and an attempt to take a firearm (or taking it without intent to keep it) under § 148(d).", "keywords": ["holster", "officer's gun", "officer's firearm", "officer's weapon", "officer's taser", "officer's baton", "took the officer's", "grabbed the officer's", "reached for the officer's"], "law": ["PEN-148.p3", "PEN-148.p4", "PEN-148.p5"] }
+      ],
+      "notes": [],
+      "lesserIncluded": [],
+      "related": [],
+      "enhancements": [],
+      "defenses": ["The officer was not acting lawfully (for example, an unlawful detention or excessive force).", "The defendant did not know the person was an officer."]
+    }
+  ],
+  "enhancements": [
+    { "id": "ENH-WEAPON", "name": "Personal use of a deadly or dangerous weapon", "cite": "Penal Code § 12022(b)(1)", "jury": "CALCRIM No. 3145", "text": "The defendant personally used a deadly or dangerous weapon while committing a felony or attempted felony. It does not apply when weapon use is already an element of the offense.", "law": ["PEN-12022.p3"] },
+    { "id": "ENH-GBI", "name": "Great bodily injury", "cite": "Penal Code § 12022.7(a)", "jury": "CALCRIM No. 3160", "text": "The defendant personally inflicted great bodily injury (a significant or substantial physical injury) on someone other than an accomplice during a felony or attempted felony.", "law": ["PEN-12022.7.p1", "PEN-12022.7.p6"] },
+    { "id": "ENH-GBI-DV", "name": "Great bodily injury in domestic violence", "cite": "Penal Code § 12022.7(e)", "jury": "CALCRIM No. 3163", "text": "The defendant personally inflicted great bodily injury in circumstances involving domestic violence during a felony or attempted felony.", "law": ["PEN-12022.7.p5", "PEN-13700.p3"] },
+    { "id": "ENH-DUI-HIGH", "name": "High blood alcohol or test refusal (special sentencing factor)", "cite": "Vehicle Code § 23578", "jury": "", "text": "A blood alcohol of 0.15% or more, or refusing a breath or urine test, is a special factor the court may consider to increase the penalty for a § 23152 or § 23153 conviction.", "law": ["VEH-23578.p1"] }
+  ],
+  "evidenceRules": [
+    { "id": "EV-HEARSAY", "name": "Hearsay rule", "law": ["EVID-1200.p1", "EVID-1200.p2"] },
+    { "id": "EV-SPONTANEOUS", "name": "Spontaneous statement exception (for example 911 calls)", "law": ["EVID-1240.p1", "EVID-1240.p2", "EVID-1240.p3"] },
+    { "id": "EV-INCONSISTENT", "name": "Prior inconsistent statement", "law": ["EVID-1235.p1"] },
+    { "id": "EV-DV-STATEMENT", "name": "Statements describing infliction or threat of injury (unavailable declarant)", "law": ["EVID-1370.p1", "EVID-1370.p2", "EVID-1370.p3", "EVID-1370.p4", "EVID-1370.p5", "EVID-1370.p6"] },
+    { "id": "EV-DV-PRIOR", "name": "Prior domestic violence evidence", "law": ["EVID-1109.p1"] },
+    { "id": "EV-CHARACTER", "name": "Character evidence", "law": ["EVID-1101.p1", "EVID-1101.p2"] }
+  ]
+}

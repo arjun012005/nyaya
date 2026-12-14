@@ -1,29 +1,24 @@
-// API client. The session lives in an HttpOnly cookie set by the server at
-// sign-in; the browser sends it automatically. Every request also carries
-// x-nyaya-csrf, which the server requires for anything that changes state
-// (a cross-site form cannot add custom headers).
-let current = null;
+// API client. The session cookie is sent automatically (same origin). Every
+// request that changes something carries X-Requested-With, which the server
+// requires as protection against cross-site request forgery.
 
-// The signed-in user, as the server reported it.
+// The signed-in user, set by App after /api/auth/me.
+let me = null;
+export function setCurrentUser(u) { me = u; }
 export function getIdentity() {
-  return current ?? { name: "", role: "" };
-}
-
-export function setCurrentUser(u) {
-  current = u;
+  return me ?? { name: "", role: "" };
 }
 
 function headers(extra = {}) {
-  return { "x-nyaya-csrf": "1", ...extra };
+  return { "X-Requested-With": "nyaya", ...extra };
 }
-
 async function handle(res) {
+  if (res.status === 401 && !/\/api\/auth\/(login|mfa)$/.test(new URL(res.url).pathname)) window.dispatchEvent(new Event("nyaya:signed-out"));
   const type = res.headers.get("content-type") || "";
   const body = type.includes("json") ? await res.json() : await res.text();
-  if (res.status === 401 && current) {
-    current = null;
-    window.dispatchEvent(new Event("nyaya:signedout"));
-  }
+  // The server wants something first (a new password, or two-step setup,
+  // e.g. after an administrator started requiring it): App shows that screen.
+  if (res.status === 403 && body?.gate) window.dispatchEvent(new CustomEvent("nyaya:gate", { detail: body.gate }));
   if (!res.ok) throw new Error(body?.error || `Request failed (${res.status})`);
   return body;
 }
@@ -60,6 +55,11 @@ export const api = {
   put: (url, data = {}) => fetch(url, { method: "PUT", headers: headers({ "Content-Type": "application/json" }), body: JSON.stringify(data) }).then(handle),
   upload: (url, form) => fetch(url, { method: "POST", headers: headers(), body: form }).then(handle),
   // Downloads go through fetch so the identity headers reach the audit log.
+  blob: async (url) => {
+    const res = await fetch(url, { headers: headers() });
+    if (!res.ok) { let m = `Request failed (${res.status})`; try { m = (await res.json()).error ?? m; } catch { /* not JSON */ } throw new Error(m); }
+    return res.blob();
+  },
   download: async (url, filename) => {
     const res = await fetch(url, { headers: headers() });
     if (!res.ok) throw new Error(`Download failed (${res.status})`);

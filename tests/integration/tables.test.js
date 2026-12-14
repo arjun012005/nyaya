@@ -181,9 +181,14 @@ test("rename / remove column / delete table are audited", async () => {
   assert.equal(up.title, "Renamed");
   assert.ok(!up.columns.some((x) => x.id === "vantage"));
   await api.del(`/api/tables/${t.id}`);
-  assert.equal((await api.call("POST", `/api/tables/${t.id}/fill`)).status, 404);
+  // Deleting archives the table (its reviewed cells stay in the record) and
+  // it can no longer be changed until it is restored.
+  assert.equal((await api.call("POST", `/api/tables/${t.id}/fill`)).status, 400);
+  assert.ok(!(await api.get(`/api/cases/${c.id}`)).tables.some((x) => x.id === t.id), "hidden from the case");
+  await api.post(`/api/tables/${t.id}/unarchive`);
+  assert.ok((await api.get(`/api/cases/${c.id}`)).tables.some((x) => x.id === t.id), "restore brings it back");
   const acts = await auditActions(api, c.id);
-  assert.ok(acts.includes("table.updated") && acts.includes("table.deleted"));
+  assert.ok(acts.includes("table.updated") && acts.includes("table.archived") && acts.includes("table.unarchived"));
 });
 
 test("every mutating endpoint appends exactly one audit entry", async () => {

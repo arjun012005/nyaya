@@ -10,7 +10,7 @@ process.env.NYAYA_DATA_DIR = dir;
 const store = await import("../../server/store.js");
 store.load();
 const chat = await import("../../server/chat.js");
-after(() => rmDir(dir));
+after(() => { store.close(); rmDir(dir); });
 
 const who = { name: "Test DDA", role: "Deputy District Attorney" };
 

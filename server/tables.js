@@ -10,10 +10,10 @@ export const TEMPLATES = {
     mode: "prosecution",
     columns: [
       { id: "times", label: "Times stated", kind: "time", question: "What times or dates does this source state, and for what? Give each time exactly as worded." },
-      { id: "description", label: "Suspect description", kind: "text", question: "How does this source describe the suspect's appearance and clothing?" },
-      { id: "identification", label: "Identification", kind: "text", question: "Does this source identify the defendant or anyone else, and how certain is the identification?" },
-      { id: "vantage", label: "Vantage and conditions", kind: "text", question: "Where was the person giving this account, and what were the viewing conditions (lighting, distance, obstructions)?" },
-      { id: "property", label: "Property", kind: "text", question: "What property is described as taken, carried, recovered or booked?" },
+      { id: "description", label: "Suspect description", kind: "text", question: "How does this source describe the suspect: appearance, clothing, what they carried, or manner? Any detail counts, even one item (\"a man with a red bag\") or demeanor (\"seemed tired\")." },
+      { id: "identification", label: "Identification", kind: "text", question: "Does this source identify the defendant or anyone else as the person involved, or say it cannot, and how certain is it? Naming someone in another role (a partner giving an alibi, a victim) and a transcriber's speaker label are not identifications." },
+      { id: "vantage", label: "Vantage and conditions", kind: "text", question: "Where was the person giving this account when they saw or heard the events they describe, and what were the viewing conditions (distance, lighting, obstructions)? Only what the source says about that observation: a home address, the place a call was made from, or a later review of recordings is not a vantage point." },
+      { id: "property", label: "Property", kind: "text", question: "What property is described as taken, carried, recovered or booked? A weapon used in the offense is not property unless it was taken or booked." },
     ],
   },
   termination_accounts: {

@@ -48,7 +48,8 @@ test("timeToMinutes parses all supported formats", () => {
   assert.equal(ai.timeToMinutes("12:05 pm"), 12 * 60 + 5);
   assert.equal(ai.timeToMinutes("9 pm"), 21 * 60);
   assert.equal(ai.timeToMinutes("12 am"), 0);
-  assert.equal(ai.timeToMinutes("noon"), null);
+  assert.equal(ai.timeToMinutes("noon"), 12 * 60, "spoken times are read (benchmark fix, 2026-12-13)");
+  assert.equal(ai.timeToMinutes("quarter to eleven"), 10 * 60 + 45);
   assert.equal(ai.timeToMinutes(""), null);
   assert.equal(ai.timeToMinutes(undefined), null);
 });

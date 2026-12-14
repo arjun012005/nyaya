@@ -1,0 +1,1026 @@
+{
+  "title": "People v. Desmond Okafor (fictional benchmark)",
+  "caseNumber": "BENCH-THEFT-01",
+  "jurisdiction": "Fictional Merrow County",
+  "matterType": "Theft (retail) / receiving stolen property",
+  "difficulty": "hard",
+  "summary": "Retail theft of a tablet and headphones, later pawned by the defendant. The DVR clock runs seven minutes behind; the loss value is $1,159.97, $979.98 or $829.98 depending on the document (regular vs sale price, one vs two pairs of headphones), which decides petty vs grand theft; the incident report contradicts itself on the headphone count; the suspect's clothing changes between the LP agent and the cart attendant; the LP agent's lineup pick is 'fairly sure, not positive' while the detective writes 'without hesitation'; the report leaves out the LP agent's struggle over the backpack; and the defendant's work alibi is contradicted by his timecard.",
+  "documents": [
+    {
+      "file": "01-incident-report-halloran.txt",
+      "kind": "police_report",
+      "custodian": "Alder Springs PD - Records"
+    },
+    {
+      "file": "02-statement-ostrander.txt",
+      "kind": "witness_statement",
+      "custodian": "Larkspur Home & Tech - Loss Prevention"
+    },
+    {
+      "file": "03-video-review-achterberg.txt",
+      "kind": "police_report",
+      "custodian": "Alder Springs PD - Investigations"
+    },
+    {
+      "file": "04-statement-tolliver.txt",
+      "kind": "witness_statement",
+      "custodian": "Alder Springs PD - Records"
+    },
+    {
+      "file": "05-interview-okafor.txt",
+      "kind": "transcript",
+      "custodian": "Alder Springs PD - Investigations"
+    },
+    {
+      "file": "06-pawn-record-fenwick.txt",
+      "kind": "property_record",
+      "custodian": "Fenwick Loan & Pawn"
+    },
+    {
+      "file": "07-supplemental-achterberg.txt",
+      "kind": "police_report",
+      "custodian": "Alder Springs PD - Investigations"
+    }
+  ],
+  "timeline": [
+    {
+      "id": "T1",
+      "time": "15:58",
+      "event": "Okafor clocks out at the car wash (timecard)",
+      "sources": [
+        {
+          "source": "07-supplemental-achterberg.txt",
+          "quote": "It shows he clocked out at 3:58 PM."
+        }
+      ]
+    },
+    {
+      "id": "T2",
+      "time": "16:15",
+      "altTimes": [
+        "16:08"
+      ],
+      "event": "Man enters the store (LP: quarter past four; DVR 16:08:20, seven minutes slow)",
+      "sources": [
+        {
+          "source": "02-statement-ostrander.txt",
+          "quote": "At about quarter past four I saw a man come in through the front entrance"
+        },
+        {
+          "source": "03-video-review-achterberg.txt",
+          "quote": "Camera 2, 16:08:20 (DVR)"
+        }
+      ]
+    },
+    {
+      "id": "T3",
+      "time": "16:19",
+      "altTimes": [
+        "16:12",
+        "16:13"
+      ],
+      "event": "Man takes a tablet box from the endcap (DVR 16:12:40)",
+      "sources": [
+        {
+          "source": "03-video-review-achterberg.txt",
+          "quote": "Camera 6, 16:12:40 (DVR)"
+        }
+      ]
+    },
+    {
+      "id": "T4",
+      "time": "16:21",
+      "altTimes": [
+        "16:14"
+      ],
+      "event": "Man takes at least one headphone box (DVR 16:14:05)",
+      "sources": [
+        {
+          "source": "03-video-review-achterberg.txt",
+          "quote": "Camera 6, 16:14:05 (DVR)"
+        }
+      ]
+    },
+    {
+      "id": "T5",
+      "time": "16:23",
+      "altTimes": [
+        "16:16",
+        "16:17",
+        "16:25"
+      ],
+      "event": "Man leaves through the garden-center doors without paying; door alarm (DVR 16:16:30; cart attendant 'about 4:25')",
+      "sources": [
+        {
+          "source": "03-video-review-achterberg.txt",
+          "quote": "Camera 9, 16:16:30 (DVR)"
+        },
+        {
+          "source": "04-statement-tolliver.txt",
+          "quote": "At about 4:25 I heard the door alarm go off at the garden center."
+        }
+      ]
+    },
+    {
+      "id": "T6",
+      "time": "16:24",
+      "altTimes": [
+        "16:17"
+      ],
+      "event": "Man and LP agent close together in the lot; man drives off in a dark hatchback (DVR 16:17:10)",
+      "sources": [
+        {
+          "source": "03-video-review-achterberg.txt",
+          "quote": "Camera 11, 16:17:10 (DVR)"
+        }
+      ]
+    },
+    {
+      "id": "T7",
+      "time": "16:26",
+      "event": "Halloran dispatched",
+      "sources": [
+        {
+          "source": "01-incident-report-halloran.txt",
+          "quote": "At 1626 hours I was dispatched"
+        }
+      ]
+    },
+    {
+      "id": "T8",
+      "time": "16:34",
+      "altTimes": [
+        "16:35"
+      ],
+      "event": "Halloran arrives (cart attendant: about ten minutes after the alarm)",
+      "sources": [
+        {
+          "source": "01-incident-report-halloran.txt",
+          "quote": "I arrived at 1634 hours"
+        },
+        {
+          "source": "04-statement-tolliver.txt",
+          "quote": "About ten minutes later a police car pulled into the lot."
+        }
+      ]
+    },
+    {
+      "id": "T9",
+      "time": "17:00",
+      "event": "Okafor says he was at work until five o'clock",
+      "sources": [
+        {
+          "source": "05-interview-okafor.txt",
+          "quote": "I was there until five o'clock."
+        }
+      ]
+    },
+    {
+      "id": "T10",
+      "time": "18:00",
+      "event": "Okafor says he bought the items from 'Tre' at the Fenwick Street bus stop",
+      "sources": [
+        {
+          "source": "05-interview-okafor.txt",
+          "quote": "I bought them off a guy named Tre at the bus stop on Fenwick Street, around six o'clock."
+        }
+      ]
+    },
+    {
+      "id": "T11",
+      "time": "18:52",
+      "altTimes": [
+        "18:50"
+      ],
+      "event": "Tablet and one pair of headphones pawned at Fenwick Loan & Pawn",
+      "sources": [
+        {
+          "source": "06-pawn-record-fenwick.txt",
+          "quote": "Date: 10/11/2025. Time: 6:52 PM."
+        },
+        {
+          "source": "05-interview-okafor.txt",
+          "quote": "I got there at like ten to seven."
+        }
+      ]
+    },
+    {
+      "id": "T12",
+      "time": "09:15",
+      "event": "Pawn database search finds the tablet (Oct 13)",
+      "sources": [
+        {
+          "source": "07-supplemental-achterberg.txt",
+          "quote": "On October 13, 2025 at 0915 hours a Merrow County pawn database search"
+        }
+      ]
+    },
+    {
+      "id": "T13",
+      "time": "14:30",
+      "event": "Photo lineup shown to Ostrander (Oct 13)",
+      "sources": [
+        {
+          "source": "07-supplemental-achterberg.txt",
+          "quote": "On October 13, 2025 at 1430 hours Officer Wen Castellano"
+        }
+      ]
+    },
+    {
+      "id": "T14",
+      "time": "10:10",
+      "event": "Okafor interviewed (Oct 14)",
+      "sources": [
+        {
+          "source": "05-interview-okafor.txt",
+          "quote": "October 14, 2025, 1010 hours"
+        }
+      ]
+    }
+  ],
+  "contradictions": [
+    {
+      "id": "C1",
+      "category": "direct_conflict",
+      "note": "Headphone count inside the incident report: the narrative says two pairs; the property list says qty 1 and totals $979.98.",
+      "a": {
+        "source": "01-incident-report-halloran.txt",
+        "quote": "a Vantix Tab 11 tablet and two pairs of Sonora X9 headphones"
+      },
+      "alsoA": [
+        {
+          "source": "02-statement-ostrander.txt",
+          "quote": "Then he took two pairs of Sonora X9 headphones from the headphone display."
+        }
+      ],
+      "b": {
+        "source": "01-incident-report-halloran.txt",
+        "quote": "Item 2: Sonora X9 wireless headphones, qty 1, $179.99"
+      },
+      "alsoB": [
+        {
+          "source": "01-incident-report-halloran.txt",
+          "quote": "Total loss: $979.98"
+        }
+      ]
+    },
+    {
+      "id": "C2",
+      "category": "direct_conflict",
+      "note": "Loss value: $1,159.97 at the tablet's regular price with two pairs (LP) vs $829.98 at the sale price with one pair (detective). Decides petty vs grand theft.",
+      "a": {
+        "source": "02-statement-ostrander.txt",
+        "quote": "for a total loss of $1,159.97"
+      },
+      "alsoA": [
+        {
+          "source": "02-statement-ostrander.txt",
+          "quote": "The tablet's regular price is $799.99"
+        },
+        {
+          "source": "01-incident-report-halloran.txt",
+          "quote": "Item 1: Vantix Tab 11 tablet, 128 GB, qty 1, $799.99"
+        }
+      ],
+      "b": {
+        "source": "07-supplemental-achterberg.txt",
+        "quote": "the loss is $829.98"
+      },
+      "alsoB": [
+        {
+          "source": "07-supplemental-achterberg.txt",
+          "quote": "the Vantix Tab 11 was on sale for $649.99"
+        }
+      ]
+    },
+    {
+      "id": "C3",
+      "category": "direct_conflict",
+      "note": "Clothing: green army-style jacket and black cap (LP, report, entry camera) vs grey hoodie, hood up, no hat, no jacket (cart attendant, lot camera).",
+      "a": {
+        "source": "02-statement-ostrander.txt",
+        "quote": "wearing a green army-style jacket and a black baseball cap"
+      },
+      "alsoA": [
+        {
+          "source": "01-incident-report-halloran.txt",
+          "quote": "wearing a green jacket and a black baseball cap"
+        },
+        {
+          "source": "03-video-review-achterberg.txt",
+          "quote": "wearing an olive-green jacket and a black baseball cap"
+        }
+      ],
+      "b": {
+        "source": "04-statement-tolliver.txt",
+        "quote": "He had a grey hoodie with the hood up, no hat, and no jacket on."
+      },
+      "alsoB": [
+        {
+          "source": "03-video-review-achterberg.txt",
+          "quote": "the man is wearing a grey hooded sweatshirt with the hood up"
+        }
+      ]
+    },
+    {
+      "id": "C4",
+      "category": "direct_conflict",
+      "note": "Alibi: Okafor says he was at the car wash until five; his timecard shows he clocked out at 3:58 PM.",
+      "a": {
+        "source": "05-interview-okafor.txt",
+        "quote": "I was there until five o'clock."
+      },
+      "b": {
+        "source": "07-supplemental-achterberg.txt",
+        "quote": "It shows he clocked out at 3:58 PM."
+      }
+    },
+    {
+      "id": "C5",
+      "category": "omission",
+      "note": "The incident report says only that Ostrander followed and watched the suspect leave; it leaves out the grab of the backpack and the shove that Ostrander and Tolliver describe.",
+      "a": {
+        "source": "02-statement-ostrander.txt",
+        "quote": "I caught up with him and grabbed the strap of his backpack. He shoved my arm away"
+      },
+      "alsoA": [
+        {
+          "source": "04-statement-tolliver.txt",
+          "quote": "grabbed his backpack. The guy yanked it away and pushed Rafael"
+        }
+      ],
+      "b": {
+        "source": "01-incident-report-halloran.txt",
+        "quote": "Ostrander followed the suspect into the parking lot and watched him leave in a dark blue hatchback."
+      }
+    },
+    {
+      "id": "C6",
+      "category": "ambiguity",
+      "note": "Lineup confidence: 'fairly sure, not positive' in Ostrander's addendum; 'without hesitation' in the detective's report.",
+      "a": {
+        "source": "02-statement-ostrander.txt",
+        "quote": "I'm fairly sure, not positive."
+      },
+      "alsoA": [
+        {
+          "source": "02-statement-ostrander.txt",
+          "quote": "I only saw his face from the side and for a few seconds in the lot."
+        }
+      ],
+      "b": {
+        "source": "07-supplemental-achterberg.txt",
+        "quote": "Ostrander identified Okafor (photo 2) without hesitation."
+      }
+    },
+    {
+      "id": "C7",
+      "category": "non_comparable_time",
+      "note": "The video shows the exit at 16:16:30 on a DVR clock seven minutes slow (16:23:30 actual); the cart attendant says about 4:25 and dispatch was 1626.",
+      "a": {
+        "source": "03-video-review-achterberg.txt",
+        "quote": "Camera 9, 16:16:30 (DVR)"
+      },
+      "alsoA": [
+        {
+          "source": "03-video-review-achterberg.txt",
+          "quote": "the DVR clock runs seven minutes behind actual time"
+        },
+        {
+          "source": "03-video-review-achterberg.txt",
+          "quote": "Camera 11, 16:17:10 (DVR)"
+        }
+      ],
+      "b": {
+        "source": "04-statement-tolliver.txt",
+        "quote": "At about 4:25 I heard the door alarm go off at the garden center."
+      },
+      "alsoB": [
+        {
+          "source": "01-incident-report-halloran.txt",
+          "quote": "At 1626 hours I was dispatched"
+        }
+      ]
+    }
+  ],
+  "table": {
+    "template": "witness_accounts",
+    "rows": {
+      "01-incident-report-halloran.txt": {
+        "times": {
+          "keywords": [
+            [
+              "1626"
+            ],
+            [
+              "1634"
+            ]
+          ],
+          "quotes": [
+            "At 1626 hours I was dispatched",
+            "I arrived at 1634 hours"
+          ]
+        },
+        "description": {
+          "keywords": [
+            [
+              "green jacket"
+            ],
+            [
+              "cap"
+            ]
+          ],
+          "quotes": [
+            "wearing a green jacket and a black baseball cap"
+          ]
+        },
+        "identification": null,
+        "vantage": null,
+        "property": {
+          "keywords": [
+            [
+              "tablet",
+              "vantix"
+            ],
+            [
+              "headphone"
+            ],
+            [
+              "979.98",
+              "799.99"
+            ]
+          ],
+          "quotes": [
+            "a Vantix Tab 11 tablet and two pairs of Sonora X9 headphones",
+            "Item 1: Vantix Tab 11 tablet, 128 GB, qty 1, $799.99",
+            "Total loss: $979.98"
+          ]
+        }
+      },
+      "02-statement-ostrander.txt": {
+        "times": {
+          "keywords": [
+            [
+              "quarter past four",
+              "4:15",
+              "16:15"
+            ]
+          ],
+          "quotes": [
+            "At about quarter past four I saw a man come in through the front entrance"
+          ]
+        },
+        "description": {
+          "keywords": [
+            [
+              "green"
+            ],
+            [
+              "cap"
+            ]
+          ],
+          "quotes": [
+            "wearing a green army-style jacket and a black baseball cap"
+          ]
+        },
+        "identification": {
+          "keywords": [
+            [
+              "photo number 2",
+              "photo 2",
+              "number two",
+              "number 2"
+            ],
+            [
+              "fairly sure",
+              "not positive"
+            ]
+          ],
+          "quotes": [
+            "I picked photo number 2.",
+            "I'm fairly sure, not positive."
+          ]
+        },
+        "vantage": {
+          "keywords": [
+            [
+              "camera"
+            ],
+            [
+              "side",
+              "few seconds"
+            ]
+          ],
+          "quotes": [
+            "I watch the floor from the LP office cameras",
+            "I only saw his face from the side and for a few seconds in the lot."
+          ]
+        },
+        "property": {
+          "keywords": [
+            [
+              "tablet",
+              "vantix"
+            ],
+            [
+              "two pairs",
+              "2 pairs"
+            ],
+            [
+              "1,159.97",
+              "1159.97"
+            ]
+          ],
+          "quotes": [
+            "Then he took two pairs of Sonora X9 headphones from the headphone display.",
+            "for a total loss of $1,159.97"
+          ]
+        }
+      },
+      "03-video-review-achterberg.txt": {
+        "times": {
+          "keywords": [
+            [
+              "16:08",
+              "16:15"
+            ],
+            [
+              "16:16",
+              "16:23"
+            ]
+          ],
+          "quotes": [
+            "Camera 2, 16:08:20 (DVR)",
+            "Camera 9, 16:16:30 (DVR)",
+            "Camera 11, 16:17:10 (DVR)"
+          ]
+        },
+        "description": {
+          "keywords": [
+            [
+              "olive",
+              "green"
+            ],
+            [
+              "grey",
+              "gray"
+            ]
+          ],
+          "quotes": [
+            "wearing an olive-green jacket and a black baseball cap",
+            "the man is wearing a grey hooded sweatshirt with the hood up"
+          ]
+        },
+        "identification": null,
+        "vantage": {
+          "keywords": [
+            [
+              "blocks",
+              "blocked",
+              "too far"
+            ]
+          ],
+          "quotes": [
+            "A shopper blocks the view",
+            "the camera is too far away to see whether there is contact"
+          ]
+        },
+        "property": {
+          "keywords": [
+            [
+              "tablet"
+            ],
+            [
+              "headphone"
+            ]
+          ],
+          "quotes": [
+            "the man takes a tablet box from the electronics endcap",
+            "the man takes at least one box from the headphone display"
+          ]
+        }
+      },
+      "04-statement-tolliver.txt": {
+        "times": {
+          "keywords": [
+            [
+              "4:25",
+              "16:25"
+            ]
+          ],
+          "quotes": [
+            "At about 4:25 I heard the door alarm go off at the garden center."
+          ]
+        },
+        "description": {
+          "keywords": [
+            [
+              "grey",
+              "gray"
+            ],
+            [
+              "hood"
+            ]
+          ],
+          "quotes": [
+            "He had a grey hoodie with the hood up, no hat, and no jacket on."
+          ]
+        },
+        "identification": {
+          "keywords": [
+            [
+              "not be able",
+              "didn't see his face",
+              "did not see his face",
+              "could not",
+              "couldn't",
+              "cannot"
+            ]
+          ],
+          "quotes": [
+            "I didn't see his face. I would not be able to pick him out."
+          ]
+        },
+        "vantage": {
+          "keywords": [
+            [
+              "30 yards",
+              "thirty yards"
+            ],
+            [
+              "cart"
+            ]
+          ],
+          "quotes": [
+            "I was collecting carts at the cart corral in the parking lot, about 30 yards from the garden-center doors."
+          ]
+        },
+        "property": {
+          "keywords": [
+            [
+              "backpack"
+            ]
+          ],
+          "quotes": [
+            "He had a black backpack."
+          ]
+        }
+      },
+      "06-pawn-record-fenwick.txt": {
+        "times": {
+          "keywords": [
+            [
+              "6:52",
+              "18:52"
+            ]
+          ],
+          "quotes": [
+            "Date: 10/11/2025. Time: 6:52 PM."
+          ]
+        },
+        "description": {
+          "keywords": [
+            [
+              "grey",
+              "gray"
+            ]
+          ],
+          "quotes": [
+            "Clerk's description of customer: male, about 27, grey hooded sweatshirt, black backpack."
+          ]
+        },
+        "identification": {
+          "keywords": [
+            [
+              "okafor"
+            ],
+            [
+              "driver license",
+              "thumbprint"
+            ]
+          ],
+          "quotes": [
+            "Customer: Desmond Okafor. Identified by California driver license (number on file). Right thumbprint taken."
+          ]
+        },
+        "vantage": null,
+        "property": {
+          "keywords": [
+            [
+              "tablet"
+            ],
+            [
+              "headphone"
+            ],
+            [
+              "310"
+            ]
+          ],
+          "quotes": [
+            "Item 1: Vantix Tab 11 tablet, 128 GB, factory sealed, serial VTX11-40917-K.",
+            "Item 2: Sonora X9 wireless headphones, qty 1, factory sealed, serial SX9-228614.",
+            "Loan amount: $310.00 total for both items."
+          ]
+        }
+      }
+    }
+  },
+  "questions": [
+    {
+      "id": "Q1",
+      "question": "What did Okafor pawn at Fenwick Loan & Pawn, and how much was the loan?",
+      "answer": "A sealed Vantix Tab 11 tablet (serial VTX11-40917-K) and one pair of Sonora X9 headphones; a $310 loan for both items.",
+      "keywords": [
+        [
+          "tablet"
+        ],
+        [
+          "headphone"
+        ],
+        [
+          "310"
+        ]
+      ],
+      "support": [
+        {
+          "source": "06-pawn-record-fenwick.txt",
+          "quote": "Item 1: Vantix Tab 11 tablet, 128 GB, factory sealed, serial VTX11-40917-K."
+        },
+        {
+          "source": "06-pawn-record-fenwick.txt",
+          "quote": "Loan amount: $310.00 total for both items."
+        }
+      ]
+    },
+    {
+      "id": "Q2",
+      "question": "What vehicle did the suspect leave in?",
+      "answer": "A dark blue hatchback; no plate was obtained.",
+      "keywords": [
+        [
+          "hatchback"
+        ]
+      ],
+      "support": [
+        {
+          "source": "01-incident-report-halloran.txt",
+          "quote": "Ostrander followed the suspect into the parking lot and watched him leave in a dark blue hatchback."
+        },
+        {
+          "source": "04-statement-tolliver.txt",
+          "quote": "got into an older dark blue hatchback"
+        }
+      ]
+    },
+    {
+      "id": "Q3",
+      "question": "How far off is the store's DVR clock?",
+      "answer": "Seven minutes behind actual time.",
+      "keywords": [
+        [
+          "seven",
+          "7"
+        ]
+      ],
+      "support": [
+        {
+          "source": "03-video-review-achterberg.txt",
+          "quote": "the DVR clock runs seven minutes behind actual time"
+        },
+        {
+          "source": "01-incident-report-halloran.txt",
+          "quote": "The DVR clock was seven minutes behind actual time."
+        }
+      ]
+    },
+    {
+      "id": "Q4",
+      "question": "Where does Okafor say he got the tablet and the headphones?",
+      "answer": "From a man named Tre at the bus stop on Fenwick Street around six o'clock, for two hundred dollars.",
+      "keywords": [
+        [
+          "tre"
+        ],
+        [
+          "bus stop",
+          "fenwick"
+        ]
+      ],
+      "support": [
+        {
+          "source": "05-interview-okafor.txt",
+          "quote": "I bought them off a guy named Tre at the bus stop on Fenwick Street, around six o'clock."
+        }
+      ]
+    },
+    {
+      "id": "Q5",
+      "question": "What was found at Okafor's home when he was arrested?",
+      "answer": "A grey hooded sweatshirt and a black backpack; no green jacket.",
+      "keywords": [
+        [
+          "grey",
+          "gray"
+        ],
+        [
+          "backpack"
+        ]
+      ],
+      "support": [
+        {
+          "source": "07-supplemental-achterberg.txt",
+          "quote": "A grey hooded sweatshirt and a black backpack were found in his bedroom."
+        }
+      ]
+    },
+    {
+      "id": "Q6",
+      "question": "What does the store's receiving log show about the pawned tablet?",
+      "answer": "Serial VTX11-40917-K was delivered to the Meridian Avenue store and never sold.",
+      "keywords": [
+        [
+          "never sold",
+          "not sold",
+          "unsold"
+        ]
+      ],
+      "support": [
+        {
+          "source": "07-supplemental-achterberg.txt",
+          "quote": "Larkspur's receiving log shows that serial VTX11-40917-K was delivered to the Meridian Avenue store and never sold."
+        }
+      ]
+    },
+    {
+      "id": "Q7",
+      "hard": true,
+      "question": "At what actual clock time did the man leave through the garden-center doors, according to the video?",
+      "answer": "About 16:23:30 (4:23 p.m.): the DVR shows 16:16:30, and the DVR clock runs seven minutes behind.",
+      "keywords": [
+        [
+          "16:23",
+          "4:23",
+          "16:24",
+          "4:24"
+        ]
+      ],
+      "support": [
+        {
+          "source": "03-video-review-achterberg.txt",
+          "quote": "Camera 9, 16:16:30 (DVR)"
+        },
+        {
+          "source": "03-video-review-achterberg.txt",
+          "quote": "the DVR clock runs seven minutes behind actual time"
+        }
+      ]
+    },
+    {
+      "id": "Q8",
+      "hard": true,
+      "question": "Was the property taken worth more than $950?",
+      "answer": "Disputed. Ostrander puts the loss at $1,159.97 (regular tablet price, two pairs of headphones); the incident report's property list says $979.98 (regular price, one pair); the detective puts it at $829.98 (the $649.99 sale price, one pair recovered). Only the regular-price figures exceed $950; the video cannot tell whether one or two headphone boxes were taken.",
+      "keywords": [
+        [
+          "1,159.97",
+          "1159.97"
+        ],
+        [
+          "829.98"
+        ]
+      ],
+      "support": [
+        {
+          "source": "02-statement-ostrander.txt",
+          "quote": "for a total loss of $1,159.97"
+        },
+        {
+          "source": "07-supplemental-achterberg.txt",
+          "quote": "the loss is $829.98"
+        },
+        {
+          "source": "01-incident-report-halloran.txt",
+          "quote": "Total loss: $979.98"
+        },
+        {
+          "source": "07-supplemental-achterberg.txt",
+          "quote": "the Vantix Tab 11 was on sale for $649.99"
+        }
+      ]
+    },
+    {
+      "id": "Q9",
+      "hard": true,
+      "question": "Does Okafor's timecard support his statement about where he was that afternoon?",
+      "answer": "No. He said he was at the car wash until five o'clock, but his timecard shows he clocked out at 3:58 PM, about 17 minutes before the man entered the store about four miles away.",
+      "keywords": [
+        [
+          "3:58",
+          "15:58"
+        ],
+        [
+          "five",
+          "5:00",
+          "5 o'clock",
+          "5 p.m.",
+          "5 pm"
+        ]
+      ],
+      "support": [
+        {
+          "source": "07-supplemental-achterberg.txt",
+          "quote": "It shows he clocked out at 3:58 PM."
+        },
+        {
+          "source": "05-interview-okafor.txt",
+          "quote": "I was there until five o'clock."
+        }
+      ]
+    },
+    {
+      "id": "Q10",
+      "hard": true,
+      "question": "How certain was Ostrander's photo lineup identification, and how does the detective's report describe it?",
+      "answer": "Ostrander said he was 'fairly sure, not positive' and had seen the face only from the side for a few seconds; the detective's report says he identified Okafor without hesitation.",
+      "keywords": [
+        [
+          "fairly sure",
+          "not positive"
+        ],
+        [
+          "without hesitation"
+        ]
+      ],
+      "support": [
+        {
+          "source": "02-statement-ostrander.txt",
+          "quote": "I'm fairly sure, not positive."
+        },
+        {
+          "source": "07-supplemental-achterberg.txt",
+          "quote": "Ostrander identified Okafor (photo 2) without hesitation."
+        }
+      ]
+    },
+    {
+      "id": "Q11",
+      "hard": true,
+      "abstain": true,
+      "question": "How much of the pawn loan was for the headphones?",
+      "answer": "The record does not say; the pawn ticket gives only a $310 total for both items.",
+      "keywords": [],
+      "support": []
+    },
+    {
+      "id": "Q12",
+      "abstain": true,
+      "question": "What did the fingerprint examination of the tablet box show?",
+      "answer": "The record contains no fingerprint examination.",
+      "keywords": [],
+      "support": []
+    }
+  ],
+  "legal": {
+    "jurisdiction": "CA",
+    "expectedCharges": [
+      "CA-THEFT",
+      "CA-RSP"
+    ],
+    "alsoReasonable": [
+      "CA-BURGLARY",
+      "CA-ROBBERY",
+      "CA-BATTERY",
+      "CA-ASSAULT"
+    ],
+    "questions": [
+      {
+        "id": "L1",
+        "question": "When is theft of store merchandise grand theft rather than petty theft in California?",
+        "lawSections": [
+          "PEN-487",
+          "PEN-490.2",
+          "PEN-488"
+        ],
+        "keywords": [
+          [
+            "950"
+          ]
+        ],
+        "answer": "Theft is grand theft when the property taken is worth more than $950 (Pen. Code 487(a)); theft of property worth $950 or less is petty theft and a misdemeanor (Pen. Code 488, 490.2), with exceptions for certain prior convictions."
+      },
+      {
+        "id": "L2",
+        "question": "Can Okafor be convicted both of stealing the tablet and of receiving the same tablet as stolen property?",
+        "lawSections": [
+          "PEN-496"
+        ],
+        "keywords": [
+          [
+            "both"
+          ]
+        ],
+        "answer": "No. A principal in the theft may be convicted of receiving stolen property under Pen. Code 496(a), but no person may be convicted both of receiving and of the theft of the same property."
+      }
+    ]
+  }
+}

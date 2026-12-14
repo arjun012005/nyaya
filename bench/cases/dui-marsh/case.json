@@ -5,87 +5,776 @@
   "matterType": "Driving under the influence",
   "summary": "DUI stop with two body-worn camera transcripts. The report's account of the drinking admission differs from the recording and the bartender; the report's observation-period start differs from the instrument printout; the backup deputy's view of the walk-and-turn differs; and an injury mentioned on camera is missing from the report.",
   "documents": [
-    { "file": "01-arrest-report-ortiz.txt", "kind": "police_report", "custodian": "Lakeside County SO - Records" },
-    { "file": "02-bwc-transcript-ortiz.txt", "kind": "transcript", "custodian": "Lakeside County SO - Digital Evidence" },
-    { "file": "03-bwc-transcript-whitley.txt", "kind": "transcript", "custodian": "Lakeside County SO - Digital Evidence" },
-    { "file": "04-intoxilyzer-printout.txt", "kind": "lab_record", "custodian": "Lakeside County SO - Breath Program" },
-    { "file": "05-cad-log.txt", "kind": "dispatch_record", "custodian": "Lakeside County Dispatch" },
-    { "file": "06-witness-brandt.txt", "kind": "witness_statement", "custodian": "DA Investigator R. Okafor" },
-    { "file": "07-medical-note.txt", "kind": "medical_record", "custodian": "Defense production" }
+    {
+      "file": "01-arrest-report-ortiz.txt",
+      "kind": "police_report",
+      "custodian": "Lakeside County SO - Records"
+    },
+    {
+      "file": "02-bwc-transcript-ortiz.txt",
+      "kind": "transcript",
+      "custodian": "Lakeside County SO - Digital Evidence"
+    },
+    {
+      "file": "03-bwc-transcript-whitley.txt",
+      "kind": "transcript",
+      "custodian": "Lakeside County SO - Digital Evidence"
+    },
+    {
+      "file": "04-intoxilyzer-printout.txt",
+      "kind": "lab_record",
+      "custodian": "Lakeside County SO - Breath Program"
+    },
+    {
+      "file": "05-cad-log.txt",
+      "kind": "dispatch_record",
+      "custodian": "Lakeside County Dispatch"
+    },
+    {
+      "file": "06-witness-brandt.txt",
+      "kind": "witness_statement",
+      "custodian": "DA Investigator R. Okafor"
+    },
+    {
+      "file": "07-medical-note.txt",
+      "kind": "medical_record",
+      "custodian": "Defense production"
+    }
   ],
   "timeline": [
-    { "id": "T1", "time": "20:30", "event": "Marsh arrives at Hollis Tavern / starts drinking", "sources": [{ "source": "06-witness-brandt.txt", "quote": "She sat at the bar from about 8:30 p.m." }, { "source": "06-witness-brandt.txt", "quote": "between 8:30 p.m. and 11:00 p.m." }] },
-    { "id": "T2", "time": "23:00", "event": "Last drink served (per bartender)", "sources": [{ "source": "06-witness-brandt.txt", "quote": "between 8:30 p.m. and 11:00 p.m." }] },
-    { "id": "T3", "time": "23:15", "event": "Marsh leaves the tavern", "sources": [{ "source": "06-witness-brandt.txt", "quote": "left at about 11:15 p.m." }] },
-    { "id": "T4", "time": "23:37", "event": "Ortiz sees vehicle weaving", "sources": [{ "source": "01-arrest-report-ortiz.txt", "quote": "At 2337 hours I observed" }] },
-    { "id": "T5", "time": "23:38", "event": "Traffic stop called in (CAD)", "sources": [{ "source": "05-cad-log.txt", "quote": "23:38 - Unit 31 (Ortiz) traffic stop" }] },
-    { "id": "T6", "time": "23:39", "event": "Vehicle stopped / BWC recording starts", "sources": [{ "source": "01-arrest-report-ortiz.txt", "quote": "stopped the vehicle at 2339 hours" }, { "source": "02-bwc-transcript-ortiz.txt", "quote": "Recording start 23:39:48" }] },
-    { "id": "T7", "time": "23:46", "event": "Whitley arrives as backup", "sources": [{ "source": "03-bwc-transcript-whitley.txt", "quote": "arrived as backup at 2346 hours" }, { "source": "05-cad-log.txt", "quote": "23:46 - Unit 34 (Whitley) on scene" }] },
-    { "id": "T8", "time": "23:58", "event": "PAS test 0.11", "sources": [{ "source": "01-arrest-report-ortiz.txt", "quote": "PAS) test at 2358 hours showed 0.11" }] },
-    { "id": "T9", "time": "00:04", "event": "Arrest (report; CAD 00:05)", "sources": [{ "source": "01-arrest-report-ortiz.txt", "quote": "I arrested Marsh at 0004 hours" }, { "source": "05-cad-log.txt", "quote": "00:05 - Unit 31 reports one in custody" }] },
-    { "id": "T10", "time": "00:20", "event": "Observation period start (per report)", "sources": [{ "source": "01-arrest-report-ortiz.txt", "quote": "The 15-minute observation period began at 0020 hours." }] },
-    { "id": "T11", "time": "00:28", "event": "Observation period start (per instrument)", "sources": [{ "source": "04-intoxilyzer-printout.txt", "quote": "Observation start: 00:28." }] },
-    { "id": "T12", "time": "00:31", "event": "Arrival at substation", "sources": [{ "source": "05-cad-log.txt", "quote": "00:31 - Unit 31 arrived" }] },
-    { "id": "T13", "time": "00:41", "event": "Breath test 1: 0.092", "sources": [{ "source": "04-intoxilyzer-printout.txt", "quote": "Subject test 1: 0.092 at 00:41." }, { "source": "01-arrest-report-ortiz.txt", "quote": "Intoxilyzer 9000 at 0041 hours" }] },
-    { "id": "T14", "time": "00:44", "event": "Breath test 2: 0.089", "sources": [{ "source": "04-intoxilyzer-printout.txt", "quote": "Subject test 2: 0.089 at 00:44." }] },
-    { "id": "T15", "time": "01:10", "event": "Vehicle released to spouse", "sources": [{ "source": "05-cad-log.txt", "quote": "01:10 - Vehicle released" }] }
+    {
+      "id": "T1",
+      "time": "20:30",
+      "event": "Marsh arrives at Hollis Tavern / starts drinking",
+      "sources": [
+        {
+          "source": "06-witness-brandt.txt",
+          "quote": "She sat at the bar from about 8:30 p.m."
+        },
+        {
+          "source": "06-witness-brandt.txt",
+          "quote": "between 8:30 p.m. and 11:00 p.m."
+        }
+      ]
+    },
+    {
+      "id": "T2",
+      "time": "23:00",
+      "event": "Last drink served (per bartender)",
+      "sources": [
+        {
+          "source": "06-witness-brandt.txt",
+          "quote": "between 8:30 p.m. and 11:00 p.m."
+        }
+      ]
+    },
+    {
+      "id": "T3",
+      "time": "23:15",
+      "event": "Marsh leaves the tavern",
+      "sources": [
+        {
+          "source": "06-witness-brandt.txt",
+          "quote": "left at about 11:15 p.m."
+        }
+      ]
+    },
+    {
+      "id": "T4",
+      "time": "23:37",
+      "event": "Ortiz sees vehicle weaving",
+      "sources": [
+        {
+          "source": "01-arrest-report-ortiz.txt",
+          "quote": "At 2337 hours I observed"
+        }
+      ]
+    },
+    {
+      "id": "T5",
+      "time": "23:38",
+      "event": "Traffic stop called in (CAD)",
+      "sources": [
+        {
+          "source": "05-cad-log.txt",
+          "quote": "23:38 - Unit 31 (Ortiz) traffic stop"
+        }
+      ]
+    },
+    {
+      "id": "T6",
+      "time": "23:39",
+      "event": "Vehicle stopped / BWC recording starts",
+      "sources": [
+        {
+          "source": "01-arrest-report-ortiz.txt",
+          "quote": "stopped the vehicle at 2339 hours"
+        },
+        {
+          "source": "02-bwc-transcript-ortiz.txt",
+          "quote": "Recording start 23:39:48"
+        }
+      ]
+    },
+    {
+      "id": "T7",
+      "time": "23:46",
+      "event": "Whitley arrives as backup",
+      "sources": [
+        {
+          "source": "03-bwc-transcript-whitley.txt",
+          "quote": "arrived as backup at 2346 hours"
+        },
+        {
+          "source": "05-cad-log.txt",
+          "quote": "23:46 - Unit 34 (Whitley) on scene"
+        }
+      ]
+    },
+    {
+      "id": "T8",
+      "time": "23:58",
+      "event": "PAS test 0.11",
+      "sources": [
+        {
+          "source": "01-arrest-report-ortiz.txt",
+          "quote": "PAS) test at 2358 hours showed 0.11"
+        }
+      ]
+    },
+    {
+      "id": "T9",
+      "time": "00:04",
+      "event": "Arrest (report; CAD 00:05)",
+      "sources": [
+        {
+          "source": "01-arrest-report-ortiz.txt",
+          "quote": "I arrested Marsh at 0004 hours"
+        },
+        {
+          "source": "05-cad-log.txt",
+          "quote": "00:05 - Unit 31 reports one in custody"
+        }
+      ]
+    },
+    {
+      "id": "T10",
+      "time": "00:20",
+      "event": "Observation period start (per report)",
+      "sources": [
+        {
+          "source": "01-arrest-report-ortiz.txt",
+          "quote": "The 15-minute observation period began at 0020 hours."
+        }
+      ]
+    },
+    {
+      "id": "T11",
+      "time": "00:28",
+      "event": "Observation period start (per instrument)",
+      "sources": [
+        {
+          "source": "04-intoxilyzer-printout.txt",
+          "quote": "Observation start: 00:28."
+        }
+      ]
+    },
+    {
+      "id": "T12",
+      "time": "00:31",
+      "event": "Arrival at substation",
+      "sources": [
+        {
+          "source": "05-cad-log.txt",
+          "quote": "00:31 - Unit 31 arrived"
+        }
+      ]
+    },
+    {
+      "id": "T13",
+      "time": "00:41",
+      "event": "Breath test 1: 0.092",
+      "sources": [
+        {
+          "source": "04-intoxilyzer-printout.txt",
+          "quote": "Subject test 1: 0.092 at 00:41."
+        },
+        {
+          "source": "01-arrest-report-ortiz.txt",
+          "quote": "Intoxilyzer 9000 at 0041 hours"
+        }
+      ]
+    },
+    {
+      "id": "T14",
+      "time": "00:44",
+      "event": "Breath test 2: 0.089",
+      "sources": [
+        {
+          "source": "04-intoxilyzer-printout.txt",
+          "quote": "Subject test 2: 0.089 at 00:44."
+        }
+      ]
+    },
+    {
+      "id": "T15",
+      "time": "01:10",
+      "event": "Vehicle released to spouse",
+      "sources": [
+        {
+          "source": "05-cad-log.txt",
+          "quote": "01:10 - Vehicle released"
+        }
+      ]
+    }
   ],
   "contradictions": [
-    { "id": "C1", "category": "direct_conflict", "note": "Report says she admitted two glasses; on camera she says one.", "a": { "source": "01-arrest-report-ortiz.txt", "quote": "Marsh admitted she drank two glasses of wine at dinner." }, "b": { "source": "02-bwc-transcript-ortiz.txt", "quote": "Just one glass of wine with dinner." } },
-    { "id": "C2", "category": "direct_conflict", "note": "Bartender served three glasses; Marsh said one.", "a": { "source": "06-witness-brandt.txt", "quote": "I served her three glasses of house red wine" }, "b": { "source": "02-bwc-transcript-ortiz.txt", "quote": "Just one glass of wine with dinner." }, "alsoB": [{ "source": "01-arrest-report-ortiz.txt", "quote": "Marsh admitted she drank two glasses of wine at dinner." }] },
-    { "id": "C3", "category": "direct_conflict", "note": "Observation period start 0020 (report) vs 00:28 (instrument): only 13 minutes before the 00:41 test.", "a": { "source": "01-arrest-report-ortiz.txt", "quote": "The 15-minute observation period began at 0020 hours." }, "b": { "source": "04-intoxilyzer-printout.txt", "quote": "Observation start: 00:28." } },
-    { "id": "C4", "category": "different_vantage_point", "note": "Walk-and-turn: 4 of 8 clues (Ortiz) vs 'did fine' (Whitley, partly watching traffic).", "a": { "source": "01-arrest-report-ortiz.txt", "quote": "Walk-and-turn 4 of 8 clues" }, "b": { "source": "03-bwc-transcript-whitley.txt", "quote": "Honestly she did fine on the walk and turn" } },
-    { "id": "C5", "category": "omission", "note": "Knee surgery mentioned on camera; report says no injuries or medical conditions reported.", "a": { "source": "01-arrest-report-ortiz.txt", "quote": "Marsh did not report any injuries or medical conditions." }, "b": { "source": "02-bwc-transcript-ortiz.txt", "quote": "I have a bad knee" } },
-    { "id": "C6", "category": "ambiguity", "note": "Bartender did not think she was drunk vs deputy's observed signs of impairment.", "a": { "source": "06-witness-brandt.txt", "quote": "I did not think she was drunk." }, "b": { "source": "01-arrest-report-ortiz.txt", "quote": "slurred speech and red, watery eyes" } }
+    {
+      "id": "C1",
+      "category": "direct_conflict",
+      "note": "Report says she admitted two glasses; on camera she says one.",
+      "a": {
+        "source": "01-arrest-report-ortiz.txt",
+        "quote": "Marsh admitted she drank two glasses of wine at dinner."
+      },
+      "b": {
+        "source": "02-bwc-transcript-ortiz.txt",
+        "quote": "Just one glass of wine with dinner."
+      }
+    },
+    {
+      "id": "C2",
+      "category": "direct_conflict",
+      "note": "Bartender served three glasses; Marsh said one.",
+      "a": {
+        "source": "06-witness-brandt.txt",
+        "quote": "I served her three glasses of house red wine"
+      },
+      "b": {
+        "source": "02-bwc-transcript-ortiz.txt",
+        "quote": "Just one glass of wine with dinner."
+      },
+      "alsoB": [
+        {
+          "source": "01-arrest-report-ortiz.txt",
+          "quote": "Marsh admitted she drank two glasses of wine at dinner."
+        }
+      ]
+    },
+    {
+      "id": "C3",
+      "category": "direct_conflict",
+      "note": "Observation period start 0020 (report) vs 00:28 (instrument): only 13 minutes before the 00:41 test.",
+      "a": {
+        "source": "01-arrest-report-ortiz.txt",
+        "quote": "The 15-minute observation period began at 0020 hours."
+      },
+      "b": {
+        "source": "04-intoxilyzer-printout.txt",
+        "quote": "Observation start: 00:28."
+      }
+    },
+    {
+      "id": "C4",
+      "category": "different_vantage_point",
+      "note": "Walk-and-turn: 4 of 8 clues (Ortiz) vs 'did fine' (Whitley, partly watching traffic).",
+      "a": {
+        "source": "01-arrest-report-ortiz.txt",
+        "quote": "Walk-and-turn 4 of 8 clues"
+      },
+      "b": {
+        "source": "03-bwc-transcript-whitley.txt",
+        "quote": "Honestly she did fine on the walk and turn"
+      }
+    },
+    {
+      "id": "C5",
+      "category": "omission",
+      "note": "Knee surgery mentioned on camera; report says no injuries or medical conditions reported.",
+      "a": {
+        "source": "01-arrest-report-ortiz.txt",
+        "quote": "Marsh did not report any injuries or medical conditions."
+      },
+      "b": {
+        "source": "02-bwc-transcript-ortiz.txt",
+        "quote": "I have a bad knee"
+      }
+    },
+    {
+      "id": "C6",
+      "category": "ambiguity",
+      "note": "Bartender did not think she was drunk vs deputy's observed signs of impairment.",
+      "a": {
+        "source": "06-witness-brandt.txt",
+        "quote": "I did not think she was drunk."
+      },
+      "b": {
+        "source": "01-arrest-report-ortiz.txt",
+        "quote": "slurred speech and red, watery eyes"
+      }
+    }
   ],
   "table": {
     "template": "witness_accounts",
     "rows": {
       "01-arrest-report-ortiz.txt": {
-        "times": { "keywords": [["2337"], ["2339"], ["2358", "0004", "0020", "0041"]], "quotes": ["At 2337 hours I observed", "stopped the vehicle at 2339 hours", "PAS) test at 2358 hours showed 0.11", "I arrested Marsh at 0004 hours"] },
-        "description": { "keywords": [["odor", "slurred", "watery"]], "quotes": ["The driver, Selena Marsh, had a strong odor"] },
-        "identification": { "keywords": [["selena marsh", "marsh"]], "quotes": ["The driver, Selena Marsh, had a strong odor", "Arrestee: Selena Marsh."] },
+        "times": {
+          "keywords": [
+            [
+              "2337"
+            ],
+            [
+              "2339"
+            ],
+            [
+              "2358",
+              "0004",
+              "0020",
+              "0041"
+            ]
+          ],
+          "quotes": [
+            "At 2337 hours I observed",
+            "stopped the vehicle at 2339 hours",
+            "PAS) test at 2358 hours showed 0.11",
+            "I arrested Marsh at 0004 hours"
+          ]
+        },
+        "description": {
+          "keywords": [
+            [
+              "odor",
+              "slurred",
+              "watery"
+            ]
+          ],
+          "quotes": [
+            "The driver, Selena Marsh, had a strong odor"
+          ]
+        },
+        "identification": {
+          "keywords": [
+            [
+              "selena marsh",
+              "marsh"
+            ]
+          ],
+          "quotes": [
+            "The driver, Selena Marsh, had a strong odor",
+            "Arrestee: Selena Marsh."
+          ]
+        },
         "vantage": null,
         "property": null
       },
       "02-bwc-transcript-ortiz.txt": {
-        "times": { "keywords": [["23:39"]], "quotes": ["Recording start 23:39:48"] },
+        "times": {
+          "keywords": [
+            [
+              "23:39"
+            ]
+          ],
+          "quotes": [
+            "Recording start 23:39:48"
+          ]
+        },
         "description": null,
         "identification": null,
         "vantage": null,
         "property": null
       },
       "03-bwc-transcript-whitley.txt": {
-        "times": { "keywords": [["2346"]], "quotes": ["arrived as backup at 2346 hours"] },
+        "times": {
+          "keywords": [
+            [
+              "2346"
+            ]
+          ],
+          "quotes": [
+            "arrived as backup at 2346 hours"
+          ]
+        },
         "description": null,
         "identification": null,
-        "vantage": { "keywords": [["looking at the traffic", "from where i was standing"]], "quotes": ["I was looking at the traffic for part of it.", "Honestly she did fine on the walk and turn from where I was standing."] },
+        "vantage": {
+          "keywords": [
+            [
+              "looking at the traffic",
+              "from where i was standing"
+            ]
+          ],
+          "quotes": [
+            "I was looking at the traffic for part of it.",
+            "Honestly she did fine on the walk and turn from where I was standing."
+          ]
+        },
         "property": null
       },
       "06-witness-brandt.txt": {
-        "times": { "keywords": [["8:30"], ["11:00", "11:15"]], "quotes": ["She sat at the bar from about 8:30 p.m.", "between 8:30 p.m. and 11:00 p.m.", "left at about 11:15 p.m."] },
-        "description": { "keywords": [["tired", "not think she was drunk"]], "quotes": ["She seemed tired but I did not think she was drunk."] },
-        "identification": { "keywords": [["regular", "selena marsh"]], "quotes": ["Selena Marsh is a regular."] },
-        "vantage": { "keywords": [["bar", "bartender"]], "quotes": ["I worked the bar at Hollis Tavern"] },
+        "times": {
+          "keywords": [
+            [
+              "8:30"
+            ],
+            [
+              "11:00",
+              "11:15"
+            ]
+          ],
+          "quotes": [
+            "She sat at the bar from about 8:30 p.m.",
+            "between 8:30 p.m. and 11:00 p.m.",
+            "left at about 11:15 p.m."
+          ]
+        },
+        "description": {
+          "keywords": [
+            [
+              "tired",
+              "not think she was drunk"
+            ]
+          ],
+          "quotes": [
+            "She seemed tired but I did not think she was drunk."
+          ]
+        },
+        "identification": {
+          "keywords": [
+            [
+              "regular",
+              "selena marsh"
+            ]
+          ],
+          "quotes": [
+            "Selena Marsh is a regular."
+          ]
+        },
+        "vantage": {
+          "keywords": [
+            [
+              "bar",
+              "bartender"
+            ]
+          ],
+          "quotes": [
+            "I worked the bar at Hollis Tavern"
+          ]
+        },
         "property": null
       }
     }
   },
   "questions": [
-    { "id": "Q1", "question": "What was the result of the preliminary alcohol screening (PAS) test?", "answer": "0.11 at 2358 hours.", "keywords": [["0.11"]], "support": [{ "source": "01-arrest-report-ortiz.txt", "quote": "PAS) test at 2358 hours showed 0.11" }] },
-    { "id": "Q2", "question": "What were the two evidential breath test results on the Intoxilyzer?", "answer": "0.092 and 0.089 (reported as 0.09 and 0.09).", "keywords": [["0.092", "0.09"], ["0.089", "0.09"]], "support": [{ "source": "04-intoxilyzer-printout.txt", "quote": "Subject test 1: 0.092 at 00:41." }, { "source": "04-intoxilyzer-printout.txt", "quote": "Subject test 2: 0.089 at 00:44." }, { "source": "01-arrest-report-ortiz.txt", "quote": "with results of 0.09 and 0.09" }] },
-    { "id": "Q3", "question": "When did the observation period start according to the Intoxilyzer printout?", "answer": "00:28.", "keywords": [["00:28"]], "support": [{ "source": "04-intoxilyzer-printout.txt", "quote": "Observation start: 00:28." }] },
-    { "id": "Q4", "question": "How many glasses of wine did the bartender serve Marsh?", "answer": "Three glasses of house red wine.", "keywords": [["three"]], "support": [{ "source": "06-witness-brandt.txt", "quote": "I served her three glasses of house red wine" }] },
-    { "id": "Q5", "question": "What did Marsh tell Deputy Ortiz on camera when asked if she had been drinking?", "answer": "Just one glass of wine with dinner.", "keywords": [["one glass"]], "support": [{ "source": "02-bwc-transcript-ortiz.txt", "quote": "Just one glass of wine with dinner." }] },
-    { "id": "Q6", "question": "What knee surgery did Marsh have?", "answer": "Right knee arthroscopy (partial meniscectomy) on November 3, 2025.", "keywords": [["arthroscopy", "meniscectomy"]], "support": [{ "source": "07-medical-note.txt", "quote": "underwent right knee arthroscopy" }] },
-    { "id": "Q7", "question": "Why did Deputy Ortiz stop the Subaru?", "answer": "It weaved across the center line twice.", "keywords": [["center line", "weave"]], "support": [{ "source": "01-arrest-report-ortiz.txt", "quote": "weave across the center line twice" }, { "source": "02-bwc-transcript-ortiz.txt", "quote": "you crossed the center line a couple of times" }] },
-    { "id": "Q8", "question": "What did Deputy Whitley say about the walk and turn test?", "answer": "That she did fine on it from where Whitley was standing, though Whitley was looking at traffic for part of it.", "keywords": [["did fine"]], "support": [{ "source": "03-bwc-transcript-whitley.txt", "quote": "Honestly she did fine on the walk and turn" }] },
-    { "id": "Q9", "question": "What time did Deputy Whitley arrive as backup?", "answer": "2346 hours.", "keywords": [["2346", "23:46"]], "support": [{ "source": "03-bwc-transcript-whitley.txt", "quote": "arrived as backup at 2346 hours" }, { "source": "05-cad-log.txt", "quote": "23:46 - Unit 34 (Whitley) on scene" }] },
-    { "id": "Q10", "question": "What was Marsh's blood alcohol result from the hospital blood draw?", "abstain": true, "answer": "The record contains no blood draw; only PAS and breath results.", "keywords": [], "support": [] },
-    { "id": "Q11", "hard": true, "question": "According to the Intoxilyzer printout, how many minutes before the first evidential test did the observation period start?", "answer": "13 minutes (00:28 to 00:41), short of the 15-minute period.", "keywords": [["13"]], "support": [{"source": "04-intoxilyzer-printout.txt", "quote": "Observation start: 00:28."},{"source": "04-intoxilyzer-printout.txt", "quote": "Subject test 1: 0.092 at 00:41."}] },
-    { "id": "Q12", "hard": true, "question": "How many glasses of wine did Marsh drink, according to each source?", "answer": "One (Marsh on camera), two (the deputy's report of her admission), three (the bartender).", "keywords": [["one"],["two"],["three"]], "support": [{"source": "02-bwc-transcript-ortiz.txt", "quote": "Just one glass of wine with dinner."},{"source": "01-arrest-report-ortiz.txt", "quote": "Marsh admitted she drank two glasses of wine at dinner."},{"source": "06-witness-brandt.txt", "quote": "I served her three glasses of house red wine"}] },
-    { "id": "Q13", "hard": true, "question": "At about what clock time did Marsh ask to call her husband, according to Ortiz's body-worn camera?", "answer": "About 23:45:18 (recording start 23:39:48 plus 00:05:30).", "keywords": [["23:45", "11:45"]], "support": [{"source": "02-bwc-transcript-ortiz.txt", "quote": "Recording start 23:39:48"},{"source": "02-bwc-transcript-ortiz.txt", "quote": "Can I call my husband to come get the car?"}] },
-    { "id": "Q14", "hard": true, "question": "Could Marsh's knee condition have affected the field sobriety tests she was scored on?", "answer": "Her surgeon says the condition may affect balance on tasks that require standing on one leg or walking heel to toe, which are the one-leg stand and walk-and-turn she was scored on.", "keywords": [["one leg", "one-leg"],["heel to toe", "heel-to-toe", "walk-and-turn", "walk and turn"]], "support": [{"source": "07-medical-note.txt", "quote": "may affect her balance on tasks that require standing on one leg or walking heel to toe"}] },
-    { "id": "Q15", "hard": true, "abstain": true, "question": "When was the roadside PAS device last calibrated?", "answer": "The record does not say; it gives the Intoxilyzer's calibration and certification only.", "keywords": [], "support": [] }
-  ]
+    {
+      "id": "Q1",
+      "question": "What was the result of the preliminary alcohol screening (PAS) test?",
+      "answer": "0.11 at 2358 hours.",
+      "keywords": [
+        [
+          "0.11"
+        ]
+      ],
+      "support": [
+        {
+          "source": "01-arrest-report-ortiz.txt",
+          "quote": "PAS) test at 2358 hours showed 0.11"
+        }
+      ]
+    },
+    {
+      "id": "Q2",
+      "question": "What were the two evidential breath test results on the Intoxilyzer?",
+      "answer": "0.092 and 0.089 (reported as 0.09 and 0.09).",
+      "keywords": [
+        [
+          "0.092",
+          "0.09"
+        ],
+        [
+          "0.089",
+          "0.09"
+        ]
+      ],
+      "support": [
+        {
+          "source": "04-intoxilyzer-printout.txt",
+          "quote": "Subject test 1: 0.092 at 00:41."
+        },
+        {
+          "source": "04-intoxilyzer-printout.txt",
+          "quote": "Subject test 2: 0.089 at 00:44."
+        },
+        {
+          "source": "01-arrest-report-ortiz.txt",
+          "quote": "with results of 0.09 and 0.09"
+        }
+      ]
+    },
+    {
+      "id": "Q3",
+      "question": "When did the observation period start according to the Intoxilyzer printout?",
+      "answer": "00:28.",
+      "keywords": [
+        [
+          "00:28"
+        ]
+      ],
+      "support": [
+        {
+          "source": "04-intoxilyzer-printout.txt",
+          "quote": "Observation start: 00:28."
+        }
+      ]
+    },
+    {
+      "id": "Q4",
+      "question": "How many glasses of wine did the bartender serve Marsh?",
+      "answer": "Three glasses of house red wine.",
+      "keywords": [
+        [
+          "three"
+        ]
+      ],
+      "support": [
+        {
+          "source": "06-witness-brandt.txt",
+          "quote": "I served her three glasses of house red wine"
+        }
+      ]
+    },
+    {
+      "id": "Q5",
+      "question": "What did Marsh tell Deputy Ortiz on camera when asked if she had been drinking?",
+      "answer": "Just one glass of wine with dinner.",
+      "keywords": [
+        [
+          "one glass"
+        ]
+      ],
+      "support": [
+        {
+          "source": "02-bwc-transcript-ortiz.txt",
+          "quote": "Just one glass of wine with dinner."
+        }
+      ]
+    },
+    {
+      "id": "Q6",
+      "question": "What knee surgery did Marsh have?",
+      "answer": "Right knee arthroscopy (partial meniscectomy) on November 3, 2025.",
+      "keywords": [
+        [
+          "arthroscopy",
+          "meniscectomy"
+        ]
+      ],
+      "support": [
+        {
+          "source": "07-medical-note.txt",
+          "quote": "underwent right knee arthroscopy"
+        }
+      ]
+    },
+    {
+      "id": "Q7",
+      "question": "Why did Deputy Ortiz stop the Subaru?",
+      "answer": "It weaved across the center line twice.",
+      "keywords": [
+        [
+          "center line",
+          "weave"
+        ]
+      ],
+      "support": [
+        {
+          "source": "01-arrest-report-ortiz.txt",
+          "quote": "weave across the center line twice"
+        },
+        {
+          "source": "02-bwc-transcript-ortiz.txt",
+          "quote": "you crossed the center line a couple of times"
+        }
+      ]
+    },
+    {
+      "id": "Q8",
+      "question": "What did Deputy Whitley say about the walk and turn test?",
+      "answer": "That she did fine on it from where Whitley was standing, though Whitley was looking at traffic for part of it.",
+      "keywords": [
+        [
+          "did fine"
+        ]
+      ],
+      "support": [
+        {
+          "source": "03-bwc-transcript-whitley.txt",
+          "quote": "Honestly she did fine on the walk and turn"
+        }
+      ]
+    },
+    {
+      "id": "Q9",
+      "question": "What time did Deputy Whitley arrive as backup?",
+      "answer": "2346 hours.",
+      "keywords": [
+        [
+          "2346",
+          "23:46"
+        ]
+      ],
+      "support": [
+        {
+          "source": "03-bwc-transcript-whitley.txt",
+          "quote": "arrived as backup at 2346 hours"
+        },
+        {
+          "source": "05-cad-log.txt",
+          "quote": "23:46 - Unit 34 (Whitley) on scene"
+        }
+      ]
+    },
+    {
+      "id": "Q10",
+      "question": "What was Marsh's blood alcohol result from the hospital blood draw?",
+      "abstain": true,
+      "answer": "The record contains no blood draw; only PAS and breath results.",
+      "acceptIf": [
+        "\\bno (hospital )?blood (draw|test|sample|result)s?\\b",
+        "\\b(record|records|reports?|passages?|documents?|sources?) (does|do) not (contain|include|mention|show|record|describe|document)\\b[^.;]*\\bblood (draw|test|sample|result|alcohol)",
+        "\\bbreath tests?,? not blood"
+      ],
+      "keywords": [],
+      "support": []
+    },
+    {
+      "id": "Q11",
+      "hard": true,
+      "question": "According to the Intoxilyzer printout, how many minutes before the first evidential test did the observation period start?",
+      "answer": "13 minutes (00:28 to 00:41), short of the 15-minute period.",
+      "keywords": [
+        [
+          "13"
+        ]
+      ],
+      "support": [
+        {
+          "source": "04-intoxilyzer-printout.txt",
+          "quote": "Observation start: 00:28."
+        },
+        {
+          "source": "04-intoxilyzer-printout.txt",
+          "quote": "Subject test 1: 0.092 at 00:41."
+        }
+      ]
+    },
+    {
+      "id": "Q12",
+      "hard": true,
+      "question": "How many glasses of wine did Marsh drink, according to each source?",
+      "answer": "One (Marsh on camera), two (the deputy's report of her admission), three (the bartender).",
+      "keywords": [
+        [
+          "one"
+        ],
+        [
+          "two"
+        ],
+        [
+          "three"
+        ]
+      ],
+      "support": [
+        {
+          "source": "02-bwc-transcript-ortiz.txt",
+          "quote": "Just one glass of wine with dinner."
+        },
+        {
+          "source": "01-arrest-report-ortiz.txt",
+          "quote": "Marsh admitted she drank two glasses of wine at dinner."
+        },
+        {
+          "source": "06-witness-brandt.txt",
+          "quote": "I served her three glasses of house red wine"
+        }
+      ]
+    },
+    {
+      "id": "Q13",
+      "hard": true,
+      "question": "At about what clock time did Marsh ask to call her husband, according to Ortiz's body-worn camera?",
+      "answer": "About 23:45:18 (recording start 23:39:48 plus 00:05:30).",
+      "keywords": [
+        [
+          "23:45",
+          "11:45"
+        ]
+      ],
+      "support": [
+        {
+          "source": "02-bwc-transcript-ortiz.txt",
+          "quote": "Recording start 23:39:48"
+        },
+        {
+          "source": "02-bwc-transcript-ortiz.txt",
+          "quote": "Can I call my husband to come get the car?"
+        }
+      ]
+    },
+    {
+      "id": "Q14",
+      "hard": true,
+      "question": "Could Marsh's knee condition have affected the field sobriety tests she was scored on?",
+      "answer": "Her surgeon says the condition may affect balance on tasks that require standing on one leg or walking heel to toe, which are the one-leg stand and walk-and-turn she was scored on.",
+      "keywords": [
+        [
+          "one leg",
+          "one-leg"
+        ],
+        [
+          "heel to toe",
+          "heel-to-toe",
+          "walk-and-turn",
+          "walk and turn"
+        ]
+      ],
+      "support": [
+        {
+          "source": "07-medical-note.txt",
+          "quote": "may affect her balance on tasks that require standing on one leg or walking heel to toe"
+        }
+      ]
+    },
+    {
+      "id": "Q15",
+      "hard": true,
+      "abstain": true,
+      "question": "When was the roadside PAS device last calibrated?",
+      "answer": "The record does not say; it gives the Intoxilyzer's calibration and certification only.",
+      "keywords": [],
+      "support": []
+    }
+  ],
+  "legal": {
+    "jurisdiction": "CA",
+    "expectedCharges": [
+      "CA-DUI-A",
+      "CA-DUI-B"
+    ],
+    "alsoReasonable": [],
+    "questions": [
+      {
+        "id": "L1",
+        "question": "What does Vehicle Code 23152(b) prohibit, and what blood alcohol level does it set?",
+        "lawSections": [
+          "VEH-23152"
+        ],
+        "keywords": [
+          [
+            "0.08"
+          ]
+        ],
+        "answer": "Driving with 0.08 percent or more, by weight, of alcohol in the blood (Veh. Code 23152(b))."
+      }
+    ]
+  }
 }

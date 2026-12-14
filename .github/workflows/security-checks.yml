@@ -1,0 +1,47 @@
+# Checks every change before it can be merged (NIST 800-53 CM-3 change
+# control, RA-5 vulnerability scanning, SA-11 developer testing):
+# dependency audit, the full test suite, the web build and the internal
+# penetration test. Runs offline: no API keys and no case data.
+name: Security checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NYAYA_OFFLINE: "1"
+      NYAYA_CLAUDE_FEATURES: ""
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.x"
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Dependency audit (high and critical fail the build)
+        run: npm audit --audit-level=high
+
+      - name: Tests
+        run: npm test
+
+      - name: Web build
+        run: npm run build
+
+      - name: Internal penetration test (critical, high and medium fail the build)
+        run: npm run pentest

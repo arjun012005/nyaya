@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ChartGantt, List, Maximize, Merge, Minus, Plus, Waypoints, X } from "lucide-react";
 import { api } from "../api.js";
+import { HistoryButton } from "../History.jsx";
 import { Byline, Cite, ErrorNote, Pill, RemoveControl, RemovedButton, Seg, SourceIcon, StaleNote, label, shortName, useAction, useCase } from "../ui.jsx";
 
 // ---------------------------------------------------------------------------
@@ -134,6 +135,7 @@ function EventDetail({ e, onClose }) {
           <button key={s} className="btn xs" disabled={busy} onClick={() => patch({ state: s })}>Mark {label(s).toLowerCase()}</button>
         ))}
         <button className="btn xs ghost" onClick={() => setEditing(true)}>Note</button>
+        <HistoryButton id={e.id} title={`History: ${e.title}`} />
         <MergeControl e={e} />
         <RemoveControl collection="events" item={e} />
       </div>

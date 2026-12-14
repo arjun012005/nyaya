@@ -8,7 +8,7 @@ node bench/run.js --keep              # keep each temp data folder for inspectio
 node bench/run.js --rescore <file>    # re-score a saved run against the current keys (no server, no Claude)
 ```
 
-For each case the runner starts the real server against a throwaway data folder (free port, never 8787). It then runs the pipeline through the HTTP API the way a user would:
+For each case the runner starts the real server against a throwaway data folder (free port, never 8787). The folder gets a copy of the full law library the app uses (`data/law/*.json`, built by `npm run law:build`) when it exists; otherwise the server falls back to the small core library in `law/core/`. The run header prints which library was used and its section counts, the results file records it under `lawLibrary`, and each case records what the server itself logged under `serverLaw`. It then runs the pipeline through the HTTP API the way a user would:
 
 1. Create the case and upload every document.
 2. Analyze every source.
@@ -33,7 +33,7 @@ Each `case.json` holds the answer key:
 - `timeline`: expected events, with the time as `HH:MM` (24h, as stated; `altTimes` for an acceptable alternative such as the clock-corrected time) and the passages that support it, given as `{ source, quote }`.
 - `contradictions`: passage pairs with a category from `CX_CATEGORIES`. Optional `alsoA` / `alsoB` list other passages that state the same side of the same conflict.
 - `table.rows`: for each source row and each `witness_accounts` column, either `null` (not stated) or `{ keywords, quotes }`. `keywords` is a list of groups; each group is a list of alternatives, and every group must match.
-- `questions`: the question, the correct answer, keyword groups and support quotes. `abstain: true` marks questions the record cannot answer. `hard: true` marks questions that need more than one lookup: arithmetic across sources (clock corrections, minutes between events), every side of a conflict, or a tempting unanswerable question whose subject is close to something the record does say. Hard questions are also scored on their own.
+- `questions`: the question, the correct answer, keyword groups and support quotes. `abstain: true` marks questions the record cannot answer. An unanswerable question may also list `acceptIf`: regex strings (case-insensitive, matched against the lower-cased answer text). An answer that does not decline but whose text matches one of them counts as a correct abstention in both the question score and the rubric, and is marked `acceptedBy: "acceptIf"` in the details. Use it only where the record itself shows the thing asked about is absent, so that answering "the record describes no weapon" is plainly right, and write patterns that match only a statement of absence (for example `"\\bno weapon\\b"` in the JSON), never the thing itself. `hard: true` marks questions that need more than one lookup: arithmetic across sources (clock corrections, minutes between events), every side of a conflict, or a tempting unanswerable question whose subject is close to something the record does say. Hard questions are also scored on their own.
 
 Quotes are resolved to passage IDs after ingestion. A quote that matches no passage is reported as an answer-key problem and the run exits with code 2.
 
@@ -47,6 +47,23 @@ Scoring rules changed on 2026-12-10; see "Scoring change" below.
 | contradictions | Match on the unordered passage pair. Each side may be the key's passage or a reviewed alternative (`alsoA` / `alsoB`). A second prediction of a conflict already found counts as a **duplicate**. | Predicted pairs with two real passages from different sources | Category accuracy on matches |
 | table | A cell counts as positive when it is `filled`. TP = expected and filled, FP = filled but expected `not_stated`, FN = expected but not filled. | Correct cells citing an expected passage | Answer satisfies the keyword groups |
 | questions | P = of the questions Nyaya answered (did not decline), the share answered correctly. Answering an unanswerable question counts as a wrong answer. R = share of answerable questions answered correctly **and** with a support passage cited. | Top-1 citation is a support passage | **Citation focus**: mean share of cited passages that are key support passages. This is a lower bound, because answers also cite context and the other side of a conflict, as Nyaya's rules require. |
+
+### Weighted rubric and legal checks (added 2026-12-13)
+
+Alongside the four tasks, every Ask Nyaya answer is scored with weighted criteria in the style of PRBench: critical +5, important +3, minor +1, detrimental -3, critically detrimental -5. A question scores `max(0, weights met) / positive weights`.
+
+| Question | Criteria |
+|---|---|
+| answerable | correct answer (critical), cites a support passage (important), first citation is a support passage (minor), contains a sentence with no valid citation (detrimental); hard questions in Claude mode also get a Claude judge check against the key's reference answer (important; skip with `--no-judge`) |
+| unanswerable | says the record does not answer it (critical; an answer matching the question's `acceptIf` counts), presents an answer with citations anyway (critically detrimental) |
+
+Each case's `legal` block adds:
+
+- **Law questions**: cites the governing statute from the law library (critical), states the rule (important), general knowledge is labelled and uncited (minor), shows a citation Nyaya could not verify (critically detrimental).
+- **Possible charges** (asked as an attorney): share of `expectedCharges` listed, share of listed charges that are expected or in `alsoReasonable`, and whether the first listed charge is an expected one.
+- **Made-up citations shown**: every citation left in the final text of every answer and charge analysis is re-checked; any that cannot be verified is counted. It should be 0. The count of citations the server removed before showing the answer is printed next to it.
+
+The expected charges were set by the Nyaya team from each case's facts and the 15 offenses in the checklists; they have not been reviewed by a prosecutor. The Kowalski case is battery with serious bodily injury (Pen. Code 243(d)), which is not in the checklists yet, so simple battery is the expected charge there.
 
 Abstention accuracy (did Nyaya decline the unanswerable question?) is printed in the Counts column. "Macro F1" is the mean F1 across the four tasks, using the totals over all cases.
 
@@ -86,6 +103,19 @@ From the 2026-12-10 5-case Claude run (new cases):
 Three findings in that run were the key's own contradictions cited from a sibling passage, and were added as alternatives: robbery C5 ("reads one hour ahead of actual time"), robbery C6 (911 "A black hoodie with the hood up."), and dv C1 (the letter's "I exaggerated when I called 911" and the ER physician history).
 
 The rest were minute-level differences between clocks (2339 vs 23:38, 02:10 vs 02:11, 0004 vs 00:05) or rounding (0.092 reported as 0.09). They are arguably real but low value, and stay as false positives.
+
+## Scoring and key changes (2026-12-13)
+
+- **Full law library.** Before this change the benchmark server only saw the 33-section core California library (and 12 federal sections), while the app uses the full library (10,116 California and 1,249 federal sections). Runs now use the full library when it is built. This does not change re-scoring of saved runs.
+- **`acceptIf` for unanswerable questions.** In the 2026-12-13 run, assault-kowalski Q10 ("What weapon did the attacker use?") was answered "No passage in the record mentions a weapon; every account describes a single blow" and scored wrong because the answer was not flagged as declined. `acceptIf` was added to the four unanswerable questions where the record itself shows the thing is absent: assault-kowalski Q10 (weapon: every account describes a punch), burglary-vance Q10 (the report says no lab result has been received), dui-marsh Q10 (the record has breath tests only, no blood draw) and robbery-delacroix Q9 (the clerk saw no car and the camera shows none). The other six unanswerable questions are about things the record is simply silent on (a name, a calibration date, a test or exam nobody mentions); a decline already handles them.
+- **Contradiction alternative.** assault-kowalski C6 (Benson: punched without warning vs Kowalski: "He swung at me first") gets `alsoA` Pratt's own denial in the ER record, "I never touched him." It is the victim's side of the same who-started-it conflict, against the same Kowalski passage. The 2026-12-13 run's other 8 unmatched contradictions were different points (swing vs push, raised fist vs push, Benson's position, Ames's face vs her showup ID, CAD arrival vs observation start, 0.09 vs 0.089 rounding, test order, prior choking) and stay false positives.
+
+Re-scored with `--rescore` (macro F1 / contradictions P, R / questions answered right, abstention / rubric):
+
+| Run | Before | After |
+|---|---|---|
+| 2026-12-13 Claude | 86.9% / 67%, 62% / 55 of 56, 9 of 10 / 96.7% | 88.0% / 70%, 66% / 55 of 55, 10 of 10 / 98.2% |
+| 2026-12-10 Claude | 87.1% / 51%, 90% / 55 of 55, 10 of 10 / 96.1% | unchanged |
 
 ## Harder cases and questions (added 2026-12-10)
 

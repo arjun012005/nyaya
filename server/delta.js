@@ -15,6 +15,7 @@ const COLLECTIONS = {
   contradictions: { label: "contradiction", cites: (x) => [x.a, x.b] },
   disclosures: { label: "disclosure review item", cites: (x) => [x.passageId] },
 };
+export const STALE_COLLECTIONS = Object.keys(COLLECTIONS);
 
 const liveSource = (passageId) => {
   const p = store.get("passages", passageId);

@@ -4,12 +4,24 @@ import test, { after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { tempDir, rmDir } from "../helpers/server.js";
 
 const dir = tempDir("nyaya-unit-store-");
 process.env.NYAYA_DATA_DIR = dir;
 const store = await import("../../server/store.js");
-after(() => rmDir(dir));
+after(() => { store.close(); rmDir(dir); });
+
+// What is on disk, read through a separate connection: the stored row for a
+// record (its data is encrypted, so only the id is compared), or null.
+function onDisk(collection, id) {
+  const db = new DatabaseSync(path.join(dir, "nyaya.db"), { readOnly: true });
+  try {
+    return db.prepare("SELECT id, data FROM records WHERE collection = ? AND id = ?").get(collection, id) ?? null;
+  } finally {
+    db.close();
+  }
+}
 
 test("DATA_DIR honours NYAYA_DATA_DIR (never data/db.json)", () => {
   assert.equal(store.DATA_DIR, path.resolve(dir));
@@ -54,32 +66,35 @@ test("insert does not mutate the caller's object", () => {
   assert.ok(out.id);
 });
 
-test("writes persist to db.json and survive a reload", () => {
+test("writes persist to the database, encrypted, and survive a reload", () => {
   store.load();
-  const c = store.insert("cases", { title: "Persisted" });
-  const onDisk = JSON.parse(fs.readFileSync(path.join(dir, "db.json"), "utf8"));
-  assert.ok(onDisk.cases.some((x) => x.id === c.id));
+  const c = store.insert("cases", { title: "Persisted plaintext marker" });
+  const row = onDisk("cases", c.id);
+  assert.ok(row, "row written");
+  assert.ok(!Buffer.from(row.data).toString("latin1").includes("Persisted plaintext marker"), "record is not stored as plain text");
   store.load();
-  assert.equal(store.get("cases", c.id).title, "Persisted");
+  assert.equal(store.get("cases", c.id).title, "Persisted plaintext marker");
 });
 
 test("persist:false defers the write until save()", () => {
   store.load();
   const c = store.insert("cases", { title: "Deferred" }, { persist: false });
-  let onDisk = JSON.parse(fs.readFileSync(path.join(dir, "db.json"), "utf8"));
-  assert.ok(!onDisk.cases.some((x) => x.id === c.id));
+  assert.equal(onDisk("cases", c.id), null);
   store.save();
-  onDisk = JSON.parse(fs.readFileSync(path.join(dir, "db.json"), "utf8"));
-  assert.ok(onDisk.cases.some((x) => x.id === c.id));
-  assert.ok(!fs.existsSync(path.join(dir, "db.json.tmp")), "atomic write leaves no tmp file");
+  assert.ok(onDisk("cases", c.id));
 });
 
-test("load back-fills collections missing from an older db.json", () => {
+test("an older plain db.json is imported once, back-filling missing collections", () => {
+  store.close();
+  for (const f of ["nyaya.db", "nyaya.db-wal", "nyaya.db-shm"]) fs.rmSync(path.join(dir, f), { force: true });
   fs.writeFileSync(path.join(dir, "db.json"), JSON.stringify({ cases: [{ id: "CASE-old" }] }));
   const db = store.load();
   assert.deepEqual(db.tables, []);
   assert.deepEqual(db.audit, []);
   assert.equal(store.get("cases", "CASE-old").id, "CASE-old");
+  assert.ok(!fs.existsSync(path.join(dir, "db.json")), "plaintext file moved aside");
+  assert.ok(fs.existsSync(path.join(dir, "db.json.migrated")));
+  assert.ok(onDisk("cases", "CASE-old"));
 });
 
 test("audit records actor, role, action, target and timestamp", () => {
@@ -97,16 +112,19 @@ test("audit records actor, role, action, target and timestamp", () => {
   assert.equal(sys.role, "system");
 });
 
-test("reset empties case collections and the files dir, but keeps accounts", () => {
+// A demo reset starts over completely: the seed recreates the demo offices
+// and accounts, and everyone has to sign in again.
+test("reset empties every collection, accounts and sessions included, and the files dir", () => {
   store.load();
   store.insert("cases", { title: "gone" });
-  const u = store.insert("users", { username: "keep", name: "Keep Me", role: "Paralegal" });
+  const u = store.insert("users", { username: "gone", name: "Gone", role: "Paralegal" });
   store.insert("sessions", { tokenHash: "x", userId: u.id });
   fs.writeFileSync(path.join(store.FILES_DIR, "f.txt"), "x");
   store.reset();
   assert.ok(store.isEmpty());
   assert.equal(store.all("cases").length, 0);
-  assert.ok(store.get("users", u.id), "users survive a demo reset");
-  assert.equal(store.all("sessions").length, 1, "sessions survive a demo reset");
+  assert.equal(store.get("users", u.id), null);
+  assert.equal(store.all("sessions").length, 0);
   assert.deepEqual(fs.readdirSync(store.FILES_DIR), []);
+  assert.equal(onDisk("users", u.id), null);
 });

@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Archive, ArchiveRestore, ArrowUp, Check, ChevronRight, CircleAlert, Clock, Columns3, GitCompareArrows, ListChecks, Merge, MessageSquarePlus, Pencil, ShieldAlert, StickyNote, X } from "lucide-react";
 import { api } from "../api.js";
-import { AiBadge, Cite, ErrorNote, Notice, Working, fmtDate, fmtUsd, passageLabel, shortName, useAction, useCase, useTracked } from "../ui.jsx";
+import { AiBadge, Cite, ErrorNote, LawCite, Notice, Working, fmtDate, fmtUsd, passageLabel, shortName, useAction, useCase, useTracked } from "../ui.jsx";
 
 const SUGGEST = {
   prosecution: ["What did Linda Park say about seeing the suspect's face?", "When did Officer Reyes arrive on scene?", "What property was reported missing, and what was recovered?", "Is there any evidence placing Hale inside the residence?"],
@@ -145,17 +145,20 @@ function toBlocks(sentences) {
   return blocks;
 }
 
-function Sentences({ list, num }) {
+function Sentences({ list, num, law }) {
   const ctx = useCase();
   return list.map((s, i) => (
     <React.Fragment key={i}>
-      <span className={`sent ${s.kind}`} title={s.kind === "unsupported" ? "No valid source citation. Do not rely on this sentence." : undefined}>{s.text}</span>
+      <span className={`sent ${s.kind}`} title={s.kind === "unsupported" ? "No valid source citation. Do not rely on this sentence." : s.kind === "general_legal" ? "General legal knowledge. Nyaya could not check this against the law library." : undefined}>{s.text}</span>
       {s.kind === "inference" && <span className="kind inference">inference</span>}
       {s.kind === "unsupported" && <span className="kind unsupported">unsupported</span>}
+      {s.kind === "general_legal" && <span className="kind unverified" title="General legal knowledge, not checked against the law library. Verify before relying on it.">unverified</span>}
       {s.passageIds.map((id) => (
         <button key={id} className="cite-n" onClick={() => ctx.openPassage(id)} title={ctx.byPassage[id]?.text}>{num(id)}</button>
       ))}
+      {(s.lawIds ?? []).map((id) => <LawCite key={id} id={id} info={law?.[id]} />)}
       {s.droppedIds?.length > 0 && <span className="kind unsupported" title="Citations that did not match any passage were removed">{s.droppedIds.length} bad cite removed</span>}
+      {s.blockedCitations?.length > 0 && <span className="kind unsupported" title={`Nyaya removed citations it could not verify: ${s.blockedCitations.join("; ")}`}>{s.blockedCitations.length} unverified citation removed</span>}
       {" "}
     </React.Fragment>
   ));
@@ -167,7 +170,8 @@ function AssistantTurn({ m, onDecided }) {
   const order = [];
   for (const s of m.sentences ?? []) for (const id of s.passageIds) if (!order.includes(id)) order.push(id);
   const num = (id) => order.indexOf(id) + 1;
-  const excerptMode = (m.sentences ?? []).length > 0 && m.sentences.every((s) => s.kind === "excerpt");
+  const excerptMode = (m.sentences ?? []).length > 0 && m.sentences.every((s) => s.kind === "excerpt" || (m.mode === "offline" && s.kind === "law"));
+  const lawIds = Object.keys(m.law ?? {});
 
   return (
     <div className="turn-a">
@@ -184,8 +188,9 @@ function AssistantTurn({ m, onDecided }) {
       {excerptMode ? (
         <div className="excerpts">
           {m.sentences.map((s, i) => (
-            <div key={i} className="excerpt">
+            <div key={i} className={`excerpt ${s.kind === "law" ? "law-excerpt" : ""}`}>
               {s.passageIds.map((id) => <Cite key={id} id={id} />)}
+              {(s.lawIds ?? []).map((id) => <LawCite key={id} id={id} info={m.law?.[id]} />)}
               <p>{s.text}</p>
             </div>
           ))}
@@ -195,8 +200,8 @@ function AssistantTurn({ m, onDecided }) {
           <div className="answer-body">
             {toBlocks(m.sentences ?? []).map((b, i) => (
               b.type === "h" ? <h3 key={i} className="answer-h">{b.text}</h3>
-                : b.type === "ul" ? <ul key={i}>{b.items.map((item, j) => <li key={j}><Sentences list={item} num={num} /></li>)}</ul>
-                  : <p key={i}><Sentences list={b.sents} num={num} /></p>
+                : b.type === "ul" ? <ul key={i}>{b.items.map((item, j) => <li key={j}><Sentences list={item} num={num} law={m.law} /></li>)}</ul>
+                  : <p key={i}><Sentences list={b.sents} num={num} law={m.law} /></p>
             ))}
           </div>
           {order.length > 0 && (
@@ -219,6 +224,13 @@ function AssistantTurn({ m, onDecided }) {
             </div>
           )}
         </>
+      )}
+      {lawIds.length > 0 && (
+        <div className="law-used">
+          <div className="eyebrow">Law cited{m.lawState ? ` (${m.lawState === "US" ? "federal" : `${m.lawState} and federal`})` : ""}</div>
+          <div className="law-chips">{lawIds.map((id) => <LawCite key={id} id={id} info={m.law[id]} />)}</div>
+          <div className="faint tiny">Statute text from Nyaya's law library. This is research for attorney review, not legal advice.</div>
+        </div>
       )}
       {m.gaps?.length > 0 && (
         <div className="gaps">
@@ -261,7 +273,8 @@ export default function Ask() {
   const { busy, error, setError, run } = useAction();
   const tracked = useTracked("chat");
   const endRef = useRef(null);
-  const ai = ctx.status?.ai;
+  // Claude may be switched off for questions (NYAYA_CLAUDE_FEATURES).
+  const ai = ctx.status?.aiFor?.questions ? ctx.status.ai : { ...ctx.status?.ai, mode: "offline" };
 
   // The first time a case's chat list loads, reopen the chat this browser was
   // last in, or else the most recent one, so earlier chats never look lost.

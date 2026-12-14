@@ -1,9 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  ChartGantt, ChevronLeft, ChevronRight, Crosshair, Files, GitCompareArrows, Grid3x3, History, House,
-  LayoutDashboard, ListChecks, LockKeyhole, LogOut, MessageSquareText, Moon, Plus, ShieldCheck, Sun, Table2, Waypoints,
+  ChartGantt, ChevronLeft, ChevronRight, Crosshair, FilePen, Files, Inbox, Library, GitCompareArrows, Grid3x3, History, House,
+  LayoutDashboard, ListChecks, MessageSquareText, Moon, Plus, ShieldCheck, Sun, Table2, Waypoints,
 } from "lucide-react";
 import { api, setCurrentUser } from "./api.js";
+import { AccountMenu, ChangePassword, Gate, SignIn, TwoStep } from "./Account.jsx";
+import Admin from "./views/Admin.jsx";
 import { AiBadge, Avatar, CaseCtx, ErrorNote, Modal, useAction, useTheme } from "./ui.jsx";
 import SourceDrawer from "./SourceDrawer.jsx";
 import Home, { NewCase } from "./views/Home.jsx";
@@ -19,11 +21,14 @@ import Contradictions from "./views/Contradictions.jsx";
 import Disclosures from "./views/Disclosures.jsx";
 import Challenge from "./views/Challenge.jsx";
 import Audit from "./views/Audit.jsx";
+import Drafts from "./views/Drafts.jsx";
+import Incoming from "./views/Incoming.jsx";
+import OfficeLibrary from "./views/OfficeLibrary.jsx";
 
 function useHashRoute() {
   const parse = () => {
     const parts = window.location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
-    return parts[0] === "case" ? { caseId: parts[1], tab: parts[2] || "overview" } : { caseId: null, tab: null };
+    return parts[0] === "case" ? { caseId: parts[1], tab: parts[2] || "overview" } : { caseId: null, tab: null, admin: parts[0] === "admin" };
   };
   const [route, setRoute] = useState(parse);
   useEffect(() => {
@@ -32,46 +37,6 @@ function useHashRoute() {
     return () => window.removeEventListener("hashchange", on);
   }, []);
   return route;
-}
-
-// Sign-in. Accounts and roles live on the server; the role decides, for
-// example, who may record a disclosure decision.
-function SignIn({ onSignedIn }) {
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
-  const { busy, error, run } = useAction();
-  const submit = (e) => {
-    e.preventDefault();
-    run(async () => onSignedIn(await api.post("/api/auth/login", { username, password })));
-  };
-  return (
-    <div className="signin">
-      <form className="signin-card" onSubmit={submit}>
-        <div className="wordmark static"><span className="wordmark-glyph">N</span><span className="wordmark-text">Nyaya</span></div>
-        <h1>Sign in</h1>
-        <p className="muted small">Case material is visible only to the people on each case's team. Every action you take is recorded under your name.</p>
-        <label className="field">Username<input autoFocus autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} /></label>
-        <label className="field">Password<input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
-        <ErrorNote error={error} />
-        <button className="btn primary signin-btn" disabled={busy || !username.trim() || !password}><LockKeyhole />{busy ? "Signing in…" : "Sign in"}</button>
-        <p className="faint tiny">Fictional demo data only. Demo accounts are listed in the README.</p>
-      </form>
-    </div>
-  );
-}
-
-function AccountMenu({ me, onClose, onSignOut }) {
-  return (
-    <Modal title="Your account" onClose={onClose}>
-      <div className="person" style={{ marginBottom: 14 }}><Avatar name={me.name} /><div><strong>{me.name}</strong><span>{me.role}{me.admin ? " · Administrator" : ""}</span></div></div>
-      <ul className="kv">
-        <li><span>Username</span><span className="mono">{me.username}</span></li>
-        <li><span>Disclosure decisions</span><span>{me.canDecideDisclosure ? "Can record" : "Can flag for review only"}</span></li>
-      </ul>
-      <p className="muted small" style={{ marginTop: 12 }}>Your role is set by an administrator on the server. It cannot be changed from this screen.</p>
-      <div className="modal-actions"><button className="btn" onClick={onSignOut}><LogOut />Sign out</button></div>
-    </Modal>
-  );
 }
 
 const NAV = [
@@ -89,30 +54,32 @@ const NAV = [
     { id: "contradictions", label: "Contradictions", icon: GitCompareArrows },
     { id: "challenge", label: "Challenge review", icon: Crosshair },
   ] },
+  { group: "Work product", items: [
+    { id: "drafts", label: "Drafts", icon: FilePen },
+    { id: "incoming", label: "Incoming documents", icon: Inbox },
+    { id: "library", label: "Office library", icon: Library },
+  ] },
   { group: "Governance", items: [
     { id: "disclosures", label: "Disclosure review", icon: ShieldCheck, only: "prosecution" },
     { id: "audit", label: "Audit log", icon: History },
   ] },
 ];
 const ALL_TABS = NAV.flatMap((g) => g.items);
-const VIEWS = { overview: Overview, evidence: Evidence, ask: Ask, assertions: Ledger, timeline: Timeline, board: Board, tables: Tables, issues: Issues, contradictions: Contradictions, disclosures: Disclosures, challenge: Challenge, audit: Audit };
+const VIEWS = { overview: Overview, evidence: Evidence, ask: Ask, assertions: Ledger, timeline: Timeline, board: Board, tables: Tables, issues: Issues, contradictions: Contradictions, disclosures: Disclosures, challenge: Challenge, audit: Audit, drafts: Drafts, incoming: Incoming, library: OfficeLibrary };
 const FULL_BLEED = new Set(["board", "timeline", "tables", "ask"]);
 const tabLabel = (t, mode) => (typeof t.label === "function" ? t.label(mode) : t.label);
 
-function SideFoot({ identity, onIdentity, status, theme, toggleTheme }) {
+function SideFoot({ me, onSignOut, onPassword, onTwoStep, status, theme, toggleTheme }) {
   return (
     <div className="side-foot">
       <div className="side-row">
-        {status && <AiBadge mode={status.ai.mode} model={status.ai.model} />}
+        {status && <AiBadge mode={status.ai.mode} model={status.ai.model} only={status.ai.only} />}
         <div className="spacer" style={{ flex: 1 }} />
         <button className="icon-btn sm" onClick={toggleTheme} aria-label={theme === "dark" ? "Use light theme" : "Use dark theme"} title={theme === "dark" ? "Light theme" : "Dark theme"}>
           {theme === "dark" ? <Sun /> : <Moon />}
         </button>
       </div>
-      <button className="me" onClick={onIdentity} title="Your account">
-        <Avatar name={identity.name} />
-        <span className="me-text"><strong>{identity.name}</strong><span>{identity.role}</span></span>
-      </button>
+      <AccountMenu me={me} onSignOut={onSignOut} onPassword={onPassword} onTwoStep={onTwoStep} />
     </div>
   );
 }
@@ -173,7 +140,7 @@ function CaseShell({ caseId, tab, status, foot }) {
   const counts = ctx ? {
     evidence: ctx.sources.filter((s) => !["processed", "duplicate", "retracted"].includes(s.status)).length,
     assertions: ctx.assertions.filter((a) => a.status === "unreviewed" || a.status === "flagged").length,
-    contradictions: ctx.contradictions.filter((x) => x.disposition === "open").length,
+    contradictions: ctx.contradictions.filter((x) => x.disposition === "open" && !x.minor).length,
     disclosures: ctx.disclosures.filter((d) => d.status === "pending_review" || d.status === "needs_supervisor").length,
     timeline: ctx.events.filter((e) => e.state === "disputed").length,
   } : {};
@@ -237,7 +204,7 @@ function CaseShell({ caseId, tab, status, foot }) {
   );
 }
 
-function HomeShell({ cases, reload, status, foot }) {
+function HomeShell({ cases, reload, status, foot, admin }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="shell">
@@ -245,7 +212,7 @@ function HomeShell({ cases, reload, status, foot }) {
         <Wordmark />
         <div className="side-scroll">
           <div className="side-group">
-            <a className="side-item active" href="#/"><House aria-hidden /><span>All cases</span></a>
+            <a className={`side-item ${admin ? "" : "active"}`} href="#/"><House aria-hidden /><span>All cases</span></a>
             <button className="side-item" onClick={() => setOpen(true)}><Plus aria-hidden /><span>New case</span></button>
           </div>
           {[["prosecution", "Prosecution"], ["professional", "Professional"]].map(([m, l]) => {
@@ -268,7 +235,7 @@ function HomeShell({ cases, reload, status, foot }) {
       </aside>
       <div className="main">
         <div className="scroll">
-          <Home cases={cases} reload={reload} status={status} onNew={() => setOpen(true)} />
+          {admin ? <div className="content"><Admin /></div> : <Home cases={cases} reload={reload} status={status} onNew={() => setOpen(true)} />}
         </div>
       </div>
       {open && <NewCase onClose={() => setOpen(false)} reload={reload} />}
@@ -280,54 +247,53 @@ export default function App() {
   const route = useHashRoute();
   const [status, setStatus] = useState(null);
   const [cases, setCases] = useState([]);
-  const [menu, setMenu] = useState(false);
-  const [me, setMe] = useState(undefined); // undefined: checking, null: signed out
+  const [me, setMe] = useState(undefined); // undefined: checking; null: signed out
+  const [pw, setPw] = useState(false);
+  const [twoStep, setTwoStep] = useState(false);
   const [theme, toggleTheme] = useTheme();
   const { error, setError, run } = useAction();
 
-  const signedIn = (u) => {
-    setCurrentUser(u);
-    setMe(u);
-  };
-
+  const signedIn = (u) => { setCurrentUser(u); setMe(u); };
   useEffect(() => {
     api.get("/api/status").then(setStatus).catch(() => setStatus({ ai: { mode: "offline" } }));
-    fetch("/api/auth/me", { headers: { "x-nyaya-csrf": "1" } })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((u) => (u ? signedIn(u) : setMe(null)))
-      .catch(() => setMe(null));
-    const out = () => { setMe(null); setCases([]); };
-    window.addEventListener("nyaya:signedout", out);
-    return () => window.removeEventListener("nyaya:signedout", out);
+    api.get("/api/auth/me").then(signedIn).catch(() => setMe(null));
+    const out = () => { setCurrentUser(null); setMe(null); };
+    // The server asks for something first (new password, two-step setup).
+    const gate = () => api.get("/api/auth/me").then(signedIn).catch(() => {});
+    window.addEventListener("nyaya:signed-out", out);
+    window.addEventListener("nyaya:gate", gate);
+    return () => { window.removeEventListener("nyaya:signed-out", out); window.removeEventListener("nyaya:gate", gate); };
   }, []);
+  const refreshMe = () => api.get("/api/auth/me").then(signedIn).catch(() => setMe(null));
 
   const loadCases = useCallback(() => run(async () => setCases(await api.get("/api/cases"))), []); // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => {
-    if (me) loadCases();
-  }, [loadCases, route.caseId, me]);
+  useEffect(() => { if (me && !me.gate) loadCases(); }, [me, loadCases, route.caseId]);
+  // Full status (Claude, transcription) is only given to a signed-in user.
+  useEffect(() => { if (me) api.get("/api/status").then(setStatus).catch(() => {}); }, [me?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const signOut = async () => {
-    setMenu(false);
-    await api.post("/api/auth/logout").catch(() => {});
+    const r = await api.post("/api/auth/logout").catch(() => null);
+    // Signed in with SSO: also sign out at the identity provider.
+    if (r?.ssoLogout) { window.location.assign(r.ssoLogout); return; }
     setCurrentUser(null);
     setMe(null);
     setCases([]);
-    setError(null);
+    window.location.hash = "#/";
   };
 
   if (me === undefined) return <div className="loading">Loading…</div>;
   if (!me) return <SignIn onSignedIn={signedIn} />;
+  if (me.gate) return <Gate key={me.gate} me={me} onDone={refreshMe} onSignOut={signOut} />;
 
-  const foot = <SideFoot identity={me} onIdentity={() => setMenu(true)} status={status} theme={theme} toggleTheme={toggleTheme} />;
-
+  const foot = <SideFoot me={me} onSignOut={signOut} onPassword={() => setPw(true)} onTwoStep={() => setTwoStep(true)} status={status} theme={theme} toggleTheme={toggleTheme} />;
   return (
     <>
       {error && <div style={{ position: "fixed", top: 10, left: "50%", transform: "translateX(-50%)", zIndex: 80 }}><ErrorNote error={error} /></div>}
       {route.caseId
         ? <CaseShell key={`${route.caseId}-${me.id}`} caseId={route.caseId} tab={route.tab} status={status} foot={foot} />
-        : <HomeShell cases={cases} reload={loadCases} status={status} foot={foot} />}
-      {menu && <AccountMenu me={me} onClose={() => setMenu(false)} onSignOut={signOut} />}
+        : <HomeShell cases={cases} reload={loadCases} status={status} foot={foot} admin={route.admin && me.admin} />}
+      {pw && <ChangePassword onClose={(changed) => { setPw(false); if (changed) refreshMe(); }} />}
+      {twoStep && <TwoStep me={me} onClose={() => setTwoStep(false)} onChanged={(m) => (m ? signedIn(m) : refreshMe())} />}
     </>
   );
 }

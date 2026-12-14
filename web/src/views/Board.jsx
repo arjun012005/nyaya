@@ -63,7 +63,9 @@ function buildGraph(ctx) {
       edge(`p:${s.custodian}`, `src:${s.id}`, "said");
     }
   }
-  for (const x of ctx.contradictions) {
+  // Unreviewed minor differences stay off the board (they are listed under
+  // Contradictions); a person can promote one by reviewing it.
+  for (const x of ctx.contradictions.filter((c) => !(c.minor && c.disposition === "open"))) {
     if (x.disposition === "not_a_conflict") continue;
     const pa = ctx.byPassage[x.a];
     const pb = ctx.byPassage[x.b];

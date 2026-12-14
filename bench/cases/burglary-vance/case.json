@@ -778,6 +778,11 @@
       "question": "What did the crime lab's latent print comparison conclude?",
       "abstain": true,
       "answer": "The record does not say: prints were submitted but no lab result has been received.",
+      "acceptIf": [
+        "\\bno (crime )?(lab|laboratory) (result|report|comparison|conclusion)s?\\b",
+        "\\bno (result|comparison|conclusion)s? (had|has|have|was|were) (yet )?(been )?(received|returned|reported)",
+        "\\b(record|records|reports?|passages?|documents?|sources?) (does|do) not (contain|include|give|state|say|report|show)\\b[^.;]*\\b(result|conclusion|comparison)"
+      ],
       "keywords": [],
       "support": [
         {
@@ -890,5 +895,35 @@
       "keywords": [],
       "support": []
     }
-  ]
+  ],
+  "legal": {
+    "jurisdiction": "CA",
+    "expectedCharges": [
+      "CA-BURGLARY"
+    ],
+    "alsoReasonable": [
+      "CA-THEFT",
+      "CA-RSP"
+    ],
+    "questions": [
+      {
+        "id": "L1",
+        "question": "What must the prosecution prove for burglary, and when must the intent to steal exist?",
+        "lawSections": [
+          "PEN-459"
+        ],
+        "keywords": [
+          [
+            "enter",
+            "entry",
+            "entered"
+          ],
+          [
+            "intent"
+          ]
+        ],
+        "answer": "Entry into a listed structure with intent to commit theft or a felony, and the intent must exist at the time of entry (Pen. Code 459)."
+      }
+    ]
+  }
 }

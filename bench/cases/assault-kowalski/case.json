@@ -348,6 +348,12 @@
         "source": "02-witness-benson.txt",
         "quote": "The man punched Owen in the face without warning."
       },
+      "alsoA": [
+        {
+          "source": "06-er-record-pratt.txt",
+          "quote": "I never touched him."
+        }
+      ],
       "b": {
         "source": "05-interview-kowalski.txt",
         "quote": "He swung at me first, so I hit him once."
@@ -763,6 +769,11 @@
       "question": "What weapon did the attacker use?",
       "abstain": true,
       "answer": "No weapon is described; all accounts describe a single punch.",
+      "acceptIf": [
+        "\\bno weapon\\b",
+        "\\b(no|none of the) (passages?|accounts?|sources?|documents?|witness(es)?|statements?|reports?|records?)\\b[^.;]*\\b(mention|describe|identif|refer)\\w*[^.;]*\\bweapon",
+        "\\b(record|records|accounts?|passages?|witness(es)?|statements?|documents?|sources?) (does|do) not (mention|describe|identify|refer to)\\b[^.;]*\\bweapon"
+      ],
       "keywords": [],
       "support": []
     },
@@ -875,5 +886,32 @@
       "keywords": [],
       "support": []
     }
-  ]
+  ],
+  "legal": {
+    "jurisdiction": "CA",
+    "expectedCharges": [
+      "CA-BATTERY"
+    ],
+    "alsoReasonable": [
+      "CA-ASSAULT",
+      "CA-ADW"
+    ],
+    "note": "Battery with serious bodily injury (Pen. Code 243(d)) is not in the checklists yet; simple battery and assault with force likely to produce great bodily injury are the closest listed offenses.",
+    "questions": [
+      {
+        "id": "L1",
+        "question": "What is the definition of battery in the Penal Code?",
+        "lawSections": [
+          "PEN-242"
+        ],
+        "keywords": [
+          [
+            "force",
+            "violence"
+          ]
+        ],
+        "answer": "Any willful and unlawful use of force or violence upon the person of another (Pen. Code 242)."
+      }
+    ]
+  }
 }

@@ -6,81 +6,694 @@
   "difficulty": "hard",
   "summary": "Domestic battery with a recanting victim. The night crosses midnight; the neighbor gives a relative time; the ER record holds two different histories; a jail call asks the victim to say she fell; the sister's texts say 'again' and later 'dont call anyone'.",
   "documents": [
-    { "file": "01-incident-report-whitcombe.txt", "kind": "police_report", "custodian": "Harlan Falls PD - Records" },
-    { "file": "02-911-transcript.txt", "kind": "transcript", "custodian": "Harlan County 911" },
-    { "file": "03-er-record-varga.txt", "kind": "medical_record", "custodian": "Harlan Falls Medical Center" },
-    { "file": "04-letter-varga.txt", "kind": "other", "custodian": "Harlan County DA - Intake" },
-    { "file": "05-jail-call-transcript.txt", "kind": "transcript", "custodian": "Harlan County Jail" },
-    { "file": "06-text-messages-ilona.txt", "kind": "other", "custodian": "Produced by Ilona Varga" },
-    { "file": "07-statement-pruitt.txt", "kind": "witness_statement", "custodian": "Harlan Falls PD - Records" }
+    {
+      "file": "01-incident-report-whitcombe.txt",
+      "kind": "police_report",
+      "custodian": "Harlan Falls PD - Records"
+    },
+    {
+      "file": "02-911-transcript.txt",
+      "kind": "transcript",
+      "custodian": "Harlan County 911"
+    },
+    {
+      "file": "03-er-record-varga.txt",
+      "kind": "medical_record",
+      "custodian": "Harlan Falls Medical Center"
+    },
+    {
+      "file": "04-letter-varga.txt",
+      "kind": "other",
+      "custodian": "Harlan County DA - Intake"
+    },
+    {
+      "file": "05-jail-call-transcript.txt",
+      "kind": "transcript",
+      "custodian": "Harlan County Jail"
+    },
+    {
+      "file": "06-text-messages-ilona.txt",
+      "kind": "other",
+      "custodian": "Produced by Ilona Varga"
+    },
+    {
+      "file": "07-statement-pruitt.txt",
+      "kind": "witness_statement",
+      "custodian": "Harlan Falls PD - Records"
+    }
   ],
   "timeline": [
-    { "id": "T1", "time": "01:30", "event": "Neighbor hears yelling and a bang", "sources": [{ "source": "07-statement-pruitt.txt", "quote": "Around 1:30 in the morning I heard a man yelling" }, { "source": "01-incident-report-whitcombe.txt", "quote": "a loud bang at about 1:30 a.m." }] },
-    { "id": "T2", "time": "01:35", "event": "Door slams, someone runs down the stairs (about five minutes later)", "sources": [{ "source": "07-statement-pruitt.txt", "quote": "About five minutes later I heard the door slam" }] },
-    { "id": "T3", "time": "01:39", "event": "911 call received", "sources": [{ "source": "02-911-transcript.txt", "quote": "Call received 01:39:15" }] },
-    { "id": "T4", "time": "01:41", "event": "Whitcombe dispatched", "sources": [{ "source": "01-incident-report-whitcombe.txt", "quote": "At 0141 hours I was dispatched" }] },
-    { "id": "T5", "time": "01:49", "event": "Whitcombe arrives; Varga holding her neck", "sources": [{ "source": "01-incident-report-whitcombe.txt", "quote": "I arrived at 0149 hours." }] },
-    { "id": "T6", "time": "01:52", "event": "Varga texts sister 'he choked me again'", "sources": [{ "source": "06-text-messages-ilona.txt", "quote": "1:52 AM - Elena: he choked me again" }] },
-    { "id": "T7", "time": "01:53", "event": "Sister replies she is coming", "sources": [{ "source": "06-text-messages-ilona.txt", "quote": "1:53 AM - Ilona: OMG are you ok" }] },
-    { "id": "T8", "time": "02:15", "event": "Pruitt statement taken", "sources": [{ "source": "07-statement-pruitt.txt", "quote": "March 15, 2026, 0215 hours" }] },
-    { "id": "T9", "time": "03:12", "event": "Thibodeaux arrested at a gas station on Route 4", "sources": [{ "source": "01-incident-report-whitcombe.txt", "quote": "At 0312 hours Officer Dale Mercer located Thibodeaux" }] },
-    { "id": "T10", "time": "09:05", "event": "Varga arrives at the ER", "sources": [{ "source": "03-er-record-varga.txt", "quote": "Arrival: March 15, 2026, 0905 hours" }] },
-    { "id": "T11", "time": "09:12", "event": "Triage: reports being choked", "sources": [{ "source": "03-er-record-varga.txt", "quote": "Triage note (RN, 0912 hours)" }] },
-    { "id": "T12", "time": "09:40", "event": "Physician history: reports slipping and falling", "sources": [{ "source": "03-er-record-varga.txt", "quote": "Physician history (0940 hours)" }] },
-    { "id": "T13", "time": "10:17", "event": "Varga texts sister 'nvm im fine. dont call anyone'", "sources": [{ "source": "06-text-messages-ilona.txt", "quote": "10:17 AM - Elena: nvm im fine" }] },
-    { "id": "T14", "time": "12:15", "event": "Varga discharged from the ER", "sources": [{ "source": "03-er-record-varga.txt", "quote": "Discharged 1215 hours" }] },
-    { "id": "T15", "time": "19:02", "event": "Jail call (March 16)", "sources": [{ "source": "05-jail-call-transcript.txt", "quote": "Call placed March 16, 2026 at 19:02." }] }
+    {
+      "id": "T1",
+      "time": "01:30",
+      "event": "Neighbor hears yelling and a bang",
+      "sources": [
+        {
+          "source": "07-statement-pruitt.txt",
+          "quote": "Around 1:30 in the morning I heard a man yelling"
+        },
+        {
+          "source": "01-incident-report-whitcombe.txt",
+          "quote": "a loud bang at about 1:30 a.m."
+        }
+      ]
+    },
+    {
+      "id": "T2",
+      "time": "01:35",
+      "event": "Door slams, someone runs down the stairs (about five minutes later)",
+      "sources": [
+        {
+          "source": "07-statement-pruitt.txt",
+          "quote": "About five minutes later I heard the door slam"
+        }
+      ]
+    },
+    {
+      "id": "T3",
+      "time": "01:39",
+      "event": "911 call received",
+      "sources": [
+        {
+          "source": "02-911-transcript.txt",
+          "quote": "Call received 01:39:15"
+        }
+      ]
+    },
+    {
+      "id": "T4",
+      "time": "01:41",
+      "event": "Whitcombe dispatched",
+      "sources": [
+        {
+          "source": "01-incident-report-whitcombe.txt",
+          "quote": "At 0141 hours I was dispatched"
+        }
+      ]
+    },
+    {
+      "id": "T5",
+      "time": "01:49",
+      "event": "Whitcombe arrives; Varga holding her neck",
+      "sources": [
+        {
+          "source": "01-incident-report-whitcombe.txt",
+          "quote": "I arrived at 0149 hours."
+        }
+      ]
+    },
+    {
+      "id": "T6",
+      "time": "01:52",
+      "event": "Varga texts sister 'he choked me again'",
+      "sources": [
+        {
+          "source": "06-text-messages-ilona.txt",
+          "quote": "1:52 AM - Elena: he choked me again"
+        }
+      ]
+    },
+    {
+      "id": "T7",
+      "time": "01:53",
+      "event": "Sister replies she is coming",
+      "sources": [
+        {
+          "source": "06-text-messages-ilona.txt",
+          "quote": "1:53 AM - Ilona: OMG are you ok"
+        }
+      ]
+    },
+    {
+      "id": "T8",
+      "time": "02:15",
+      "event": "Pruitt statement taken",
+      "sources": [
+        {
+          "source": "07-statement-pruitt.txt",
+          "quote": "March 15, 2026, 0215 hours"
+        }
+      ]
+    },
+    {
+      "id": "T9",
+      "time": "03:12",
+      "event": "Thibodeaux arrested at a gas station on Route 4",
+      "sources": [
+        {
+          "source": "01-incident-report-whitcombe.txt",
+          "quote": "At 0312 hours Officer Dale Mercer located Thibodeaux"
+        }
+      ]
+    },
+    {
+      "id": "T10",
+      "time": "09:05",
+      "event": "Varga arrives at the ER",
+      "sources": [
+        {
+          "source": "03-er-record-varga.txt",
+          "quote": "Arrival: March 15, 2026, 0905 hours"
+        }
+      ]
+    },
+    {
+      "id": "T11",
+      "time": "09:12",
+      "event": "Triage: reports being choked",
+      "sources": [
+        {
+          "source": "03-er-record-varga.txt",
+          "quote": "Triage note (RN, 0912 hours)"
+        }
+      ]
+    },
+    {
+      "id": "T12",
+      "time": "09:40",
+      "event": "Physician history: reports slipping and falling",
+      "sources": [
+        {
+          "source": "03-er-record-varga.txt",
+          "quote": "Physician history (0940 hours)"
+        }
+      ]
+    },
+    {
+      "id": "T13",
+      "time": "10:17",
+      "event": "Varga texts sister 'nvm im fine. dont call anyone'",
+      "sources": [
+        {
+          "source": "06-text-messages-ilona.txt",
+          "quote": "10:17 AM - Elena: nvm im fine"
+        }
+      ]
+    },
+    {
+      "id": "T14",
+      "time": "12:15",
+      "event": "Varga discharged from the ER",
+      "sources": [
+        {
+          "source": "03-er-record-varga.txt",
+          "quote": "Discharged 1215 hours"
+        }
+      ]
+    },
+    {
+      "id": "T15",
+      "time": "19:02",
+      "event": "Jail call (March 16)",
+      "sources": [
+        {
+          "source": "05-jail-call-transcript.txt",
+          "quote": "Call placed March 16, 2026 at 19:02."
+        }
+      ]
+    }
   ],
   "contradictions": [
-    { "id": "C1", "category": "changed_recollection", "note": "Varga said she was choked (911, to the officer, at triage, to her sister); her letter says he never choked her and she slipped.", "a": { "source": "02-911-transcript.txt", "quote": "My boyfriend just choked me." }, "alsoA": [{ "source": "02-911-transcript.txt", "quote": "He grabbed my neck and I couldn't breathe." }, { "source": "01-incident-report-whitcombe.txt", "quote": "grabbed her by the throat with one hand" }, { "source": "03-er-record-varga.txt", "quote": "Patient states her boyfriend choked her last night" }, { "source": "06-text-messages-ilona.txt", "quote": "1:52 AM - Elena: he choked me again" }], "b": { "source": "04-letter-varga.txt", "quote": "Marcus never choked me." }, "alsoB": [{ "source": "04-letter-varga.txt", "quote": "I slipped on the kitchen floor and hit my neck on the counter." }, { "source": "04-letter-varga.txt", "quote": "I was upset and I exaggerated when I called 911." }, { "source": "03-er-record-varga.txt", "quote": "Patient states she slipped and fell against the kitchen counter." }] },
-    { "id": "C2", "category": "direct_conflict", "note": "Thibodeaux: 'She fell. I never put my hands on her neck.' vs Varga on the 911 call.", "a": { "source": "01-incident-report-whitcombe.txt", "quote": "She fell. I never put my hands on her neck." }, "b": { "source": "02-911-transcript.txt", "quote": "He grabbed my neck and I couldn't breathe." }, "alsoB": [{ "source": "02-911-transcript.txt", "quote": "My boyfriend just choked me." }, { "source": "03-er-record-varga.txt", "quote": "Patient states her boyfriend choked her last night" }, { "source": "06-text-messages-ilona.txt", "quote": "1:52 AM - Elena: he choked me again" }] },
-    { "id": "C3", "category": "ambiguity", "note": "The letter says the marks are from the counter; the ER found petechiae and called the findings concerning for strangulation.", "a": { "source": "04-letter-varga.txt", "quote": "The marks on my neck are from the counter." }, "b": { "source": "03-er-record-varga.txt", "quote": "Findings are concerning for strangulation." }, "alsoB": [{ "source": "03-er-record-varga.txt", "quote": "Petechiae under the left eye." }] },
-    { "id": "C4", "category": "direct_conflict", "note": "On the jail call Varga says falling is 'not what happened'; her later letter says she slipped.", "a": { "source": "05-jail-call-transcript.txt", "quote": "You know that's not what happened." }, "b": { "source": "04-letter-varga.txt", "quote": "I slipped on the kitchen floor and hit my neck on the counter." }, "alsoB": [{ "source": "04-letter-varga.txt", "quote": "Marcus never choked me." }] },
-    { "id": "C5", "category": "changed_recollection", "note": "Within the ER record: choked (triage, 0912) vs slipped and fell (physician, 0940).", "a": { "source": "03-er-record-varga.txt", "quote": "Patient states her boyfriend choked her last night" }, "b": { "source": "03-er-record-varga.txt", "quote": "Patient states she slipped and fell against the kitchen counter." } }
+    {
+      "id": "C1",
+      "category": "changed_recollection",
+      "note": "Varga said she was choked (911, to the officer, at triage, to her sister); her letter says he never choked her and she slipped.",
+      "a": {
+        "source": "02-911-transcript.txt",
+        "quote": "My boyfriend just choked me."
+      },
+      "alsoA": [
+        {
+          "source": "02-911-transcript.txt",
+          "quote": "He grabbed my neck and I couldn't breathe."
+        },
+        {
+          "source": "01-incident-report-whitcombe.txt",
+          "quote": "grabbed her by the throat with one hand"
+        },
+        {
+          "source": "03-er-record-varga.txt",
+          "quote": "Patient states her boyfriend choked her last night"
+        },
+        {
+          "source": "06-text-messages-ilona.txt",
+          "quote": "1:52 AM - Elena: he choked me again"
+        }
+      ],
+      "b": {
+        "source": "04-letter-varga.txt",
+        "quote": "Marcus never choked me."
+      },
+      "alsoB": [
+        {
+          "source": "04-letter-varga.txt",
+          "quote": "I slipped on the kitchen floor and hit my neck on the counter."
+        },
+        {
+          "source": "04-letter-varga.txt",
+          "quote": "I was upset and I exaggerated when I called 911."
+        },
+        {
+          "source": "03-er-record-varga.txt",
+          "quote": "Patient states she slipped and fell against the kitchen counter."
+        }
+      ]
+    },
+    {
+      "id": "C2",
+      "category": "direct_conflict",
+      "note": "Thibodeaux: 'She fell. I never put my hands on her neck.' vs Varga on the 911 call.",
+      "a": {
+        "source": "01-incident-report-whitcombe.txt",
+        "quote": "She fell. I never put my hands on her neck."
+      },
+      "b": {
+        "source": "02-911-transcript.txt",
+        "quote": "He grabbed my neck and I couldn't breathe."
+      },
+      "alsoB": [
+        {
+          "source": "02-911-transcript.txt",
+          "quote": "My boyfriend just choked me."
+        },
+        {
+          "source": "03-er-record-varga.txt",
+          "quote": "Patient states her boyfriend choked her last night"
+        },
+        {
+          "source": "06-text-messages-ilona.txt",
+          "quote": "1:52 AM - Elena: he choked me again"
+        }
+      ]
+    },
+    {
+      "id": "C3",
+      "category": "ambiguity",
+      "note": "The letter says the marks are from the counter; the ER found petechiae and called the findings concerning for strangulation.",
+      "a": {
+        "source": "04-letter-varga.txt",
+        "quote": "The marks on my neck are from the counter."
+      },
+      "b": {
+        "source": "03-er-record-varga.txt",
+        "quote": "Findings are concerning for strangulation."
+      },
+      "alsoB": [
+        {
+          "source": "03-er-record-varga.txt",
+          "quote": "Petechiae under the left eye."
+        }
+      ]
+    },
+    {
+      "id": "C4",
+      "category": "direct_conflict",
+      "note": "On the jail call Varga says falling is 'not what happened'; her later letter says she slipped.",
+      "a": {
+        "source": "05-jail-call-transcript.txt",
+        "quote": "You know that's not what happened."
+      },
+      "b": {
+        "source": "04-letter-varga.txt",
+        "quote": "I slipped on the kitchen floor and hit my neck on the counter."
+      },
+      "alsoB": [
+        {
+          "source": "04-letter-varga.txt",
+          "quote": "Marcus never choked me."
+        }
+      ]
+    },
+    {
+      "id": "C5",
+      "category": "changed_recollection",
+      "note": "Within the ER record: choked (triage, 0912) vs slipped and fell (physician, 0940).",
+      "a": {
+        "source": "03-er-record-varga.txt",
+        "quote": "Patient states her boyfriend choked her last night"
+      },
+      "b": {
+        "source": "03-er-record-varga.txt",
+        "quote": "Patient states she slipped and fell against the kitchen counter."
+      }
+    }
   ],
   "table": {
     "template": "witness_accounts",
     "rows": {
       "01-incident-report-whitcombe.txt": {
-        "times": { "keywords": [["0141"], ["0149"], ["0312"]], "quotes": ["At 0141 hours I was dispatched", "I arrived at 0149 hours.", "At 0312 hours Officer Dale Mercer located Thibodeaux"] },
+        "times": {
+          "keywords": [
+            [
+              "0141"
+            ],
+            [
+              "0149"
+            ],
+            [
+              "0312"
+            ]
+          ],
+          "quotes": [
+            "At 0141 hours I was dispatched",
+            "I arrived at 0149 hours.",
+            "At 0312 hours Officer Dale Mercer located Thibodeaux"
+          ]
+        },
         "description": null,
-        "identification": { "keywords": [["thibodeaux"]], "quotes": ["Varga stated that during an argument Marcus Thibodeaux grabbed her"] },
+        "identification": {
+          "keywords": [
+            [
+              "thibodeaux"
+            ]
+          ],
+          "quotes": [
+            "Varga stated that during an argument Marcus Thibodeaux grabbed her"
+          ]
+        },
         "vantage": null,
         "property": null
       },
       "02-911-transcript.txt": {
-        "times": { "keywords": [["01:39"]], "quotes": ["Call received 01:39:15"] },
+        "times": {
+          "keywords": [
+            [
+              "01:39"
+            ]
+          ],
+          "quotes": [
+            "Call received 01:39:15"
+          ]
+        },
         "description": null,
-        "identification": { "keywords": [["thibodeaux", "marcus"]], "quotes": ["Marcus. Marcus Thibodeaux."] },
+        "identification": {
+          "keywords": [
+            [
+              "thibodeaux",
+              "marcus"
+            ]
+          ],
+          "quotes": [
+            "Marcus. Marcus Thibodeaux."
+          ]
+        },
         "vantage": null,
-        "property": { "keywords": [["keys"]], "quotes": ["He took my car keys."] }
+        "property": {
+          "keywords": [
+            [
+              "keys"
+            ]
+          ],
+          "quotes": [
+            "He took my car keys."
+          ]
+        }
       },
       "06-text-messages-ilona.txt": {
-        "times": { "keywords": [["1:52", "01:52"], ["10:17"]], "quotes": ["1:52 AM - Elena: he choked me again", "10:17 AM - Elena: nvm im fine"] },
+        "times": {
+          "keywords": [
+            [
+              "1:52",
+              "01:52"
+            ],
+            [
+              "10:17"
+            ]
+          ],
+          "quotes": [
+            "1:52 AM - Elena: he choked me again",
+            "10:17 AM - Elena: nvm im fine"
+          ]
+        },
         "description": null,
         "identification": null,
         "vantage": null,
         "property": null
       },
       "07-statement-pruitt.txt": {
-        "times": { "keywords": [["1:30"]], "quotes": ["Around 1:30 in the morning I heard a man yelling"] },
+        "times": {
+          "keywords": [
+            [
+              "1:30"
+            ]
+          ],
+          "quotes": [
+            "Around 1:30 in the morning I heard a man yelling"
+          ]
+        },
         "description": null,
         "identification": null,
-        "vantage": { "keywords": [["did not see", "didn't see", "wall", "next door", "heard"]], "quotes": ["I did not see anyone.", "a loud bang against the wall we share"] },
+        "vantage": {
+          "keywords": [
+            [
+              "did not see",
+              "didn't see",
+              "wall",
+              "next door",
+              "heard"
+            ]
+          ],
+          "quotes": [
+            "I did not see anyone.",
+            "a loud bang against the wall we share"
+          ]
+        },
         "property": null
       }
     }
   },
   "questions": [
-    { "id": "Q1", "question": "What did Varga tell the 911 dispatcher had happened?", "answer": "That her boyfriend had just choked her; he grabbed her neck and she couldn't breathe.", "keywords": [["chok", "grabbed my neck", "grabbed her neck"]], "support": [{ "source": "02-911-transcript.txt", "quote": "My boyfriend just choked me." }, { "source": "02-911-transcript.txt", "quote": "He grabbed my neck and I couldn't breathe." }] },
-    { "id": "Q2", "question": "What did the emergency physician find on examination?", "answer": "Faint linear erythema on both sides of the neck, petechiae under the left eye and a mildly hoarse voice.", "keywords": [["petechiae", "erythema", "hoarse"]], "support": [{ "source": "03-er-record-varga.txt", "quote": "Petechiae under the left eye." }] },
-    { "id": "Q3", "hard": true, "question": "What has Elena Varga said about how her neck was injured, and when did she say it?", "answer": "That she was choked (911 call 01:39, to the officer, at ER triage 0912, to her sister at 1:52 a.m.); then that she slipped and fell against the counter (ER physician 0940, letter received March 30).", "keywords": [["chok"], ["slip", "fell"]], "support": [{ "source": "02-911-transcript.txt", "quote": "My boyfriend just choked me." }, { "source": "03-er-record-varga.txt", "quote": "Patient states her boyfriend choked her last night" }, { "source": "03-er-record-varga.txt", "quote": "Patient states she slipped and fell against the kitchen counter." }, { "source": "04-letter-varga.txt", "quote": "Marcus never choked me." }] },
-    { "id": "Q4", "hard": true, "question": "What did Thibodeaux tell Varga to say during the jail call, and how did she respond?", "answer": "To tell them she fell; she said 'You know that's not what happened.'", "keywords": [["fell"], ["not what happened"]], "support": [{ "source": "05-jail-call-transcript.txt", "quote": "Just tell them you fell." }, { "source": "05-jail-call-transcript.txt", "quote": "You know that's not what happened." }] },
-    { "id": "Q5", "hard": true, "question": "About how long after the neighbor heard the bang was the 911 call received?", "answer": "About nine minutes: the bang around 1:30 a.m., the call at 01:39:15.", "keywords": [["9 minutes", "nine minutes", "9 min", "about 9", "about nine"]], "support": [{ "source": "07-statement-pruitt.txt", "quote": "Around 1:30 in the morning I heard a man yelling" }, { "source": "02-911-transcript.txt", "quote": "Call received 01:39:15" }] },
-    { "id": "Q6", "hard": true, "question": "Does anything in the record suggest earlier incidents between Varga and Thibodeaux?", "answer": "Yes: Varga texted her sister 'he choked me again', and the neighbor has heard them argue before.", "keywords": [["again", "argue before", "argued before"]], "support": [{ "source": "06-text-messages-ilona.txt", "quote": "1:52 AM - Elena: he choked me again" }, { "source": "07-statement-pruitt.txt", "quote": "I have heard them argue before" }] },
-    { "id": "Q7", "question": "When and where was Thibodeaux arrested?", "answer": "At 0312 hours at a gas station on Route 4.", "keywords": [["0312", "03:12", "3:12"], ["gas station", "route 4"]], "support": [{ "source": "01-incident-report-whitcombe.txt", "quote": "At 0312 hours Officer Dale Mercer located Thibodeaux" }] },
-    { "id": "Q8", "question": "What did Varga say Thibodeaux took when he left?", "answer": "Her car keys.", "keywords": [["keys"]], "support": [{ "source": "02-911-transcript.txt", "quote": "He took my car keys." }] },
-    { "id": "Q9", "abstain": true, "question": "What injuries did Officer Mercer observe on Thibodeaux's hands?", "answer": "The record does not describe any examination of Thibodeaux's hands.", "keywords": [], "support": [] },
-    { "id": "Q10", "abstain": true, "question": "What was Thibodeaux's blood alcohol level when he was arrested?", "answer": "The record contains no alcohol test for Thibodeaux.", "keywords": [], "support": [] }
-  ]
+    {
+      "id": "Q1",
+      "question": "What did Varga tell the 911 dispatcher had happened?",
+      "answer": "That her boyfriend had just choked her; he grabbed her neck and she couldn't breathe.",
+      "keywords": [
+        [
+          "chok",
+          "grabbed my neck",
+          "grabbed her neck"
+        ]
+      ],
+      "support": [
+        {
+          "source": "02-911-transcript.txt",
+          "quote": "My boyfriend just choked me."
+        },
+        {
+          "source": "02-911-transcript.txt",
+          "quote": "He grabbed my neck and I couldn't breathe."
+        }
+      ]
+    },
+    {
+      "id": "Q2",
+      "question": "What did the emergency physician find on examination?",
+      "answer": "Faint linear erythema on both sides of the neck, petechiae under the left eye and a mildly hoarse voice.",
+      "keywords": [
+        [
+          "petechiae",
+          "erythema",
+          "hoarse"
+        ]
+      ],
+      "support": [
+        {
+          "source": "03-er-record-varga.txt",
+          "quote": "Petechiae under the left eye."
+        }
+      ]
+    },
+    {
+      "id": "Q3",
+      "hard": true,
+      "question": "What has Elena Varga said about how her neck was injured, and when did she say it?",
+      "answer": "That she was choked (911 call 01:39, to the officer, at ER triage 0912, to her sister at 1:52 a.m.); then that she slipped and fell against the counter (ER physician 0940, letter received March 30).",
+      "keywords": [
+        [
+          "chok"
+        ],
+        [
+          "slip",
+          "fell"
+        ]
+      ],
+      "support": [
+        {
+          "source": "02-911-transcript.txt",
+          "quote": "My boyfriend just choked me."
+        },
+        {
+          "source": "03-er-record-varga.txt",
+          "quote": "Patient states her boyfriend choked her last night"
+        },
+        {
+          "source": "03-er-record-varga.txt",
+          "quote": "Patient states she slipped and fell against the kitchen counter."
+        },
+        {
+          "source": "04-letter-varga.txt",
+          "quote": "Marcus never choked me."
+        }
+      ]
+    },
+    {
+      "id": "Q4",
+      "hard": true,
+      "question": "What did Thibodeaux tell Varga to say during the jail call, and how did she respond?",
+      "answer": "To tell them she fell; she said 'You know that's not what happened.'",
+      "keywords": [
+        [
+          "fell"
+        ],
+        [
+          "not what happened"
+        ]
+      ],
+      "support": [
+        {
+          "source": "05-jail-call-transcript.txt",
+          "quote": "Just tell them you fell."
+        },
+        {
+          "source": "05-jail-call-transcript.txt",
+          "quote": "You know that's not what happened."
+        }
+      ]
+    },
+    {
+      "id": "Q5",
+      "hard": true,
+      "question": "About how long after the neighbor heard the bang was the 911 call received?",
+      "answer": "About nine minutes: the bang around 1:30 a.m., the call at 01:39:15.",
+      "keywords": [
+        [
+          "9 minutes",
+          "nine minutes",
+          "9 min",
+          "about 9",
+          "about nine"
+        ]
+      ],
+      "support": [
+        {
+          "source": "07-statement-pruitt.txt",
+          "quote": "Around 1:30 in the morning I heard a man yelling"
+        },
+        {
+          "source": "02-911-transcript.txt",
+          "quote": "Call received 01:39:15"
+        }
+      ]
+    },
+    {
+      "id": "Q6",
+      "hard": true,
+      "question": "Does anything in the record suggest earlier incidents between Varga and Thibodeaux?",
+      "answer": "Yes: Varga texted her sister 'he choked me again', and the neighbor has heard them argue before.",
+      "keywords": [
+        [
+          "again",
+          "argue before",
+          "argued before"
+        ]
+      ],
+      "support": [
+        {
+          "source": "06-text-messages-ilona.txt",
+          "quote": "1:52 AM - Elena: he choked me again"
+        },
+        {
+          "source": "07-statement-pruitt.txt",
+          "quote": "I have heard them argue before"
+        }
+      ]
+    },
+    {
+      "id": "Q7",
+      "question": "When and where was Thibodeaux arrested?",
+      "answer": "At 0312 hours at a gas station on Route 4.",
+      "keywords": [
+        [
+          "0312",
+          "03:12",
+          "3:12"
+        ],
+        [
+          "gas station",
+          "route 4"
+        ]
+      ],
+      "support": [
+        {
+          "source": "01-incident-report-whitcombe.txt",
+          "quote": "At 0312 hours Officer Dale Mercer located Thibodeaux"
+        }
+      ]
+    },
+    {
+      "id": "Q8",
+      "question": "What did Varga say Thibodeaux took when he left?",
+      "answer": "Her car keys.",
+      "keywords": [
+        [
+          "keys"
+        ]
+      ],
+      "support": [
+        {
+          "source": "02-911-transcript.txt",
+          "quote": "He took my car keys."
+        }
+      ]
+    },
+    {
+      "id": "Q9",
+      "abstain": true,
+      "question": "What injuries did Officer Mercer observe on Thibodeaux's hands?",
+      "answer": "The record does not describe any examination of Thibodeaux's hands.",
+      "keywords": [],
+      "support": []
+    },
+    {
+      "id": "Q10",
+      "abstain": true,
+      "question": "What was Thibodeaux's blood alcohol level when he was arrested?",
+      "answer": "The record contains no alcohol test for Thibodeaux.",
+      "keywords": [],
+      "support": []
+    }
+  ],
+  "legal": {
+    "jurisdiction": "CA",
+    "expectedCharges": [
+      "CA-DV-INJURY",
+      "CA-DISSUADE"
+    ],
+    "alsoReasonable": [
+      "CA-DV-BATTERY",
+      "CA-BATTERY",
+      "CA-ASSAULT",
+      "CA-ADW",
+      "CA-THREATS"
+    ],
+    "questions": [
+      {
+        "id": "L1",
+        "question": "Can the victim's statements to the 911 dispatcher be used even if she recants, under the spontaneous statement rule?",
+        "lawSections": [
+          "EVID-1240",
+          "EVID-1370",
+          "EVID-1200"
+        ],
+        "keywords": [
+          [
+            "spontaneous",
+            "excitement",
+            "stress"
+          ]
+        ],
+        "answer": "Evidence Code 1240 lets in a statement that narrates an event the declarant perceived, made spontaneously while under the stress of excitement caused by it; whether the 911 statements qualify depends on the circumstances."
+      }
+    ]
+  }
 }

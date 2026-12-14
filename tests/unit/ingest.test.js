@@ -8,7 +8,7 @@ const dir = tempDir("nyaya-unit-ingest-");
 process.env.NYAYA_DATA_DIR = dir;
 const store = await import("../../server/store.js");
 const { splitPassages, sha256, ingestFile } = await import("../../server/ingest.js");
-after(() => rmDir(dir));
+after(() => { store.close(); rmDir(dir); });
 store.load();
 
 const actor = { name: "Unit", role: "Paralegal" };

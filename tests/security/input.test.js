@@ -239,18 +239,21 @@ test("a user who is not on the case team cannot see or change it", async () => {
   // Non-admin, non-attorney users cannot add themselves to a team either.
   const own = await out.post("/api/cases", { mode: "prosecution", title: "Outsider case (fictional)" });
   assert.equal((await out.call("PATCH", `/api/cases/${own.id}`, { team: [{ name: "Someone", role: "Paralegal" }] })).status, 403);
-  // Adding them to the team grants access.
-  await api.patch(`/api/cases/${c.id}`, { team: [...(await api.get(`/api/cases/${c.id}`)).case.team, { name: OUTSIDER.name, role: OUTSIDER.role }] });
+  // Access comes from the case's members list: adding them grants it.
+  const outsiderId = (await api.get("/api/admin/users")).find((u) => u.username === OUTSIDER.username).id;
+  const members = (await api.get(`/api/cases/${c.id}/members`)).map(({ userId, access }) => ({ userId, access }));
+  await api.call("PUT", `/api/cases/${c.id}/members`, { members: [...members, { userId: outsiderId, access: "view" }] });
   assert.equal((await out.call("GET", `/api/cases/${c.id}`)).status, 200);
 });
 
 test("only administrators can add users", async () => {
   const out = client(srv.url, OUTSIDER);
-  assert.equal((await out.call("POST", "/api/admin/users", { name: "New Person", role: "Paralegal", password: "long-enough-pw" })).status, 403);
-  const u = await api.post("/api/admin/users", { name: "New Person", role: "Paralegal", password: "long-enough-pw" });
+  assert.equal((await out.call("POST", "/api/admin/users", { username: "newperson", name: "New Person", role: "Paralegal", password: "long-enough-pw" })).status, 403);
+  const u = await api.post("/api/admin/users", { username: "newperson", name: "New Person", role: "Paralegal", password: "long-enough-pw" });
   assert.equal(u.username, "newperson");
   assert.equal((await client(srv.url, u, { password: "long-enough-pw" }).call("GET", "/api/auth/me")).status, 200);
-  assert.equal((await api.call("POST", "/api/admin/users", { name: "Short", role: "Paralegal", password: "x" })).status, 400);
+  assert.equal(u.mustChangePassword, true, "a new account must choose its own password");
+  assert.equal((await api.call("POST", "/api/admin/users", { username: "short", name: "Short", role: "Paralegal", password: "x" })).status, 400);
 });
 
 test("cross-site multipart upload (simple CORS request) is refused", async () => {
@@ -302,10 +305,16 @@ test("reset is admin-only, needs explicit confirmation, and backs up first", asy
     assert.equal((await admin.call("POST", "/api/admin/reseed", {})).status, 400);
     assert.ok((await admin.get("/api/cases")).some((x) => x.id === c.id), "nothing wiped yet");
     const r = await admin.post("/api/admin/reseed", { confirm: "RESET" });
-    const backup = JSON.parse(fs.readFileSync(path.join(s2.dir, r.backup), "utf8"));
-    assert.ok(backup.cases.some((x) => x.id === c.id), "backup holds the pre-reset data");
+    // The backup is a copy of the encrypted database: its rows are sealed,
+    // but the record ids show the pre-reset case is in it.
+    const { DatabaseSync } = await import("node:sqlite");
+    const bdb = new DatabaseSync(path.join(s2.dir, r.backup), { readOnly: true });
+    const kept = bdb.prepare("SELECT id FROM records WHERE collection = 'cases' AND id = ?").get(c.id);
+    bdb.close();
+    assert.ok(kept, "backup holds the pre-reset data");
     assert.match(fs.readFileSync(path.join(s2.dir, "admin-log.jsonl"), "utf8"), /demo\.reset.*Test DDA/);
-    assert.equal((await admin.call("GET", "/api/auth/me")).status, 200, "the admin is still signed in after the reset");
+    // A reset starts over completely, accounts included, so everyone signs in again.
+    assert.equal((await admin.call("GET", "/api/auth/me")).status, 401, "sessions end with the reset");
   } finally {
     await s2.stop();
   }

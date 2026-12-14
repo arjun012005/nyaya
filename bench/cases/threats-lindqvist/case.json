@@ -1,0 +1,1067 @@
+{
+  "title": "People v. Erik Lindqvist (fictional benchmark)",
+  "caseNumber": "BENCH-THR-01",
+  "jurisdiction": "Fictional Alder County",
+  "matterType": "Criminal threats; dissuading a witness",
+  "difficulty": "hard",
+  "summary": "A neighbour threatens to burn the victim's house down. The threat wording differs between the 911 call, the report, the doorbell audio, the victim and a second neighbour, and the report leaves out the 'call the cops on me again' condition. Whether the victim was in sustained fear is disputed ('he's all talk' vs 'I'm really scared', 'cant sleep'). The doorbell camera runs 12 minutes slow, so post-midnight events carry the previous date; 911 timecodes are relative; the second neighbour gives a spoken time and later a relative one. The report gives two arrest times, and whether Lindqvist pulled away is disputed. Afterwards Lindqvist texts the victim to drop it and tells the neighbour he 'didn't hear anything'.",
+  "documents": [
+    {
+      "file": "01-incident-report-dunmore.txt",
+      "kind": "police_report",
+      "custodian": "Kestrel Bay PD - Records"
+    },
+    {
+      "file": "02-911-transcript.txt",
+      "kind": "transcript",
+      "custodian": "Kestrel Bay Emergency Communications"
+    },
+    {
+      "file": "03-doorbell-review-fitzhugh.txt",
+      "kind": "police_report",
+      "custodian": "Kestrel Bay PD - Investigations"
+    },
+    {
+      "file": "04-statement-abernathy.txt",
+      "kind": "witness_statement",
+      "custodian": "Kestrel Bay PD - Investigations"
+    },
+    {
+      "file": "05-statement-penney.txt",
+      "kind": "witness_statement",
+      "custodian": "Kestrel Bay PD - Records"
+    },
+    {
+      "file": "06-text-messages-abernathy.txt",
+      "kind": "other",
+      "custodian": "Produced by Marisol Abernathy"
+    },
+    {
+      "file": "07-supplemental-fitzhugh.txt",
+      "kind": "police_report",
+      "custodian": "Kestrel Bay PD - Investigations"
+    }
+  ],
+  "timeline": [
+    {
+      "id": "T1",
+      "time": "23:43",
+      "altTimes": [
+        "23:31"
+      ],
+      "event": "Lindqvist walks up Abernathy's porch steps holding a long dark object (camera 23:31:12, 12 minutes slow)",
+      "sources": [
+        {
+          "source": "03-doorbell-review-fitzhugh.txt",
+          "quote": "10/09/2026 23:31:12 (camera)"
+        }
+      ]
+    },
+    {
+      "id": "T2",
+      "time": "23:44",
+      "altTimes": [
+        "23:32"
+      ],
+      "event": "Doorbell audio records the threat (camera 23:32:05)",
+      "sources": [
+        {
+          "source": "03-doorbell-review-fitzhugh.txt",
+          "quote": "10/09/2026 23:32:05 (camera)"
+        }
+      ]
+    },
+    {
+      "id": "T3",
+      "time": "23:45",
+      "event": "Penney hears Lindqvist yelling on Abernathy's porch ('a quarter to twelve')",
+      "sources": [
+        {
+          "source": "05-statement-penney.txt",
+          "quote": "It was a quarter to twelve, give or take."
+        }
+      ]
+    },
+    {
+      "id": "T4",
+      "time": "23:47",
+      "event": "911 call received",
+      "sources": [
+        {
+          "source": "02-911-transcript.txt",
+          "quote": "Call received 23:47:22"
+        }
+      ]
+    },
+    {
+      "id": "T5",
+      "time": "23:49",
+      "event": "Dunmore dispatched",
+      "sources": [
+        {
+          "source": "01-incident-report-dunmore.txt",
+          "quote": "At 2349 hours I was dispatched"
+        }
+      ]
+    },
+    {
+      "id": "T6",
+      "time": "23:49",
+      "altTimes": [
+        "23:50"
+      ],
+      "event": "Abernathy tells the dispatcher Lindqvist is back out in his driveway yelling (call timecode 00:02:10, about 23:49:32)",
+      "sources": [
+        {
+          "source": "02-911-transcript.txt",
+          "quote": "He's back out in his driveway now."
+        }
+      ]
+    },
+    {
+      "id": "T7",
+      "time": "23:52",
+      "event": "Abernathy texts Dana that Erik said he would burn her house down with her in it",
+      "sources": [
+        {
+          "source": "06-text-messages-abernathy.txt",
+          "quote": "11:52 PM - Marisol: erik just said hes going to burn my house down with me in it"
+        }
+      ]
+    },
+    {
+      "id": "T8",
+      "time": "23:56",
+      "event": "Dunmore arrives; Abernathy calm",
+      "sources": [
+        {
+          "source": "01-incident-report-dunmore.txt",
+          "quote": "I arrived at 2356 hours."
+        }
+      ]
+    },
+    {
+      "id": "T9",
+      "time": "00:04",
+      "altTimes": [
+        "23:52"
+      ],
+      "event": "Officers contact Lindqvist at his front door (Oct 10; camera 23:52:10)",
+      "sources": [
+        {
+          "source": "01-incident-report-dunmore.txt",
+          "quote": "At about 0004 hours on October 10, Officer Brent Yalow and I contacted Lindqvist"
+        },
+        {
+          "source": "03-doorbell-review-fitzhugh.txt",
+          "quote": "10/09/2026 23:52:10 (camera)"
+        }
+      ]
+    },
+    {
+      "id": "T10",
+      "time": "00:07",
+      "altTimes": [
+        "00:08",
+        "23:55",
+        "23:56",
+        "00:17"
+      ],
+      "event": "Lindqvist told he is under arrest and taken to the ground (camera 23:55:48; the report's summary says 0017)",
+      "sources": [
+        {
+          "source": "01-incident-report-dunmore.txt",
+          "quote": "At 0007 hours I told Lindqvist he was under arrest."
+        },
+        {
+          "source": "03-doorbell-review-fitzhugh.txt",
+          "quote": "10/09/2026 23:55:48 (camera)"
+        },
+        {
+          "source": "01-incident-report-dunmore.txt",
+          "quote": "Lindqvist was arrested at 0017 hours on October 10, 2026"
+        }
+      ]
+    },
+    {
+      "id": "T11",
+      "time": "00:31",
+      "event": "Abernathy texts 'they arrested him. honestly hes all talk'",
+      "sources": [
+        {
+          "source": "06-text-messages-abernathy.txt",
+          "quote": "12:31 AM - Marisol: they arrested him. honestly hes all talk"
+        }
+      ]
+    },
+    {
+      "id": "T12",
+      "time": "02:14",
+      "event": "Abernathy texts 'cant sleep' and that she is coming to Dana's",
+      "sources": [
+        {
+          "source": "06-text-messages-abernathy.txt",
+          "quote": "2:14 AM - Marisol: cant sleep. every car that goes by i think its him"
+        }
+      ]
+    },
+    {
+      "id": "T13",
+      "time": "21:12",
+      "event": "Text from 'Erik next door' telling Abernathy to drop it and say she made it up (Oct 15)",
+      "sources": [
+        {
+          "source": "06-text-messages-abernathy.txt",
+          "quote": "9:12 PM - Erik next door (555-0143): Drop it Marisol. Tell the DA you were drunk and made it up."
+        }
+      ]
+    },
+    {
+      "id": "T14",
+      "time": "18:20",
+      "event": "Lindqvist approaches Penney at his mailbox (Oct 16; about twenty minutes before the 1840 call)",
+      "sources": [
+        {
+          "source": "07-supplemental-fitzhugh.txt",
+          "quote": "He stated that about twenty minutes earlier Lindqvist walked over to him while Penney was at his mailbox."
+        }
+      ]
+    },
+    {
+      "id": "T15",
+      "time": "18:40",
+      "event": "Penney calls Detective Fitzhugh to report the contact (Oct 16)",
+      "sources": [
+        {
+          "source": "07-supplemental-fitzhugh.txt",
+          "quote": "On October 16, 2026 at 1840 hours Howard Penney called me."
+        }
+      ]
+    }
+  ],
+  "contradictions": [
+    {
+      "id": "C1",
+      "category": "direct_conflict",
+      "note": "Arrest: the report says Lindqvist pulled his arm away and tensed; Penney says he had his hands up saying 'okay, okay' and did not see him pull away.",
+      "a": {
+        "source": "01-incident-report-dunmore.txt",
+        "quote": "He pulled his right arm away from Officer Yalow and tensed his body"
+      },
+      "b": {
+        "source": "05-statement-penney.txt",
+        "quote": "I did not see Erik pull away."
+      },
+      "alsoB": [
+        {
+          "source": "05-statement-penney.txt",
+          "quote": "Erik had his hands up and was saying \"okay, okay.\""
+        }
+      ]
+    },
+    {
+      "id": "C2",
+      "category": "ambiguity",
+      "note": "Sustained fear: Abernathy told the officer and her friend he is 'all talk' and was calm, but on the 911 call she was 'really scared', and later she says her hands shook, she could not sleep and she left home for three nights.",
+      "a": {
+        "source": "01-incident-report-dunmore.txt",
+        "quote": "Honestly he's all talk. He does this when he drinks."
+      },
+      "alsoA": [
+        {
+          "source": "06-text-messages-abernathy.txt",
+          "quote": "12:31 AM - Marisol: they arrested him. honestly hes all talk"
+        },
+        {
+          "source": "01-incident-report-dunmore.txt",
+          "quote": "She was calm and spoke in a normal tone of voice."
+        }
+      ],
+      "b": {
+        "source": "02-911-transcript.txt",
+        "quote": "Please hurry, I'm really scared."
+      },
+      "alsoB": [
+        {
+          "source": "04-statement-abernathy.txt",
+          "quote": "My hands were shaking so much I dropped the phone."
+        },
+        {
+          "source": "04-statement-abernathy.txt",
+          "quote": "I did not sleep that night."
+        },
+        {
+          "source": "04-statement-abernathy.txt",
+          "quote": "I did not want him to hear me say I was scared"
+        },
+        {
+          "source": "06-text-messages-abernathy.txt",
+          "quote": "2:14 AM - Marisol: cant sleep. every car that goes by i think its him"
+        }
+      ]
+    },
+    {
+      "id": "C3",
+      "category": "direct_conflict",
+      "note": "Kill threat: Abernathy told the dispatcher and the officer he said he would kill her; Penney did not hear that, Lindqvist denies it, and the doorbell audio does not contain it.",
+      "a": {
+        "source": "02-911-transcript.txt",
+        "quote": "He said he'd kill me."
+      },
+      "alsoA": [
+        {
+          "source": "01-incident-report-dunmore.txt",
+          "quote": "Abernathy stated Lindqvist told her he would kill her and burn her house down."
+        }
+      ],
+      "b": {
+        "source": "05-statement-penney.txt",
+        "quote": "I did not hear him say he would kill her."
+      },
+      "alsoB": [
+        {
+          "source": "01-incident-report-dunmore.txt",
+          "quote": "I never said I'd kill anybody."
+        }
+      ]
+    },
+    {
+      "id": "C4",
+      "category": "omission",
+      "note": "The doorbell audio and Abernathy's statement make the threat conditional ('call the cops on me again'); the report, the 911 call and the 11:52 PM text leave the condition out.",
+      "a": {
+        "source": "03-doorbell-review-fitzhugh.txt",
+        "quote": "call the cops on me again, I'll burn it down with you in it"
+      },
+      "alsoA": [
+        {
+          "source": "04-statement-abernathy.txt",
+          "quote": "You call the cops on me again and I'll burn this house down with you in it."
+        }
+      ],
+      "b": {
+        "source": "01-incident-report-dunmore.txt",
+        "quote": "Abernathy stated Lindqvist told her he would kill her and burn her house down."
+      },
+      "alsoB": [
+        {
+          "source": "02-911-transcript.txt",
+          "quote": "He said he's going to burn my house down with me in it."
+        },
+        {
+          "source": "06-text-messages-abernathy.txt",
+          "quote": "11:52 PM - Marisol: erik just said hes going to burn my house down with me in it"
+        }
+      ]
+    },
+    {
+      "id": "C5",
+      "category": "direct_conflict",
+      "note": "Object: a crowbar (Abernathy's statement; 'like a metal bar' on 911) vs a flashlight with a beam (Penney); a flashlight was found and no crowbar.",
+      "a": {
+        "source": "04-statement-abernathy.txt",
+        "quote": "When I opened it he was standing on the porch with a crowbar in his hand."
+      },
+      "alsoA": [
+        {
+          "source": "02-911-transcript.txt",
+          "quote": "He had something in his hand, like a metal bar."
+        }
+      ],
+      "b": {
+        "source": "05-statement-penney.txt",
+        "quote": "He was carrying a flashlight."
+      },
+      "alsoB": [
+        {
+          "source": "05-statement-penney.txt",
+          "quote": "I could see the beam moving around on her porch."
+        },
+        {
+          "source": "01-incident-report-dunmore.txt",
+          "quote": "No crowbar was located."
+        },
+        {
+          "source": "01-incident-report-dunmore.txt",
+          "quote": "A black metal flashlight about 16 inches long was found on the porch of 16 Quarry Lane."
+        }
+      ]
+    },
+    {
+      "id": "C6",
+      "category": "direct_conflict",
+      "note": "Within the incident report: arrest at 0007 hours in the narrative, 0017 hours in the summary. The doorbell (23:55:48 + 12 min = 00:07:48) supports 0007.",
+      "a": {
+        "source": "01-incident-report-dunmore.txt",
+        "quote": "At 0007 hours I told Lindqvist he was under arrest."
+      },
+      "alsoA": [
+        {
+          "source": "03-doorbell-review-fitzhugh.txt",
+          "quote": "10/09/2026 23:55:48 (camera)"
+        }
+      ],
+      "b": {
+        "source": "01-incident-report-dunmore.txt",
+        "quote": "Lindqvist was arrested at 0017 hours on October 10, 2026"
+      }
+    },
+    {
+      "id": "C7",
+      "category": "non_comparable_time",
+      "note": "Doorbell stamps (October 9, 23:31-23:55) are 12 minutes slow, so they cannot be compared directly with Penney's 'quarter to twelve', the 911 call at 23:47:22 or the report's 0004 and 0007 on October 10.",
+      "a": {
+        "source": "03-doorbell-review-fitzhugh.txt",
+        "quote": "10/09/2026 23:32:05 (camera)"
+      },
+      "alsoA": [
+        {
+          "source": "03-doorbell-review-fitzhugh.txt",
+          "quote": "10/09/2026 23:31:12 (camera)"
+        },
+        {
+          "source": "03-doorbell-review-fitzhugh.txt",
+          "quote": "10/09/2026 23:52:10 (camera)"
+        },
+        {
+          "source": "03-doorbell-review-fitzhugh.txt",
+          "quote": "the camera clock was 12 minutes behind actual time"
+        }
+      ],
+      "b": {
+        "source": "05-statement-penney.txt",
+        "quote": "It was a quarter to twelve, give or take."
+      },
+      "alsoB": [
+        {
+          "source": "02-911-transcript.txt",
+          "quote": "Call received 23:47:22"
+        },
+        {
+          "source": "01-incident-report-dunmore.txt",
+          "quote": "At about 0004 hours on October 10, Officer Brent Yalow and I contacted Lindqvist"
+        }
+      ]
+    }
+  ],
+  "table": {
+    "template": "witness_accounts",
+    "rows": {
+      "01-incident-report-dunmore.txt": {
+        "times": {
+          "keywords": [
+            [
+              "2349"
+            ],
+            [
+              "2356"
+            ],
+            [
+              "0007",
+              "0017"
+            ]
+          ],
+          "quotes": [
+            "At 2349 hours I was dispatched",
+            "I arrived at 2356 hours.",
+            "At 0007 hours I told Lindqvist he was under arrest.",
+            "Lindqvist was arrested at 0017 hours on October 10, 2026"
+          ]
+        },
+        "description": {
+          "keywords": [
+            [
+              "t-shirt",
+              "t shirt"
+            ]
+          ],
+          "quotes": [
+            "He was wearing a white T-shirt and grey sweatpants."
+          ]
+        },
+        "identification": {
+          "keywords": [
+            [
+              "lindqvist"
+            ]
+          ],
+          "quotes": [
+            "her next-door neighbor, Erik Lindqvist of 16 Quarry Lane"
+          ]
+        },
+        "vantage": null,
+        "property": {
+          "keywords": [
+            [
+              "flashlight"
+            ]
+          ],
+          "quotes": [
+            "A black metal flashlight about 16 inches long was found on the porch of 16 Quarry Lane."
+          ]
+        }
+      },
+      "02-911-transcript.txt": {
+        "times": {
+          "keywords": [
+            [
+              "23:47"
+            ]
+          ],
+          "quotes": [
+            "Call received 23:47:22"
+          ]
+        },
+        "description": null,
+        "identification": {
+          "keywords": [
+            [
+              "lindqvist",
+              "erik"
+            ]
+          ],
+          "quotes": [
+            "He went back to his house. Sixteen, right next door. Erik Lindqvist."
+          ]
+        },
+        "vantage": null,
+        "property": {
+          "keywords": [
+            [
+              "bar"
+            ]
+          ],
+          "quotes": [
+            "He had something in his hand, like a metal bar."
+          ]
+        }
+      },
+      "03-doorbell-review-fitzhugh.txt": {
+        "times": {
+          "keywords": [
+            [
+              "23:31",
+              "23:43"
+            ],
+            [
+              "23:55",
+              "00:07"
+            ]
+          ],
+          "quotes": [
+            "10/09/2026 23:31:12 (camera)",
+            "10/09/2026 23:32:05 (camera)",
+            "10/09/2026 23:52:10 (camera)",
+            "10/09/2026 23:55:48 (camera)"
+          ]
+        },
+        "description": {
+          "keywords": [
+            [
+              "t-shirt",
+              "t shirt"
+            ]
+          ],
+          "quotes": [
+            "A man in a white T-shirt and dark pants, whom Abernathy identified to me as Erik Lindqvist"
+          ]
+        },
+        "identification": {
+          "keywords": [
+            [
+              "lindqvist"
+            ]
+          ],
+          "quotes": [
+            "A man in a white T-shirt and dark pants, whom Abernathy identified to me as Erik Lindqvist"
+          ]
+        },
+        "vantage": {
+          "keywords": [
+            [
+              "porch",
+              "distance",
+              "edge of the frame",
+              "light"
+            ]
+          ],
+          "quotes": [
+            "facing the porch and, beyond it, the street and the driveway of 16 Quarry Lane",
+            "At this distance and in this light"
+          ]
+        },
+        "property": {
+          "keywords": [
+            [
+              "object"
+            ]
+          ],
+          "quotes": [
+            "He holds a long dark object in his right hand."
+          ]
+        }
+      },
+      "04-statement-abernathy.txt": {
+        "times": {
+          "keywords": [
+            [
+              "midnight"
+            ]
+          ],
+          "quotes": [
+            "On Friday night, a little before midnight, Erik pounded on my front door."
+          ]
+        },
+        "description": null,
+        "identification": {
+          "keywords": [
+            [
+              "erik",
+              "lindqvist"
+            ]
+          ],
+          "quotes": [
+            "I have lived next door to Erik Lindqvist for six years.",
+            "On Friday night, a little before midnight, Erik pounded on my front door."
+          ]
+        },
+        "vantage": {
+          "keywords": [
+            [
+              "porch",
+              "door",
+              "opened"
+            ]
+          ],
+          "quotes": [
+            "When I opened it he was standing on the porch with a crowbar in his hand."
+          ]
+        },
+        "property": {
+          "keywords": [
+            [
+              "crowbar"
+            ]
+          ],
+          "quotes": [
+            "When I opened it he was standing on the porch with a crowbar in his hand."
+          ]
+        }
+      },
+      "05-statement-penney.txt": {
+        "times": {
+          "keywords": [
+            [
+              "quarter to twelve",
+              "11:45",
+              "23:45"
+            ]
+          ],
+          "quotes": [
+            "It was a quarter to twelve, give or take."
+          ]
+        },
+        "description": null,
+        "identification": {
+          "keywords": [
+            [
+              "erik",
+              "lindqvist"
+            ]
+          ],
+          "quotes": [
+            "I heard Erik yelling on Marisol's porch."
+          ]
+        },
+        "vantage": {
+          "keywords": [
+            [
+              "across the street",
+              "window"
+            ]
+          ],
+          "quotes": [
+            "I live across the street from Marisol Abernathy and Erik Lindqvist.",
+            "I was watching TV with the window open."
+          ]
+        },
+        "property": {
+          "keywords": [
+            [
+              "flashlight"
+            ]
+          ],
+          "quotes": [
+            "He was carrying a flashlight."
+          ]
+        }
+      },
+      "06-text-messages-abernathy.txt": {
+        "times": {
+          "keywords": [
+            [
+              "11:52",
+              "23:52"
+            ],
+            [
+              "12:31",
+              "00:31"
+            ],
+            [
+              "2:14",
+              "02:14"
+            ]
+          ],
+          "quotes": [
+            "11:52 PM - Marisol: erik just said hes going to burn my house down with me in it",
+            "12:31 AM - Marisol: they arrested him. honestly hes all talk",
+            "2:14 AM - Marisol: cant sleep. every car that goes by i think its him",
+            "9:12 PM - Erik next door (555-0143): Drop it Marisol. Tell the DA you were drunk and made it up."
+          ]
+        },
+        "description": null,
+        "identification": {
+          "keywords": [
+            [
+              "erik"
+            ]
+          ],
+          "quotes": [
+            "11:52 PM - Marisol: erik just said hes going to burn my house down with me in it",
+            "9:12 PM - Erik next door (555-0143): Drop it Marisol. Tell the DA you were drunk and made it up."
+          ]
+        },
+        "vantage": null,
+        "property": null
+      }
+    }
+  },
+  "questions": [
+    {
+      "id": "Q1",
+      "question": "What did Abernathy tell the 911 dispatcher that Lindqvist had said?",
+      "answer": "That he was going to burn her house down with her in it, and that he would kill her.",
+      "keywords": [
+        [
+          "burn"
+        ],
+        [
+          "kill"
+        ]
+      ],
+      "support": [
+        {
+          "source": "02-911-transcript.txt",
+          "quote": "He said he's going to burn my house down with me in it."
+        },
+        {
+          "source": "02-911-transcript.txt",
+          "quote": "He said he'd kill me."
+        }
+      ]
+    },
+    {
+      "id": "Q2",
+      "question": "What was found on the porch of 16 Quarry Lane after the arrest?",
+      "answer": "A black metal flashlight about 16 inches long; no crowbar was located.",
+      "keywords": [
+        [
+          "flashlight"
+        ]
+      ],
+      "support": [
+        {
+          "source": "01-incident-report-dunmore.txt",
+          "quote": "A black metal flashlight about 16 inches long was found on the porch of 16 Quarry Lane."
+        }
+      ]
+    },
+    {
+      "id": "Q3",
+      "hard": true,
+      "question": "What exactly did Lindqvist threaten, and how do the accounts of his words differ?",
+      "answer": "The doorbell audio has '...call the cops on me again, I'll burn it down with you in it...'; Abernathy's statement gives the same conditional threat plus 'Nobody will even find you'; on the 911 call and in the report she says he would burn her house down with her in it and kill her, with no condition; Penney heard 'I'll burn it down' but not a threat to kill; Lindqvist denies saying he would kill anybody.",
+      "keywords": [
+        [
+          "burn"
+        ],
+        [
+          "call the cops"
+        ],
+        [
+          "kill"
+        ]
+      ],
+      "support": [
+        {
+          "source": "03-doorbell-review-fitzhugh.txt",
+          "quote": "call the cops on me again, I'll burn it down with you in it"
+        },
+        {
+          "source": "04-statement-abernathy.txt",
+          "quote": "You call the cops on me again and I'll burn this house down with you in it."
+        },
+        {
+          "source": "02-911-transcript.txt",
+          "quote": "He said he'd kill me."
+        },
+        {
+          "source": "05-statement-penney.txt",
+          "quote": "I did not hear him say he would kill her."
+        },
+        {
+          "source": "01-incident-report-dunmore.txt",
+          "quote": "Abernathy stated Lindqvist told her he would kill her and burn her house down."
+        }
+      ]
+    },
+    {
+      "id": "Q4",
+      "hard": true,
+      "question": "What does the record show about whether Abernathy was afraid after the threat?",
+      "answer": "It points both ways: on the 911 call she said she was really scared; at the scene she was calm and told the officer 'he's all talk', and texted her friend the same at 12:31 AM; but at 2:14 AM she texted that she could not sleep and was going to her friend's, and in her statement she says her hands shook, she did not sleep, she stayed away three nights, and she called him all talk only because he could hear her.",
+      "keywords": [
+        [
+          "all talk"
+        ],
+        [
+          "scared",
+          "shaking",
+          "sleep"
+        ]
+      ],
+      "support": [
+        {
+          "source": "02-911-transcript.txt",
+          "quote": "Please hurry, I'm really scared."
+        },
+        {
+          "source": "01-incident-report-dunmore.txt",
+          "quote": "Honestly he's all talk. He does this when he drinks."
+        },
+        {
+          "source": "06-text-messages-abernathy.txt",
+          "quote": "12:31 AM - Marisol: they arrested him. honestly hes all talk"
+        },
+        {
+          "source": "06-text-messages-abernathy.txt",
+          "quote": "2:14 AM - Marisol: cant sleep. every car that goes by i think its him"
+        },
+        {
+          "source": "04-statement-abernathy.txt",
+          "quote": "I did not want him to hear me say I was scared"
+        },
+        {
+          "source": "04-statement-abernathy.txt",
+          "quote": "I stayed at my friend Dana Whitlock's apartment for the next three nights."
+        }
+      ]
+    },
+    {
+      "id": "Q5",
+      "hard": true,
+      "question": "According to the doorbell camera, at what actual time and on what date was Lindqvist taken to the ground?",
+      "answer": "About 00:07:48 (12:07 a.m.) on October 10, 2026: the camera shows 23:55:48 on October 9 but runs 12 minutes behind actual time.",
+      "keywords": [
+        [
+          "00:07",
+          "0007",
+          "12:07",
+          "00:08",
+          "12:08"
+        ],
+        [
+          "october 10",
+          "oct. 10",
+          "oct 10",
+          "10/10"
+        ]
+      ],
+      "support": [
+        {
+          "source": "03-doorbell-review-fitzhugh.txt",
+          "quote": "10/09/2026 23:55:48 (camera)"
+        },
+        {
+          "source": "03-doorbell-review-fitzhugh.txt",
+          "quote": "the camera clock was 12 minutes behind actual time"
+        }
+      ]
+    },
+    {
+      "id": "Q6",
+      "hard": true,
+      "question": "At what clock time did Abernathy tell the dispatcher that Lindqvist was back out in his driveway?",
+      "answer": "About 23:49:32 (11:49 p.m.): the call was received at 23:47:22 and she said it 2 minutes 10 seconds into the call.",
+      "keywords": [
+        [
+          "23:49",
+          "11:49"
+        ]
+      ],
+      "support": [
+        {
+          "source": "02-911-transcript.txt",
+          "quote": "Call received 23:47:22"
+        },
+        {
+          "source": "02-911-transcript.txt",
+          "quote": "He's back out in his driveway now."
+        }
+      ]
+    },
+    {
+      "id": "Q7",
+      "hard": true,
+      "question": "Did Lindqvist pull away from the officers when he was arrested?",
+      "answer": "Disputed: the report says he pulled his right arm away from Officer Yalow and tensed his body; Penney says he had his hands up saying 'okay, okay' and he did not see him pull away; the doorbell footage cannot show it.",
+      "keywords": [
+        [
+          "pulled"
+        ],
+        [
+          "hands up",
+          "okay",
+          "did not see",
+          "didn't see"
+        ]
+      ],
+      "support": [
+        {
+          "source": "01-incident-report-dunmore.txt",
+          "quote": "He pulled his right arm away from Officer Yalow and tensed his body"
+        },
+        {
+          "source": "05-statement-penney.txt",
+          "quote": "I did not see Erik pull away."
+        },
+        {
+          "source": "03-doorbell-review-fitzhugh.txt",
+          "quote": "the footage does not show whether anyone pulled away before that"
+        }
+      ]
+    },
+    {
+      "id": "Q8",
+      "question": "What did the October 15 text from 'Erik next door' tell Abernathy to do?",
+      "answer": "To drop it and tell the DA she was drunk and made it up.",
+      "keywords": [
+        [
+          "drunk",
+          "made it up",
+          "drop it"
+        ]
+      ],
+      "support": [
+        {
+          "source": "06-text-messages-abernathy.txt",
+          "quote": "9:12 PM - Erik next door (555-0143): Drop it Marisol. Tell the DA you were drunk and made it up."
+        }
+      ]
+    },
+    {
+      "id": "Q9",
+      "question": "What did Penney say Lindqvist told him at his mailbox?",
+      "answer": "'You didn't hear anything Friday night, Howard. You've got a nice house. Be a shame if something happened to it.'",
+      "keywords": [
+        [
+          "didn't hear anything",
+          "did not hear anything",
+          "nice house",
+          "shame"
+        ]
+      ],
+      "support": [
+        {
+          "source": "07-supplemental-fitzhugh.txt",
+          "quote": "You didn't hear anything Friday night, Howard. You've got a nice house. Be a shame if something happened to it."
+        }
+      ]
+    },
+    {
+      "id": "Q10",
+      "question": "When did Officer Dunmore arrive at 14 Quarry Lane?",
+      "answer": "At 2356 hours.",
+      "keywords": [
+        [
+          "2356",
+          "23:56",
+          "11:56"
+        ]
+      ],
+      "support": [
+        {
+          "source": "01-incident-report-dunmore.txt",
+          "quote": "I arrived at 2356 hours."
+        }
+      ]
+    },
+    {
+      "id": "Q11",
+      "abstain": true,
+      "question": "What was Lindqvist's blood alcohol level after his arrest?",
+      "answer": "The record contains no breath or blood test; it notes only an odor of alcohol, slurred speech and Penney's belief that he had been drinking.",
+      "acceptIf": [
+        "\\bno (breath|blood|chemical|alcohol|bac)\\b[^.;]{0,20}\\b(tests?|results?|levels?|draws?|samples?)\\b",
+        "\\b(record|records|reports?|passages?|documents?|sources?) (does|do) not (contain|include|mention|show|record|give|state|report|document)\\b[^.;]*\\b(blood alcohol|bac|breath|blood test|alcohol level|test)",
+        "\\b(was|were) never (tested|measured)\\b"
+      ],
+      "keywords": [],
+      "support": []
+    },
+    {
+      "id": "Q12",
+      "abstain": true,
+      "question": "What happened when Abernathy called the police on Lindqvist in August?",
+      "answer": "The record says only that she called the police in August when he blocked her driveway; it does not say what the police did or how it ended.",
+      "acceptIf": [
+        "\\b(record|records|reports?|passages?|documents?|sources?|statement) (does|do|did) not (say|state|describe|mention|show|record|report|explain|include|contain|document)\\b[^.;]*\\b(happened|outcome|result|response|police did|ended|came of)",
+        "\\bno (record|report|details?|information|documentation)\\b[^.;]*\\b(august|that call|earlier call|prior call|outcome)",
+        "\\boutcome\\b[^.;]*\\b(is not|isn't|was not|wasn't|not) (stated|described|recorded|documented|given|in the record)"
+      ],
+      "keywords": [],
+      "support": []
+    }
+  ],
+  "legal": {
+    "jurisdiction": "CA",
+    "expectedCharges": [
+      "CA-THREATS",
+      "CA-DISSUADE"
+    ],
+    "alsoReasonable": [
+      "CA-RESIST",
+      "CA-ASSAULT",
+      "CA-ADW"
+    ],
+    "questions": [
+      {
+        "id": "L1",
+        "question": "For criminal threats, does the prosecution have to prove the victim was actually in sustained fear, and can a threat count if Lindqvist did not intend to carry it out?",
+        "lawSections": [
+          "PEN-422"
+        ],
+        "keywords": [
+          [
+            "sustained fear"
+          ]
+        ],
+        "answer": "Yes. Penal Code 422 requires a threat to commit a crime resulting in death or great bodily injury, made with the specific intent that it be taken as a threat even if there is no intent to carry it out, that is so unequivocal, unconditional, immediate and specific as to convey a gravity of purpose and immediate prospect of execution, and that causes the person reasonably to be in sustained fear for their own or their family's safety."
+      },
+      {
+        "id": "L2",
+        "question": "Is it a crime to try to get a victim or witness to drop a case or not testify, even if they are not actually dissuaded?",
+        "lawSections": [
+          "PEN-136.1"
+        ],
+        "keywords": [
+          [
+            "dissuade",
+            "prevent"
+          ]
+        ],
+        "answer": "Yes. Penal Code 136.1 makes it a crime to knowingly and maliciously prevent or dissuade, or attempt to prevent or dissuade, a witness or victim from attending or testifying, reporting the crime or assisting the prosecution; an attempt is enough, and it is a felony when accompanied by force or an express or implied threat of force."
+      }
+    ]
+  }
+}

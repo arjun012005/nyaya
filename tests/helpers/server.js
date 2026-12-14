@@ -43,7 +43,7 @@ export function freePort() {
 export async function startServer({ offline = true, env = {}, dir = tempDir() } = {}) {
   const port = await freePort();
   if (port === LIVE_PORT) throw new Error("refusing to use the live preview port");
-  const childEnv = { ...process.env, PORT: String(port), NYAYA_DATA_DIR: dir, NYAYA_BOOTSTRAP_USERS: JSON.stringify(TEST_USERS), ...env };
+  const childEnv = { ...process.env, PORT: String(port), NYAYA_DATA_DIR: dir, NYAYA_CLAUDE_FEATURES: "", NYAYA_DATA_KEY: "", NYAYA_BOOTSTRAP_USERS: JSON.stringify(TEST_USERS), ...env };
   if (offline) childEnv.NYAYA_OFFLINE = "1";
   else delete childEnv.NYAYA_OFFLINE;
   const child = spawn(process.execPath, [path.join(ROOT, "server", "index.js")], { cwd: ROOT, env: childEnv, stdio: ["ignore", "pipe", "pipe"] });
@@ -64,10 +64,10 @@ export async function startServer({ offline = true, env = {}, dir = tempDir() } 
       reject(new Error(`server exited (${code}) before listening:\n${out}`));
     });
   });
-  // Prove the server is writing to our temp folder, not to data/db.json.
-  if (!fs.existsSync(path.join(dir, "db.json"))) {
+  // Prove the server is writing to our temp folder, not to data/nyaya.db.
+  if (!fs.existsSync(path.join(dir, "nyaya.db"))) {
     child.kill();
-    throw new Error(`server did not create ${dir}/db.json; refusing to continue`);
+    throw new Error(`server did not create ${dir}/nyaya.db; refusing to continue`);
   }
   const url = `http://127.0.0.1:${port}`;
   return {

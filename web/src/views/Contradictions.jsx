@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { api } from "../api.js";
-import { ScanSearch } from "lucide-react";
+import { HistoryButton } from "../History.jsx";
+import { ChevronRight, ScanSearch } from "lucide-react";
 import { Byline, Cite, ErrorNote, PageHead, Pill, Quote, RemoveControl, RemovedButton, Seg, StaleNote, Working, costNote, fmtDate, label, useAction, useCase, useTracked } from "../ui.jsx";
 
 const DISPOSITIONS = ["material", "needs_investigation", "not_material", "not_a_conflict"];
@@ -20,6 +21,7 @@ function Card({ x }) {
     <li className={`cx cx-${x.disposition}`}>
       <div className="cx-top">
         <Pill tone="amber">{label(x.category)}</Pill>
+        {x.minor && <Pill>Minor</Pill>}
         <Pill value={x.disposition} />
         <Byline className="ml-auto" item={x} collection="contradictions" />
       </div>
@@ -42,6 +44,7 @@ function Card({ x }) {
         <div className="btn-row">
           {DISPOSITIONS.filter((d) => d !== x.disposition).map((d) => <button key={d} className="btn xs" onClick={() => setDisp(d)}>{label(d)}</button>)}
           {x.disposition !== "open" && <button className="btn xs ghost" disabled={busy} onClick={() => save("open", "")}>Reopen</button>}
+          <HistoryButton id={x.id} title="Contradiction history" />
           <span className="ml-auto"><RemoveControl collection="contradictions" item={x} /></span>
         </div>
       )}
@@ -56,11 +59,17 @@ export default function Contradictions() {
   const [msg, setMsg] = useState(null);
   const { busy, error, run } = useAction();
   const tracked = useTracked("scan");
-  const list = ctx.contradictions.filter((x) => f === "all" || (f === "open" ? x.disposition === "open" : x.disposition !== "open"));
+  const [showMinor, setShowMinor] = useState(false);
+  const inView = ctx.contradictions.filter((x) => f === "all" || (f === "open" ? x.disposition === "open" : x.disposition !== "open"));
+  // Minor differences that nobody has reviewed yet sit in their own collapsed
+  // list; once reviewed they appear with the rest.
+  const isMinorOpen = (x) => x.minor && x.disposition === "open";
+  const list = inView.filter((x) => !isMinorOpen(x));
+  const minorList = inView.filter(isMinorOpen);
   const scan = (full = false) => run(async () => {
     const r = await tracked.post(`/api/cases/${ctx.c.id}/contradictions/scan`, { full });
     if (r.upToDate) setMsg(r.note);
-    else setMsg(`Scan complete (${r.mode === "claude" ? `Claude · ${r.model}` : "offline"}, ${r.scope === "incremental" ? `checked ${r.sourcesChecked} new or changed source${r.sourcesChecked === 1 ? "" : "s"} against the rest` : `compared all ${r.sourcesChecked} sources`}): ${r.found} candidate(s), ${r.added} new.${r.note ? ` ${r.note}` : ""}${costNote(r.cost)}`);
+    else setMsg(`Scan complete (${r.mode === "claude" ? `Claude · ${r.model}` : "offline"}, ${r.scope === "incremental" ? `checked ${r.sourcesChecked} new or changed source${r.sourcesChecked === 1 ? "" : "s"} against the rest` : `compared all ${r.sourcesChecked} sources`}): ${r.found} candidate(s), ${r.added} new.${r.minor ? ` ${r.minor} of them ${r.minor === 1 ? "is a minor difference" : "are minor differences"} (a minute between clocks, extra detail in one account), listed separately below.` : ""}${r.note ? ` ${r.note}` : ""}${costNote(r.cost)}`);
     await ctx.reload();
   });
   return (
@@ -70,7 +79,7 @@ export default function Contradictions() {
         {ctx.c.cxScan && <button className="btn ghost" disabled={busy} onClick={() => scan(true)} title="Compare every source again, not just new ones">Full rescan</button>}
       </PageHead>
       <div className="toolbar">
-        <Seg value={f} onChange={setF} options={[["open", "Open", ctx.contradictions.filter((x) => x.disposition === "open").length], ["reviewed", "Reviewed", ctx.contradictions.filter((x) => x.disposition !== "open").length], ["all", "All", ctx.contradictions.length]]} />
+        <Seg value={f} onChange={setF} options={[["open", "Open", ctx.contradictions.filter((x) => x.disposition === "open" && !x.minor).length], ["reviewed", "Reviewed", ctx.contradictions.filter((x) => x.disposition !== "open").length], ["all", "All", ctx.contradictions.length]]} />
         <span className="ml-auto"><RemovedButton collection="contradictions" /></span>
       </div>
       <Working tracked={tracked} idleLabel="Comparing sources" />
@@ -78,6 +87,15 @@ export default function Contradictions() {
       <ErrorNote error={error} />
       <ul className="cx-list">{list.map((x) => <Card key={x.id} x={x} />)}</ul>
       {!list.length && <p className="muted">Nothing in this view.</p>}
+      {minorList.length > 0 && (
+        <div className="cx-minor">
+          <button className="cites-toggle" aria-expanded={showMinor} onClick={() => setShowMinor((v) => !v)} title="A minute between clocks, extra detail in one account, wording. Nyaya thinks these probably do not matter; check whether they do.">
+            <ChevronRight className={showMinor ? "open" : ""} />Minor differences <span className="faint">({minorList.length})</span>
+          </button>
+          {showMinor && <p className="small muted">A minute between clocks, extra detail in one account, wording. Nyaya thinks these probably do not matter; review any that do.</p>}
+          {showMinor && <ul className="cx-list">{minorList.map((x) => <Card key={x.id} x={x} />)}</ul>}
+        </div>
+      )}
     </>
   );
 }
